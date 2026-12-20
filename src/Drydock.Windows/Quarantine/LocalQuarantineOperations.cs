@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Security;
 using Drydock.Core.Leftovers;
 using Drydock.Core.Quarantine;
@@ -135,22 +134,7 @@ public sealed class LocalQuarantineOperations(string storeRoot, KnownFolders fol
         }
     }
 
-    private static void RunReg(params string[] arguments)
-    {
-        var start = new ProcessStartInfo("reg.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true };
-        foreach (var argument in arguments)
-        {
-            start.ArgumentList.Add(argument);
-        }
-
-        using var process = Process.Start(start) ?? throw new InvalidOperationException("No se pudo iniciar reg.exe.");
-        var error = process.StandardError.ReadToEnd();
-        process.WaitForExit();
-        if (process.ExitCode != 0)
-        {
-            throw new InvalidOperationException($"reg.exe {arguments[0]}: {error.Trim()}");
-        }
-    }
+    private static void RunReg(params string[] arguments) => RegExe.Run(arguments);
 
     private static bool Exists(string path) => Directory.Exists(path) || File.Exists(path);
 

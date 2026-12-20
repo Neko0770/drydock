@@ -1,3 +1,6 @@
+using Drydock.Core.Leftovers;
+using Drydock.Core.Quarantine;
+
 namespace Drydock.Core.SafePoints;
 
 /// <summary>Las reglas de los puntos seguros: qué se podrá deshacer y cuándo caducan.</summary>
@@ -40,6 +43,37 @@ public static class UndoRules
     {
         ArgumentNullException.ThrowIfNull(point);
         return retentionDays is { } days && now - point.CreatedAt >= TimeSpan.FromDays(days);
+    }
+
+    /// <summary>
+    /// ¿Se puede devolver esta cosa a su sitio? Se comprueba justo antes de escribir: lo original no puede estar protegido
+    /// ni necesitar administrador, y la copia tiene que estar dentro de la carpeta de los puntos seguros.
+    /// Devuelve el motivo si no se puede, o <c>null</c> si se puede.
+    /// </summary>
+    public static string? ValidateRestore(SafePointItem item, string storeRoot, KnownFolders folders)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(folders);
+
+        if (item.Kind == SafePointItemKind.Installer)
+        {
+            return "El instalador no se devuelve a ningún sitio: se ejecuta.";
+        }
+
+        var kind = item.Kind switch
+        {
+            SafePointItemKind.Folder => LeftoverKind.Folder,
+            SafePointItemKind.File => LeftoverKind.File,
+            _ => LeftoverKind.RegistryKey,
+        };
+
+        if (QuarantineRules.NeedsAdmin(kind, item.OriginalPath, folders))
+        {
+            return "Devolverlo necesitaría administrador.";
+        }
+
+        // Las mismas comprobaciones que la cuarentena: nada protegido y la copia dentro de su carpeta
+        return QuarantineRules.Validate(new QuarantineOperation(QuarantineAction.Restore, kind, item.OriginalPath, item.StoredPath), storeRoot, folders);
     }
 
     private enum Reinstall

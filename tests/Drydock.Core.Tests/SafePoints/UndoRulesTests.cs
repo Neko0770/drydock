@@ -1,4 +1,5 @@
 using Drydock.Core.SafePoints;
+using Drydock.Core.Tests.Quarantine;
 
 namespace Drydock.Core.Tests.SafePoints;
 
@@ -87,5 +88,19 @@ public class UndoRulesTests
         var point = Point(items: [Config]) with { CreatedAt = Now.AddDays(-ageDays) };
 
         Assert.Equal(expired, UndoRules.IsExpired(point, Now, retention));
+    }
+
+    [Theory]
+    [InlineData(@"C:\Users\Ana\AppData\Roaming\App", @"C:\Users\Ana\AppData\Local\Drydock\SafePoints\1\0", true)]
+    [InlineData(@"C:\ProgramData\App", @"C:\Users\Ana\AppData\Local\Drydock\SafePoints\1\0", false)]
+    [InlineData(@"C:\Windows\System32", @"C:\Users\Ana\AppData\Local\Drydock\SafePoints\1\0", false)]
+    [InlineData(@"C:\Users\Ana\AppData\Roaming\App", @"C:\Users\Ana\Downloads\otra-cosa", false)]
+    public void Only_user_things_from_the_store_can_be_put_back(string original, string stored, bool allowed)
+    {
+        var item = new SafePointItem(SafePointItemKind.Folder, original, stored, RequiresAdmin: false);
+
+        var reason = UndoRules.ValidateRestore(item, @"C:\Users\Ana\AppData\Local\Drydock\SafePoints", QuarantineRulesTests.Folders);
+
+        Assert.Equal(allowed, reason is null);
     }
 }
