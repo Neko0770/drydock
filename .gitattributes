@@ -1,0 +1,11 @@
+# Finales de línea: LF dentro del repo; en Windows, Git los convierte a CRLF al sacar los archivos.
+# Así los commits quedan iguales los haga quien los haga.
+* text=auto
+
+# Archivos que lee bash: siempre LF
+*.sh text eol=lf
+.validar text eol=lf
+
+# Binarios: Git no los toca
+*.ico binary
+*.png binary

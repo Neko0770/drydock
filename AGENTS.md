@@ -31,7 +31,7 @@ App de escritorio para Windows 10/11 (C# + Avalonia) que detecta las apps instal
 5. Las acciones peligrosas (desinstalar, borrar residuos, tocar HKLM) pasan siempre por el flujo de confirmación y por la cuarentena o un punto seguro. Nunca borres directamente.
 6. Identifica los paquetes por su ID de WinGet, nunca por el nombre.
 7. Antes de terminar, ejecuta `dotnet build` y `dotnet test` una sola vez; si fallan, corrige y repite.
-8. No hagas commits: los hace Angel después de revisar el diff.
+8. No hagas commits: los hace el director después de validar, y Angel revisa cada uno.
 9. No hagas peticiones a internet.
 10. Nada sensible en el repo: rutas locales, nombres de máquina o de usuario del sistema, credenciales, documentos personales ni logs. Sí se permite la autoría (nombre del autor y créditos).
 

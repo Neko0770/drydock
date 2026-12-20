@@ -12,7 +12,7 @@ App de escritorio para Windows 10/11 que detecta sola todas las apps instaladas 
   - `Drydock.Core` no usa APIs de Windows.
   - Nada se borra directamente: todo pasa por la cuarentena o un punto seguro.
   - La interfaz la diseña Angel; hasta entonces se usa una interfaz provisional.
-  - Commits y push: los hace Angel después de leer el diff.
+  - Commits: Claude hace un commit por paso y Angel revisa cada diff. El push lo hace Angel.
 
 ## Fuera de alcance
 - macOS y Linux.
@@ -23,23 +23,36 @@ App de escritorio para Windows 10/11 que detecta sola todas las apps instaladas 
 
 ## Fases
 
-### F0 — Estructura del proyecto (estado: en curso)
+### F0 — Estructura del proyecto (estado: hecha, falta comprobar el CI)
 | Paso | Título | Ejecutor | Estado | Criterio de aceptación |
 |------|--------|----------|--------|------------------------|
 | F0-01 | Solución `Drydock.slnx` con los 6 proyectos en `src/` y `tests/`, y sus referencias | Angel | hecho | Las dependencias apuntan hacia Core |
 | F0-02 | Ajustes comunes (`Directory.Build.props`, `Directory.Packages.props`, `global.json`) y versión de .NET de cada proyecto | director | hecho | Core/Data/Tests en `net11.0`; Windows/Elevator/App en `net11.0-windows10.0.19041.0` |
 | F0-03 | App con la plantilla Avalonia MVVM y tests con xUnit | director | hecho | La app arranca y el test de ejemplo pasa |
-| F0-04 | CI, Dependabot, README, `docs/PLAN.md`, `AGENTS.md`, `CLAUDE.md` y `.validar` | director | en revisión | CI en verde en GitHub |
-| F0-05 | Primer commit de la estructura y push forzado (el primer commit se corrigió con el correo personal) | Angel | pendiente | `main` en GitHub con la estructura completa |
-| F0-99 | Prueba manual: compila, pasan los tests y la app arranca en local; CI en verde | Angel | pendiente | Las cuatro cosas comprobadas |
-| F0-EX | Examen de la fase 0 | Angel | pendiente | 80 % o más |
+| F0-04 | CI, Dependabot, README, `docs/PLAN.md`, `AGENTS.md`, `CLAUDE.md` y `.validar` | director | hecho | Archivos en el repo |
+| F0-05 | Primer commit de la estructura y push forzado (el primer commit se corrigió con el correo personal) | Angel | hecho | `main` en GitHub con la estructura completa |
+| F0-06 | `.gitattributes` para que los finales de línea sean iguales hagan el commit quien lo haga | director | hecho | `git ls-files --eol` muestra LF en el repo |
+| F0-99 | Prueba manual: compila, pasan los tests y la app arranca en local; CI en verde | Angel | pendiente | Local comprobado; falta el CI en verde |
+| F0-EX | Examen de la fase 0 | Angel | hecho | Resultado en el baúl |
 
-### F1 — MVP: inventario y desinstalación básica (estado: pendiente)
-- Detectar las apps del registro (las tres claves `Uninstall`) y de MSIX, sin duplicados ni parches.
-- Lista con búsqueda y filtros, y panel de detalles (versión, editor, ubicación, peso real, fecha de instalación, origen).
-- Abrir una app y desinstalarla con su desinstalador oficial, con confirmación.
-- Idiomas es/en/ca con cambio en caliente.
-- Interfaz provisional hasta que esté el diseño de Angel.
+### F1 — MVP: inventario y desinstalación básica (estado: propuesta, pendiente de aprobar)
+En esta fase Drydock solo lanza el desinstalador oficial de cada app: no borra nada por su cuenta. La cuarentena llega en F3 y los puntos seguros en F4. La base de datos (SQLite) entra en F2; en F1 no hace falta.
+
+| Paso | Título | Ejecutor | Estado | Criterio de aceptación |
+|------|--------|----------|--------|------------------------|
+| F1-01 | Modelos e interfaces de Core: `InstalledApp`, `AppSource`, `InstallScope`, `IAppSource`, `IAppLauncher`, `IAppUninstaller`, `IFolderSizeCalculator` | director | pendiente | Compila; Core sigue sin referencias |
+| F1-02 | Traductor de entradas del registro en Core: `RawUninstallEntry` → `InstalledApp`. Descarta parches y entradas sin nombre, marca los componentes del sistema y convierte fechas y tamaños | director | pendiente | Tests con entradas inventadas (normales, raras y rotas) pasan |
+| F1-03 | Inventario en Core: une las fuentes y quita duplicados (la misma app en HKLM, WOW6432Node y HKCU) | director | pendiente | Tests pasan |
+| F1-04 | Búsqueda, filtros y orden en Core: sin distinguir mayúsculas ni tildes; por origen y ámbito; componentes del sistema ocultos por defecto; por nombre, tamaño o fecha | director | pendiente | Tests pasan |
+| F1-05 | Lectura del registro en `Drydock.Windows` (`RegistryAppSource`, las 3 claves `Uninstall`) | director | pendiente | Devuelve las apps del PC (prueba manual) |
+| F1-06 | Lectura de las apps de la Microsoft Store/MSIX en `Drydock.Windows` (`MsixAppSource`, sin frameworks ni paquetes de recursos) | director | pendiente | Aparecen las apps de la Store (prueba manual) |
+| F1-07 | Tamaño real de la carpeta en segundo plano (`FolderSizeCalculator`: cancelable, ignora accesos denegados y enlaces) y proyecto `Drydock.Windows.Tests` | director | pendiente | Tests con una carpeta temporal pasan |
+| F1-08 | Abrir y desinstalar en `Drydock.Windows` (`AppLauncher` y `AppUninstaller`: desinstalador oficial, `msiexec /x` y MSIX) | director | pendiente | Abre y desinstala una app de prueba (prueba manual) |
+| F1-09 | Idiomas en la App: recursos es/en/ca, cambio en caliente, idioma del sistema por defecto y se recuerda el elegido (archivo de ajustes local) | director | pendiente | Cambiar de idioma actualiza la ventana sin reiniciar |
+| F1-10 | Composición de la App con inyección de dependencias (`Microsoft.Extensions.DependencyInjection`, **dependencia nueva**) | director | pendiente | La app arranca con los servicios reales |
+| F1-11 | Interfaz provisional: lista, buscador, filtros, panel de detalles, botones Abrir y Desinstalar (con confirmación) y selector de idioma | director | pendiente | Todo se puede usar con teclado y ratón |
+| F1-99 | Prueba manual de la fase | Angel | pendiente | La lista se parece a la de Configuración → Aplicaciones; buscar, filtrar, ver detalles, abrir, desinstalar una app de prueba y cambiar de idioma funcionan |
+| F1-EX | Examen de la fase 1 | Angel | pendiente | 80 % o más |
 
 ### F2 — WinGet y actualizaciones (estado: pendiente)
 - Cruzar las apps con WinGet por ID y buscar actualizaciones (al arrancar y cada cierto tiempo).
@@ -70,3 +83,4 @@ Cada fase termina con su prueba manual (`F<N>-99`) y su examen (`F<N>-EX`). Las 
 ## Registro
 - 2026-12-19: idea y plan general (decisiones en la nota del proyecto en el baúl).
 - 2026-12-20: plan creado. F0 en curso: estructura con .NET 11 + Avalonia 12, licencia GPL-3.0 y repo público.
+- 2026-12-20: F0 hecha (falta ver el CI en verde) y examen F0. Desde F1, Claude hace los pasos y los commits y Angel revisa. Propuesta de pasos de F1.
