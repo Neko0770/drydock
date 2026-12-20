@@ -168,7 +168,25 @@ S'obrirà el seu desinstal·lador oficial: segueix-ne els passos per acabar.</va
     <value>Cercant actualitzacions…</value>
   </data>
   <data name="StatusUpdatesFormat" xml:space="preserve">
-    <value>{0} actualitzacions disponibles.</value>
+    <value>{0} actualitzacions disponibles (WinGet ha llegit {1} apps).</value>
+  </data>
+  <data name="StatusStartFailedFormat" xml:space="preserve">
+    <value>No s'ha pogut engegar la part d'actualitzacions ({0}).</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Configuració</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Torna</value>
+  </data>
+  <data name="SettingsGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="SettingsUpdates" xml:space="preserve">
+    <value>Actualitzacions</value>
+  </data>
+  <data name="CheckIntervalLabel" xml:space="preserve">
+    <value>Cerca actualitzacions cada:</value>
   </data>
   <data name="StatusWinGetMissing" xml:space="preserve">
     <value>WinGet no està instal·lat, així que Drydock no pot cercar actualitzacions.</value>

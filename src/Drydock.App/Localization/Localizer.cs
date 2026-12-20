@@ -69,6 +69,12 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(UnknownVersionUpdateFormat),
         nameof(StatusCheckingUpdates),
         nameof(StatusUpdatesFormat),
+        nameof(StatusStartFailedFormat),
+        nameof(Settings),
+        nameof(Back),
+        nameof(SettingsGeneral),
+        nameof(SettingsUpdates),
+        nameof(CheckIntervalLabel),
         nameof(StatusWinGetMissing),
         nameof(InstallWinGet),
         nameof(StatusWinGetFailedFormat),
@@ -306,8 +312,26 @@ public sealed class Localizer : INotifyPropertyChanged
     /// <summary>Buscando actualizaciones…</summary>
     public string StatusCheckingUpdates => Get(nameof(StatusCheckingUpdates));
 
-    /// <summary>{0} actualizaciones disponibles.</summary>
+    /// <summary>{0} actualizaciones disponibles (WinGet ha leído {1} apps).</summary>
     public string StatusUpdatesFormat => Get(nameof(StatusUpdatesFormat));
+
+    /// <summary>No se pudo poner en marcha la parte de actualizaciones ({0}).</summary>
+    public string StatusStartFailedFormat => Get(nameof(StatusStartFailedFormat));
+
+    /// <summary>Ajustes</summary>
+    public string Settings => Get(nameof(Settings));
+
+    /// <summary>Volver</summary>
+    public string Back => Get(nameof(Back));
+
+    /// <summary>General</summary>
+    public string SettingsGeneral => Get(nameof(SettingsGeneral));
+
+    /// <summary>Actualizaciones</summary>
+    public string SettingsUpdates => Get(nameof(SettingsUpdates));
+
+    /// <summary>Buscar actualizaciones cada:</summary>
+    public string CheckIntervalLabel => Get(nameof(CheckIntervalLabel));
 
     /// <summary>WinGet no está instalado, así que Drydock no puede buscar actualizaciones.</summary>
     public string StatusWinGetMissing => Get(nameof(StatusWinGetMissing));

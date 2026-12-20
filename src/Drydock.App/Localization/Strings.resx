@@ -168,7 +168,25 @@ Its official uninstaller will open: follow its steps to finish.</value>
     <value>Checking for updates…</value>
   </data>
   <data name="StatusUpdatesFormat" xml:space="preserve">
-    <value>{0} updates available.</value>
+    <value>{0} updates available (WinGet read {1} apps).</value>
+  </data>
+  <data name="StatusStartFailedFormat" xml:space="preserve">
+    <value>Updates could not be started ({0}).</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="SettingsGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="SettingsUpdates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="CheckIntervalLabel" xml:space="preserve">
+    <value>Check for updates every:</value>
   </data>
   <data name="StatusWinGetMissing" xml:space="preserve">
     <value>WinGet is not installed, so Drydock cannot check for updates.</value>

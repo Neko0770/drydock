@@ -31,6 +31,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
     private readonly SemaphoreSlim _checking = new(1, 1);
     private readonly bool _initialized;
     private Func<IReadOnlyList<InstalledApp>> _apps = () => [];
+    private int _packagesRead;
 
     public UpdatesViewModel(
         UpdateCheckService checker,
@@ -57,7 +58,10 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         _queue.Changed += (_, _) => Dispatcher.UIThread.Post(RefreshQueue);
         _queue.ProgressChanged += (_, progress) => Dispatcher.UIThread.Post(() => ShowProgress(progress));
 
-        RunInBackground = settings.Load().RunInBackground;
+        var saved = settings.Load();
+        RunInBackground = saved.RunInBackground;
+        var hours = Math.Clamp(saved.UpdateCheckIntervalHours, 1, 168);
+        SelectedIntervalHours = IntervalOptions.Contains(hours) ? hours : 6;
         _initialized = true;
     }
 
@@ -74,7 +78,37 @@ public sealed partial class UpdatesViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(UpdateAllCommand))]
+    [NotifyPropertyChangedFor(nameof(HasUpdates))]
     public partial IReadOnlyList<PackageUpdate> Available { get; set; } = [];
+
+    /// <summary>Hay alguna actualización (el botón «Actualizar todo» solo sale entonces).</summary>
+    public bool HasUpdates => Available.Count > 0;
+
+    /// <summary>Opciones del ajuste «Buscar actualizaciones cada…», en horas.</summary>
+    public IReadOnlyList<int> IntervalOptions { get; } = [1, 3, 6, 12, 24, 168];
+
+    /// <summary>Cada cuántas horas se buscan actualizaciones. Se guarda y se aplica al momento.</summary>
+    [ObservableProperty]
+    public partial int SelectedIntervalHours { get; set; }
+
+    partial void OnSelectedIntervalHoursChanged(int value)
+    {
+        if (!_initialized)
+        {
+            return;
+        }
+
+        try
+        {
+            _settings.Save(_settings.Load() with { UpdateCheckIntervalHours = value });
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Se aplica igual; solo que no se recordará
+        }
+
+        _ = StartSchedulerAsync(); // Vuelve a empezar con el intervalo nuevo
+    }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CheckNowCommand))]
@@ -146,20 +180,29 @@ public sealed partial class UpdatesViewModel : ViewModelBase
     public async Task StartAsync(Func<IReadOnlyList<InstalledApp>> apps)
     {
         _apps = apps;
-        await _queue.LoadAsync();
-        if (_queue.Items.Any(item => item.State == UpdateQueueState.Pending))
+        try
         {
-            _queue.Pause();
+            await _queue.LoadAsync();
+            if (_queue.Items.Any(item => item.State == UpdateQueueState.Pending))
+            {
+                _queue.Pause();
+            }
+
+            RefreshQueue();
+            await LoadIgnoredAsync();
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Sin cola ni ignoradas se puede seguir buscando actualizaciones: se avisa y se sigue
+            StatusText = Loc.Format(Loc.StatusStartFailedFormat, exception.Message);
         }
 
-        RefreshQueue();
-        await LoadIgnoredAsync();
-
-        var hours = _settings.Load().UpdateCheckIntervalHours;
-        await _scheduler.StartAsync(
-            UpdateCheckScheduler.IntervalFromHours(hours),
-            cancellationToken => Dispatcher.UIThread.InvokeAsync(() => CheckAsync(notify: true, cancellationToken)));
+        await StartSchedulerAsync();
     }
+
+    private Task StartSchedulerAsync() => _scheduler.StartAsync(
+        TimeSpan.FromHours(SelectedIntervalHours),
+        cancellationToken => Dispatcher.UIThread.InvokeAsync(() => CheckAsync(notify: true, cancellationToken)));
 
     public Task CheckNowAsync() => CheckAsync(notify: false, CancellationToken.None);
 
@@ -292,9 +335,10 @@ public sealed partial class UpdatesViewModel : ViewModelBase
             var result = await _checker.CheckAsync(_apps(), cancellationToken);
             IsWinGetMissing = result.Status == WinGetReadStatus.NotInstalled;
             Available = result.Updates;
+            _packagesRead = result.PackagesRead;
             StatusText = result.Status switch
             {
-                WinGetReadStatus.Ok => Loc.Format(Loc.StatusUpdatesFormat, result.Updates.Count),
+                WinGetReadStatus.Ok => Loc.Format(Loc.StatusUpdatesFormat, result.Updates.Count, result.PackagesRead),
                 WinGetReadStatus.NotInstalled => Loc.StatusWinGetMissing,
                 _ => Loc.Format(Loc.StatusWinGetFailedFormat, result.ErrorMessage ?? "?"),
             };
@@ -312,6 +356,10 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         catch (OperationCanceledException)
         {
             // Se cierra la app
+        }
+        catch (Exception exception)
+        {
+            StatusText = Loc.Format(Loc.StatusWinGetFailedFormat, exception.Message); // Nunca un fallo silencioso
         }
         finally
         {
@@ -380,7 +428,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
 
         // No hace falta preguntar otra vez a WinGet: basta con quitarla de la lista
         Available = Available.Where(update => !string.Equals(update.PackageId, rule.PackageId, StringComparison.OrdinalIgnoreCase)).ToList();
-        StatusText = Loc.Format(Loc.StatusUpdatesFormat, Available.Count);
+        StatusText = Loc.Format(Loc.StatusUpdatesFormat, Available.Count, _packagesRead);
         UpdatesChanged?.Invoke(this, EventArgs.Empty);
     }
 

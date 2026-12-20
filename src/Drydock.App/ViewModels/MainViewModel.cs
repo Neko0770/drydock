@@ -169,6 +169,7 @@ public partial class MainViewModel : ViewModelBase
         }
 
         Updates.RefreshTexts();
+        OnPropertyChanged(nameof(SettingsButtonText));
 
         UpdateStatus();
     }
@@ -176,9 +177,26 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Primera carga: la lista de apps y, después, la búsqueda de actualizaciones (que necesita la lista).</summary>
     public async Task StartAsync()
     {
-        await LoadAppsAsync();
-        await Updates.StartAsync(() => _allApps);
+        try
+        {
+            await LoadAppsAsync();
+            await Updates.StartAsync(() => _allApps);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            StatusText = exception.Message; // Que un fallo al arrancar se vea, en vez de perderse
+        }
     }
+
+    /// <summary>La vista de ajustes está abierta (en lugar de la lista).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SettingsButtonText))]
+    public partial bool IsSettingsOpen { get; set; }
+
+    public string SettingsButtonText => IsSettingsOpen ? Loc.Back : Loc.Settings;
+
+    [RelayCommand]
+    private void ToggleSettings() => IsSettingsOpen = !IsSettingsOpen;
 
     private bool CanRefresh() => !IsBusy;
 
