@@ -60,7 +60,7 @@ Cambios sobre el plan inicial:
 - Las reglas de qué es una app (registro y MSIX), qué comando lanzar para desinstalar, qué significa cada código de salida y qué ejecutable abrir están en Core con tests; `Drydock.Windows` solo lee datos y lanza procesos.
 - Los pasos F1-10 y F1-11 (Avalonia, toolkit MVVM e inyección de dependencias) no se pudieron compilar en el entorno de Claude; Angel los compiló y los probó en Rider en F1-99, sin errores.
 
-### F2 — WinGet y actualizaciones (estado: hecha; falta el examen final)
+### F2 — WinGet y actualizaciones (estado: hecha)
 En esta fase Drydock usa WinGet para saber qué apps tienen una versión nueva y las actualiza en una cola. Quien actualiza es el instalador de cada app, lanzado por WinGet: si pide admin, Windows enseña su UAC (el helper elevado llega en F3). La base de datos SQLite entra aquí, para la cola y las versiones ignoradas.
 
 | Paso | Título | Ejecutor | Estado | Criterio de aceptación |
@@ -72,7 +72,7 @@ En esta fase Drydock usa WinGet para saber qué apps tienen una versión nueva y
 | F2-05 | Base de datos en `Drydock.Data` con EF Core + SQLite (**dependencias nuevas**) en `%LocalAppData%\Drydock\drydock.db`, con migraciones | director | hecho (sin compilar) | Tests con SQLite en memoria pasan |
 | F2-06 | Cola de actualizaciones en Core: de una en una; reordenar, pausar, cancelar y reintentar. Se guarda en la base de datos y, al arrancar, lo que se cortó vuelve a pendiente | director | hecho | Tests con un actualizador falso pasan |
 | F2-07 | Actualizar en `Drydock.Windows` con la API COM: progreso de descarga e instalación, cancelar y resultados (reinicio necesario, UAC cancelado, error del instalador) | director | hecho (sin compilar) | Actualiza una app de prueba (prueba manual) |
-| F2-EXa | Examen a mitad de fase (repasa también lo fallado en F1-EX) | Angel | pendiente | 80 % o más |
+| F2-EXa | Examen a mitad de fase (repasa también lo fallado en F1-EX) | Angel | hecho | Resultado en el baúl (5/10) |
 | F2-08 | Versiones ignoradas: saltar esta versión y no actualizar nunca, con su lista para deshacerlo. Se guardan en la base de datos de Drydock (no se usa `winget pin`) | director | hecho (sin compilar) | Tests pasan |
 | F2-09 | Buscar actualizaciones al arrancar y cada cierto tiempo (ajuste, 6 h por defecto) sin bloquear la interfaz | director | hecho | Tests con un reloj falso (`TimeProvider`) pasan |
 | F2-10 | Notas de versión antes de actualizar (las del manifiesto de WinGet o su enlace), en la confirmación | director | hecho (sin compilar) | Se ven antes de confirmar (prueba manual) |
@@ -80,7 +80,7 @@ En esta fase Drydock usa WinGet para saber qué apps tienen una versión nueva y
 | F2-12 | Interfaz provisional: filtro «Con actualización», versión nueva en la lista y en los detalles, Actualizar y Actualizar todo, panel de la cola | director | hecho (sin compilar) | Todo se puede usar con teclado y ratón |
 | F2-13 | Generar la migración inicial: `dotnet ef migrations add Inicial --project src/Drydock.Data --startup-project src/Drydock.Data --output-dir Database/Migrations` | Angel | hecho | Drydock arranca y crea `drydock.db` |
 | F2-99 | Prueba manual de la fase | Angel | hecho | Las actualizaciones coinciden con `winget upgrade`; la cola actualiza, se puede reordenar, pausar, cancelar y reintentar, y sigue ahí después de cerrar Drydock |
-| F2-EX | Examen final de la fase 2 | Angel | pendiente | 80 % o más |
+| F2-EX | Examen final de la fase 2 | Angel | hecho | Resultado en el baúl |
 
 Decisiones de Angel (2026-12-20):
 1. Avisos: el usuario elige si Drydock sigue en la bandeja del sistema al cerrar la ventana (busca de fondo y avisa con notificaciones de Windows). Por defecto no: solo busca mientras está abierto.
@@ -94,7 +94,7 @@ Cambios sobre la propuesta:
 - Si al abrir Drydock quedan actualizaciones pendientes de la vez anterior, la cola empieza en pausa: no se instala nada sin que el usuario lo vea.
 - Los enlaces de las notas de versión solo se abren si son páginas web o la Microsoft Store (`LinkPolicy`).
 
-### F3 — Residuos (estado: hecha; falta el examen final)
+### F3 — Residuos (estado: hecha)
 Drydock empieza a quitar cosas por su cuenta, así que todo pasa por la cuarentena (se puede restaurar) y por `ProtectedPaths` (lo que nunca se toca). Método nuevo de aprendizaje (decisión de Angel): antes de cada paso, Claude explica la idea con código de Drydock y, al terminarlo, hace dos preguntas sobre ella.
 
 | Paso | Título | Ejecutor | Estado | Criterio de aceptación |
@@ -110,7 +110,7 @@ Drydock empieza a quitar cosas por su cuenta, así que todo pasa por la cuarente
 | F3-09 | Desinstalación por lotes: elegir varias apps, desinstalarlas en cola y buscar residuos al final | director | hecho | Prueba manual |
 | F3-10 | Interfaz: ventana de residuos con casillas por confianza y vista de la cuarentena | director | hecho | Todo se puede usar con teclado y ratón |
 | F3-99 | Prueba manual de la fase | Angel | hecho | Desinstalar una app de prueba deja limpio el PC y todo se puede restaurar |
-| F3-EX | Examen final de la fase 3 (repaso de las preguntas de cada paso) | Angel | pendiente | 80 % o más |
+| F3-EX | Examen final de la fase 3 (repaso de las preguntas de cada paso) | Angel | hecho | Resultado en el baúl (7/12); lo fallado vuelve a salir en el examen a mitad de la F4 |
 
 Decisiones de Angel (2026-12-20):
 1. Residuos: los de confianza alta se marcan solos; los de media se ven sin marcar; los de baja, detrás de «Ver más».
