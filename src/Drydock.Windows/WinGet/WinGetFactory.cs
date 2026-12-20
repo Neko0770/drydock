@@ -23,8 +23,9 @@ internal static class WinGetFactory
     public static PackageManager CreatePackageManager()
     {
         var manager = Create<PackageManager>(PackageManagerType);
-        // Deja que las ventanas que abra WinGet (UAC, instaladores) salgan delante de Drydock
-        _ = CoAllowSetForegroundWindow(manager, IntPtr.Zero);
+        // Deja que las ventanas que abra WinGet (UAC, instaladores) salgan delante de Drydock.
+        // Si no se puede, WinGet sigue funcionando: solo es comodidad
+        Step("permitir primer plano", () => CoAllowSetForegroundWindow(manager, IntPtr.Zero), optional: true);
         return manager;
     }
 
@@ -50,18 +51,37 @@ internal static class WinGetFactory
         }
 
         // 1) El COM de .NET pide el objeto al servidor de WinGet (CoCreateInstance por dentro)
-        var instance = Activator.CreateInstance(type)
+        var instance = Step("activar", () => Activator.CreateInstance(type))
             ?? throw new COMException("WinGet: el servidor no devolvió ningún objeto.", ClassNotRegistered);
 
         // 2) C#/WinRT lo envuelve en su clase de C#, pidiéndole la interfaz de esa clase
-        var pointer = Marshal.GetIUnknownForObject(instance);
+        var pointer = Step("puntero", () => Marshal.GetIUnknownForObject(instance));
         try
         {
-            return MarshalInterface<T>.FromAbi(pointer);
+            return Step("envolver", () => MarshalInterface<T>.FromAbi(pointer));
         }
         finally
         {
             Marshal.Release(pointer); // El objeto de C# ya tiene su propia referencia
+        }
+    }
+
+    // Ejecuta un subpaso y, si falla, dice cuál fue y guarda el error completo para poder estudiarlo
+    private static TResult Step<TResult>(string name, Func<TResult> action, bool optional = false)
+    {
+        try
+        {
+            return action();
+        }
+        catch (Exception exception) when (!IsNotInstalled(exception))
+        {
+            WinGetErrorLog.Write(name, exception);
+            if (optional)
+            {
+                return default!;
+            }
+
+            throw new COMException($"{name}: {exception.Message}", exception.HResult);
         }
     }
 
