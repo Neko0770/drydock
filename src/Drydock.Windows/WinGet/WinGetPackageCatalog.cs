@@ -8,7 +8,7 @@ namespace Drydock.Windows.WinGet;
 /// Lee de WinGet los paquetes instalados que también están en un catálogo, con su versión nueva.
 /// Solo lee datos crudos: qué cuenta como actualización lo decide <c>UpdateFinder</c> en Core.
 /// </summary>
-public sealed class WinGetPackageCatalog : IPackageCatalog
+public sealed class WinGetPackageCatalog : Drydock.Core.Updates.IPackageCatalog // WinGet tiene otra interfaz con el mismo nombre
 {
     public Task<WinGetReadResult> GetInstalledPackagesAsync(CancellationToken cancellationToken = default) =>
         Task.Run(() => ReadAsync(cancellationToken), cancellationToken); // La API COM bloquea: fuera del hilo de la interfaz
