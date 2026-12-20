@@ -69,6 +69,15 @@ public class UndoRulesTests
         Assert.Equal(new[] { UndoLimit.NoConfigurationSaved }, result.Limits);
     }
 
+    [Fact]
+    public void Machine_configuration_left_out_is_only_partial()
+    {
+        var result = UndoRules.Assess(Point(items: [Config, Installer]) with { SkippedMachineItems = 1 });
+
+        Assert.Equal(UndoLevel.Partial, result.Level);
+        Assert.Equal(new[] { UndoLimit.MachineConfigurationNotSaved }, result.Limits);
+    }
+
     [Theory]
     [InlineData(6, 7, false)]
     [InlineData(7, 7, true)]

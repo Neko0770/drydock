@@ -18,11 +18,16 @@ public static class UndoRules
             limits.Add(UndoLimit.NoConfigurationSaved);
         }
 
+        if (point.SkippedMachineItems > 0)
+        {
+            limits.Add(UndoLimit.MachineConfigurationNotSaved);
+        }
+
         var reinstall = CanReinstall(point, limits);
 
         var level = (reinstall, hasConfiguration) switch
         {
-            (Reinstall.Sure, true) => UndoLevel.Full,
+            (Reinstall.Sure, true) when point.SkippedMachineItems == 0 => UndoLevel.Full,
             (Reinstall.No, false) => UndoLevel.None,
             _ => UndoLevel.Partial,
         };

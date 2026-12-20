@@ -30,6 +30,7 @@ public sealed record SafePointItem(SafePointItemKind Kind, string OriginalPath, 
 /// <param name="Version">La versión que había; sin ella no se sabe a qué volver.</param>
 /// <param name="WinGetPackageId">Su paquete de WinGet, si lo tiene: sirve para volver a descargar esa versión.</param>
 /// <param name="IsMsix">Es un paquete MSIX (Store): Windows no deja instalar versiones anteriores.</param>
+/// <param name="SkippedMachineItems">Configuración de toda la máquina (ProgramData, HKLM) que no se ha copiado: ver <see cref="SafePointPlanner"/>.</param>
 public sealed record SafePoint(
     Guid Id,
     string AppId,
@@ -39,7 +40,8 @@ public sealed record SafePoint(
     bool IsMsix,
     SafePointReason Reason,
     DateTimeOffset CreatedAt,
-    IReadOnlyList<SafePointItem> Items);
+    IReadOnlyList<SafePointItem> Items,
+    int SkippedMachineItems = 0);
 
 /// <summary>Hasta dónde se puede deshacer.</summary>
 public enum UndoLevel
@@ -71,6 +73,9 @@ public enum UndoLimit
 
     /// <summary>No se guardó ninguna configuración (la app no tenía, o no se encontró).</summary>
     NoConfigurationSaved,
+
+    /// <summary>La configuración de toda la máquina (ProgramData, HKLM) no se guarda; la vuelve a crear el instalador.</summary>
+    MachineConfigurationNotSaved,
 }
 
 /// <summary>Lo que se podrá deshacer de un punto seguro y por qué no más.</summary>
