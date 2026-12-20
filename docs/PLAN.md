@@ -94,10 +94,27 @@ Cambios sobre la propuesta:
 - Si al abrir Drydock quedan actualizaciones pendientes de la vez anterior, la cola empieza en pausa: no se instala nada sin que el usuario lo vea.
 - Los enlaces de las notas de versión solo se abren si son páginas web o la Microsoft Store (`LinkPolicy`).
 
-### F3 — Residuos (estado: pendiente)
-- Helper elevado (`Drydock.Elevator`) con named pipes y lista cerrada de operaciones.
-- Escáner de residuos con niveles de confianza y rutas protegidas.
-- Cuarentena restaurable, modo simulación y desinstalación por lotes.
+### F3 — Residuos (estado: en curso; propuesta pendiente de dos decisiones de Angel)
+Drydock empieza a quitar cosas por su cuenta, así que todo pasa por la cuarentena (se puede restaurar) y por `ProtectedPaths` (lo que nunca se toca). Método nuevo de aprendizaje (decisión de Angel): antes de cada paso, Claude explica la idea con código de Drydock y, al terminarlo, hace dos preguntas sobre ella.
+
+| Paso | Título | Ejecutor | Estado | Criterio de aceptación |
+|------|--------|----------|--------|------------------------|
+| F3-01 | Modelos de residuos (`Leftover`, confianza y motivo), `KnownFolders` y `ProtectedPaths` en Core | director | hecho | Tests de rutas y claves protegidas pasan |
+| F3-02 | Escáner en Core: a partir de la app desinstalada y de lo que hay en disco y registro, propone residuos con su confianza | director | pendiente | Tests con casos seguros, dudosos y peligrosos |
+| F3-03 | Lectura de candidatos en `Drydock.Windows` (solo lectura): carpetas en Program Files, AppData y ProgramData, y claves de SOFTWARE | director | pendiente | Prueba manual |
+| F3-04 | Cuarentena en Core: manifiesto de lo movido, restaurar y retención (según la decisión 2) | director | pendiente | Tests |
+| F3-05 | Cuarentena en disco: mover carpetas y archivos, exportar y borrar claves, y restaurarlas | director | pendiente | Tests con carpetas y una clave temporales |
+| F3-06 | Helper elevado `Drydock.Elevator`: named pipes y una lista cerrada de operaciones, que vuelve a comprobar `ProtectedPaths` | director | pendiente | Tests de que rechaza lo que no está en la lista |
+| F3-07 | La App usa el helper: un solo UAC por lote para lo que necesita admin | director | pendiente | Prueba manual |
+| F3-08 | Modo simulación: enseña qué se haría sin tocar nada | director | pendiente | Tests |
+| F3-09 | Desinstalación por lotes: elegir varias apps, desinstalarlas en cola y buscar residuos al final | director | pendiente | Prueba manual |
+| F3-10 | Interfaz: ventana de residuos con casillas por confianza y vista de la cuarentena | director | pendiente | Todo se puede usar con teclado y ratón |
+| F3-99 | Prueba manual de la fase | Angel | pendiente | Desinstalar una app de prueba deja limpio el PC y todo se puede restaurar |
+| F3-EX | Examen final de la fase 3 (repaso de las preguntas de cada paso) | Angel | pendiente | 80 % o más |
+
+Decisiones pendientes (Angel):
+1. ¿Qué residuos se marcan solos? Propuesta: los de confianza alta marcados, los de media sin marcar y los de baja escondidos tras «Ver más».
+2. ¿Cuánto tiempo se guarda la cuarentena? Propuesta: 30 días y luego se borra para siempre (ajustable, o «nunca»).
 
 ### F4 — Puntos seguros (estado: pendiente)
 - Punto seguro antes de cada desinstalación o actualización (versión, claves de registro, carpetas de configuración e instalador si cabe).
