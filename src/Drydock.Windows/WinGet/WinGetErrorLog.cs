@@ -6,14 +6,17 @@ namespace Drydock.Windows.WinGet;
 /// </summary>
 internal static class WinGetErrorLog
 {
-    public static void Write(string step, Exception exception)
+    public static void Write(string step, Exception exception) =>
+        WriteText(step, $"0x{exception.HResult:X8} · hilo {Thread.CurrentThread.GetApartmentState()}{Environment.NewLine}{exception}");
+
+    public static void WriteText(string step, string text)
     {
         try
         {
             var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Drydock");
             Directory.CreateDirectory(folder);
-            var text = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} · paso «{step}» · 0x{exception.HResult:X8} · hilo {Thread.CurrentThread.GetApartmentState()}{Environment.NewLine}{exception}{Environment.NewLine}{Environment.NewLine}";
-            File.AppendAllText(Path.Combine(folder, "winget-error.txt"), text);
+            var entry = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} · paso «{step}» · {text}{Environment.NewLine}{Environment.NewLine}";
+            File.AppendAllText(Path.Combine(folder, "winget-error.txt"), entry);
         }
         catch (IOException)
         {

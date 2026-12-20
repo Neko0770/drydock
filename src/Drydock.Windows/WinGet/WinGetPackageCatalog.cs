@@ -26,6 +26,7 @@ public sealed class WinGetPackageCatalog : Drydock.Core.Updates.IPackageCatalog 
         }
         catch (COMException exception)
         {
+            WinGetDiagnostics.RunOnce(); // Temporal: averiguar de qué depende el error
             return WinGetReadResult.Failed(Describe("crear el gestor", exception));
         }
 
