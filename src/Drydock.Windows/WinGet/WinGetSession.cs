@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Microsoft.Management.Deployment;
 
 namespace Drydock.Windows.WinGet;
@@ -9,7 +10,12 @@ internal static class WinGetSession
     /// Catálogo «compuesto»: busca entre lo instalado y, para cada paquete, mira si algún catálogo lo tiene
     /// (así se sabe si hay versión nueva). Es lo mismo que hace <c>winget upgrade</c>.
     /// </summary>
-    public static async Task<PackageCatalog> ConnectInstalledAsync(PackageManager manager, CancellationToken cancellationToken)
+    /// <remarks>
+    /// Se usan las versiones síncronas (<c>Connect</c>, <c>FindPackages</c>), como el módulo de PowerShell:
+    /// las asíncronas devuelven objetos (<c>IAsyncOperation</c>) que tienen que viajar entre procesos y fallaban
+    /// con «Interface not registered». Quien llama ya está fuera del hilo de la interfaz.
+    /// </remarks>
+    public static PackageCatalog ConnectInstalled(PackageManager manager, CancellationToken cancellationToken)
     {
         // Se prueba cada catálogo por separado: si uno falla (sin red, acuerdos de la Store sin aceptar…),
         // se sigue con los demás en vez de quedarse sin nada
@@ -17,7 +23,13 @@ internal static class WinGetSession
         var failures = new List<string>();
         foreach (var catalog in manager.GetPackageCatalogs().ToArray())
         {
-            var test = await catalog.ConnectAsync().AsTask(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (IsExplicit(catalog))
+            {
+                continue; // Catálogos «explícitos» (p. ej. el de fuentes): winget solo los usa si se piden por nombre
+            }
+
+            var test = catalog.Connect();
             if (test.Status == ConnectResultStatus.Ok)
             {
                 options.Catalogs.Add(catalog);
@@ -36,7 +48,7 @@ internal static class WinGetSession
         options.CompositeSearchBehavior = CompositeSearchBehavior.LocalCatalogs;
 
         var composite = manager.CreateCompositePackageCatalog(options);
-        var connection = await composite.ConnectAsync().AsTask(cancellationToken);
+        var connection = composite.Connect();
         if (connection.Status != ConnectResultStatus.Ok)
         {
             throw new InvalidOperationException($"WinGet: no se pudo conectar con los catálogos ({connection.Status}).");
@@ -46,7 +58,7 @@ internal static class WinGetSession
     }
 
     /// <summary>Busca un paquete instalado por su identificador exacto de WinGet.</summary>
-    public static async Task<CatalogPackage?> FindInstalledAsync(PackageCatalog catalog, string packageId, CancellationToken cancellationToken)
+    public static CatalogPackage? FindInstalled(PackageCatalog catalog, string packageId)
     {
         var filter = WinGetFactory.CreatePackageMatchFilter();
         filter.Field = PackageMatchField.Id;
@@ -56,9 +68,22 @@ internal static class WinGetSession
         var options = WinGetFactory.CreateFindPackagesOptions();
         options.Filters.Add(filter);
 
-        var result = await catalog.FindPackagesAsync(options).AsTask(cancellationToken);
+        var result = catalog.FindPackages(options);
         return result.Status == FindPackagesResultStatus.Ok
             ? result.Matches.ToArray().Select(match => match.CatalogPackage).FirstOrDefault()
             : null;
+    }
+
+    // Las versiones antiguas de WinGet no tienen «Explicit»: si falla, se trata como un catálogo normal
+    private static bool IsExplicit(PackageCatalogReference catalog)
+    {
+        try
+        {
+            return catalog.Info.Explicit;
+        }
+        catch (Exception exception) when (exception is COMException or InvalidCastException)
+        {
+            return false;
+        }
     }
 }
