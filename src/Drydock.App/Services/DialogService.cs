@@ -9,7 +9,7 @@ namespace Drydock.App.Services;
 /// <summary>Diálogos con ventanas de Avalonia, abiertos sobre la ventana principal.</summary>
 public sealed class DialogService : IDialogService
 {
-    public async Task<bool> ConfirmAsync(string title, string message, string confirmText, string cancelText)
+    public async Task<bool> ConfirmAsync(string title, string message, string confirmText, string cancelText, string? details = null)
     {
         if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { } owner })
         {
@@ -19,7 +19,7 @@ public sealed class DialogService : IDialogService
         var dialog = new Window
         {
             Title = title,
-            Width = 440,
+            Width = details is null ? 440 : 560,
             SizeToContent = SizeToContent.Height,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
@@ -30,7 +30,7 @@ public sealed class DialogService : IDialogService
         cancel.Click += (_, _) => dialog.Close(false);
         confirm.Click += (_, _) => dialog.Close(true);
 
-        dialog.Content = new StackPanel
+        var content = new StackPanel
         {
             Margin = new Thickness(20),
             Spacing = 20,
@@ -46,6 +46,18 @@ public sealed class DialogService : IDialogService
                 },
             },
         };
+
+        if (details is not null)
+        {
+            // Encima de los botones, con su propia barra si es largo
+            content.Children.Insert(1, new ScrollViewer
+            {
+                MaxHeight = 320,
+                Content = new SelectableTextBlock { Text = details, TextWrapping = TextWrapping.Wrap },
+            });
+        }
+
+        dialog.Content = content;
 
         // Cerrar con la X también cuenta como cancelar (devuelve false)
         return await dialog.ShowDialog<bool>(owner);
