@@ -122,22 +122,22 @@ Cambios sobre la propuesta:
 - Al arrancar solo se borra lo caducado que no necesita administrador (para no pedir un UAC al abrir Drydock); lo de la máquina se borra con «Borrar ya».
 - Si una app sigue apareciendo como instalada después de desinstalarla, no se buscan sus residuos.
 
-### F4 — Puntos seguros (estado: en curso)
+### F4 — Puntos seguros (estado: implementada; falta compilar y probar)
 Antes de desinstalar o actualizar, Drydock copia lo necesario para volver atrás (configuración, claves del registro, versión e instalador). Nada se mueve: el punto seguro es una copia. Mismo método de aprendizaje que en la F3.
 
 | Paso | Título | Ejecutor | Estado | Criterio de aceptación |
 |------|--------|----------|--------|------------------------|
 | F4-01 | Modelos en Core: `SafePoint`, sus elementos y qué se podrá deshacer (del todo, en parte o nada, con los motivos) | director | hecho | Tests |
-| F4-02 | Reglas en Core: qué guardar de cada app (configuración en AppData, sus claves, versión, instalador) y cuánto ocupa | director | pendiente | Tests |
-| F4-03 | Guardar el punto seguro en disco (copiando, sin mover nada), reutilizando la exportación de claves de la cuarentena | director | pendiente | Tests con carpetas y una clave temporales |
-| F4-04 | Guardar el instalador de la versión actual con WinGet si la app viene de WinGet | director | pendiente | Prueba manual |
-| F4-05 | Punto seguro antes de cada desinstalación y actualización (también en lotes y en la cola) | director | pendiente | Tests con fakes |
+| F4-02 | Reglas en Core: qué guardar de cada app (configuración en AppData, sus claves, versión, instalador) y cuánto ocupa | director | hecho | Tests |
+| F4-03 | Guardar el punto seguro en disco (copiando, sin mover nada), reutilizando la exportación de claves de la cuarentena | director | hecho | Tests con carpetas y una clave temporales |
+| F4-04 | Guardar el instalador de la versión actual con WinGet si la app viene de WinGet | director | hecho (sin probar) | Prueba manual |
+| F4-05 | Punto seguro antes de cada desinstalación y actualización (también en lotes y en la cola) | director | hecho | Tests con fakes |
 | F4-EXa | Examen a mitad de fase (repasa lo fallado en F3-EX) | Angel | pendiente | 80 % o más |
-| F4-06 | Deshacer: restaurar la configuración y reinstalar la versión guardada | director | pendiente | Prueba manual |
-| F4-07 | Historial de acciones: desde ahí se deshace, avisando antes de si se podrá del todo, en parte o no | director | pendiente | Tests |
-| F4-08 | Punto de restauración de Windows antes de los lotes (ajuste, activado por defecto) | director | pendiente | Prueba manual |
-| F4-09 | Retención de los puntos seguros (la misma que la cuarentena) y espacio ocupado en Ajustes | director | pendiente | Tests |
-| F4-10 | Interfaz: historial y «Deshacer» | director | pendiente | Todo se puede usar con teclado y ratón |
+| F4-06 | Deshacer: restaurar la configuración y reinstalar la versión guardada | director | hecho (sin probar) | Prueba manual |
+| F4-07 | Historial de acciones: desde ahí se deshace, avisando antes de si se podrá del todo, en parte o no | director | hecho | Tests |
+| F4-08 | Punto de restauración de Windows antes de los lotes (ajuste, activado por defecto) | director | hecho (sin probar) | Prueba manual |
+| F4-09 | Retención de los puntos seguros (la misma que la cuarentena) y espacio ocupado en Ajustes | director | hecho | Tests |
+| F4-10 | Interfaz: historial y «Deshacer» | director | hecho (sin probar) | Todo se puede usar con teclado y ratón |
 | F4-99 | Prueba manual de la fase | Angel | pendiente | Desinstalar y actualizar una app de prueba y deshacerlo |
 | F4-EX | Examen final de la fase 4 | Angel | pendiente | 80 % o más |
 
@@ -145,6 +145,14 @@ Decisiones de Angel (2026-12-20):
 1. El instalador se guarda siempre, pero solo durante el tiempo de retención; luego se borra con el resto del punto seguro.
 2. Los puntos seguros se guardan el mismo tiempo que la cuarentena (el mismo ajuste: 7 días por defecto).
 3. El punto de restauración de Windows se crea antes de los lotes (desinstalación por lotes y «Actualizar todo»); se puede desactivar en Ajustes. Drydock no cambia los límites de Windows: los puntos de restauración los borra el propio Windows cuando se llena el espacio que les reserva, y solo deja crear uno cada 24 horas.
+
+Cambios sobre la propuesta (Claude, 2026-12-21):
+- Solo se copia la configuración del usuario (AppData y `HKCU`). La de toda la máquina (ProgramData, `HKLM`) se cuenta y deja el punto seguro en «en parte»: devolverla necesitaría el helper elevado y guardar la copia en una carpeta solo de administradores; además, la vuelve a crear el instalador.
+- El instalador solo se puede guardar de las apps que WinGet conoce con actualización (es lo único que Drydock sabe hoy del paquete de cada app).
+- Si el punto seguro falla, la acción sigue igual y el historial dice «sin punto seguro».
+- Deshacer: primero WinGet con esa versión (`--force`); si ya no está, se abre el instalador guardado con su interfaz normal.
+- El historial se guarda en `history.json` (con los puntos seguros dentro), como la cuarentena, y está en Ajustes.
+- El punto de restauración lo crea el helper elevado con `Checkpoint-Computer` (un UAC más antes del lote).
 
 ### F5 — Último uso y extras (estado: pendiente)
 - Último uso combinando UserAssist, BAM, Prefetch y el registro propio de Drydock (dato aproximado, con su fuente).
@@ -169,3 +177,4 @@ Cada fase termina con su prueba manual (`F<N>-99`) y su examen (`F<N>-EX`). Las 
 - 2026-12-20: Angel comprueba F2-99 y F3-99: todo bien. A petición suya, interfaz nueva: iconos de las apps (UI-01) y diseño más limpio con tarjetas, ajustes en su vista y acciones solo cuando hacen falta (UI-02).
 - 2026-12-20: WG-01. Drydock fallaba al conectar con WinGet («Interface not registered»; no era por ser admin ni por la versión 1.30.320), mientras que Microsoft.WinGet.Client en PowerShell sí encuentra unas 36 actualizaciones. Ese módulo solo usa la librería en proceso como SYSTEM: con un usuario normal usa el servidor COM, crea los objetos con `Activator.CreateInstance` + `MarshalInterface<T>.FromAbi` y llama a `Connect()` y `FindPackages()` síncronos. Drydock hace ahora lo mismo; falta probarlo en Windows.
 - 2026-12-20: WG-02 a WG-05. El error real era 0x80073D54 («el proceso no tiene identidad de paquete»): Windows lee el .winmd de WinGet para pasar sus interfaces entre procesos y, sin paquete MSIX, no lo encontraba. Descartado: hilo (falla igual en STA y MTA), IID, permisos del servidor y la identidad como requisito para activar. El módulo de PowerShell lo resuelve con winrtact.dll; Drydock, copiando `Microsoft.Management.Deployment.winmd` y la librería oficial `Microsoft.Management.Deployment.dll` (x64) junto al .exe. Probado: 36 actualizaciones, como el módulo.
+- 2026-12-21: F4 implementada por Claude (un commit por paso, con tests en Core, Data y Windows), sin compilar. Falta compilar en Rider, la prueba manual F4-99 y los exámenes.
