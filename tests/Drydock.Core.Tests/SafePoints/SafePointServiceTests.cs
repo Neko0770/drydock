@@ -166,4 +166,27 @@ public class SafePointServiceTests
 
         Assert.Equal(0, await _service.PurgeExpiredAsync(retentionDays: null));
     }
+
+    [Fact]
+    public async Task Undoing_an_uninstall_that_cannot_reinstall_is_not_reported_as_done()
+    {
+        // Como 7-Zip sin paquete de WinGet: solo vuelve su configuración
+        await new SafePointUninstaller(new FakeUninstaller(UninstallOutcome.Completed), _service).UninstallAsync(Acme);
+
+        var result = await _service.UndoAsync(Assert.Single(_history.Entries).Id, retentionDays: 7);
+
+        Assert.Empty(_reinstaller.Calls);
+        Assert.False(result.Reinstalled);
+        Assert.Equal(HistoryOutcome.Failed, result.Outcome);
+        Assert.True(result.Restored > 0);
+    }
+
+    [Fact]
+    public void Every_app_WinGet_knows_gets_its_package_not_only_those_with_updates()
+    {
+        _links.SetLinks([new PackageLink("acme", "Acme.Player", "1.2.0")]);
+
+        Assert.Equal("Acme.Player", _links.PackageFor(Acme)?.PackageId);
+        Assert.Equal("acme", _links.AppFor("acme.player")?.Id);
+    }
 }

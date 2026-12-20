@@ -53,9 +53,9 @@ public class UndoRulesTests
     }
 
     [Fact]
-    public void Unknown_version_without_configuration_cannot_be_undone()
+    public void An_update_of_unknown_version_without_configuration_cannot_be_undone()
     {
-        var result = UndoRules.Assess(Point(version: null, winGet: "Acme.App"));
+        var result = UndoRules.Assess(Point(version: null, winGet: "Acme.App") with { Reason = SafePointReason.Update });
 
         Assert.Equal(UndoLevel.None, result.Level);
         Assert.Equal(new[] { UndoLimit.NoConfigurationSaved, UndoLimit.UnknownVersion }, result.Limits);
@@ -102,5 +102,24 @@ public class UndoRulesTests
         var reason = UndoRules.ValidateRestore(item, @"C:\Users\Ana\AppData\Local\Drydock\SafePoints", QuarantineRulesTests.Folders);
 
         Assert.Equal(allowed, reason is null);
+    }
+
+    [Fact]
+    public void An_uninstall_from_WinGet_can_come_back_in_its_latest_version()
+    {
+        // Ni versión conocida ni configuración, pero WinGet tiene el paquete: al menos la app vuelve
+        var result = UndoRules.Assess(Point(version: null, winGet: "Acme.App"));
+
+        Assert.Equal(UndoLevel.Partial, result.Level);
+        Assert.True(UndoRules.NeedsReinstall(Point(version: null, winGet: "Acme.App")));
+    }
+
+    [Fact]
+    public void A_Store_app_can_come_back_after_an_uninstall_but_not_after_an_update()
+    {
+        var uninstall = Point(msix: true, winGet: "9NBLGGH4NNS1");
+
+        Assert.True(UndoRules.NeedsReinstall(uninstall));
+        Assert.False(UndoRules.NeedsReinstall(uninstall with { Reason = SafePointReason.Update }));
     }
 }

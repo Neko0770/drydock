@@ -204,6 +204,8 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(UndoCancelledFormat),
         nameof(UndoFailedFormat),
         nameof(SavingSafePointFormat),
+        nameof(UndoNotReinstalledFormat),
+        nameof(UndoLatestFormat),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -800,4 +802,10 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>Guardando un punto seguro de {0}…</summary>
     public string SavingSafePointFormat => Get(nameof(SavingSafePointFormat));
+
+    /// <summary>{0}: se ha devuelto su configuración, pero la app no se ha podido volver a instalar. Instálala tú y la configuración ya estará.</summary>
+    public string UndoNotReinstalledFormat => Get(nameof(UndoNotReinstalledFormat));
+
+    /// <summary>{0}: vuelta a instalar en su última versión (la que tenías ya no está).</summary>
+    public string UndoLatestFormat => Get(nameof(UndoLatestFormat));
 }

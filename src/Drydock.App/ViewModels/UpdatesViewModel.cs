@@ -351,7 +351,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
             var result = await _checker.CheckAsync(_apps(), cancellationToken);
             IsWinGetMissing = result.Status == WinGetReadStatus.NotInstalled;
             Available = result.Updates;
-            _safePointLinks.SetUpdates(result.Updates); // Para guardar el instalador en los puntos seguros
+            _safePointLinks.SetLinks(result.Links ?? []); // Para poder volver a instalar las apps desde sus puntos seguros
             _packagesRead = result.PackagesRead;
             StatusText = result.Status switch
             {

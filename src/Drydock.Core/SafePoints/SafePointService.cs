@@ -26,7 +26,11 @@ public sealed class PendingSafePoint(SafePoint? point, Task<SafePointItem?> inst
 }
 
 /// <summary>Cómo ha ido deshacer: el resultado general, el de volver a instalar y cuánta configuración se devolvió.</summary>
-public sealed record UndoResult(HistoryOutcome Outcome, ReinstallOutcome Reinstall, int Restored, int FailedRestores);
+public sealed record UndoResult(HistoryOutcome Outcome, ReinstallOutcome Reinstall, int Restored, int FailedRestores)
+{
+    /// <summary>La app ha vuelto a instalarse (en su versión o en la última).</summary>
+    public bool Reinstalled => Reinstall is ReinstallOutcome.Completed or ReinstallOutcome.CompletedLatest or ReinstallOutcome.RebootRequired;
+}
 
 /// <summary>
 /// Crea los puntos seguros, apunta cada acción en el historial y, más adelante, deshace y borra lo caducado.
@@ -157,10 +161,14 @@ public sealed class SafePointService(
         var succeeded = restored.Count(result => result.Succeeded);
         var failed = restored.Count - succeeded;
 
-        var outcome = (reinstall, failed) switch
+        var reinstalled = reinstall is ReinstallOutcome.Completed or ReinstallOutcome.CompletedLatest or ReinstallOutcome.RebootRequired;
+        var outcome = reinstall switch
         {
-            (ReinstallOutcome.Failed, _) when succeeded == 0 => HistoryOutcome.Failed,
-            (ReinstallOutcome.RebootRequired, _) => HistoryOutcome.RebootRequired,
+            ReinstallOutcome.RebootRequired => HistoryOutcome.RebootRequired,
+
+            // Deshacer una desinstalación sin que vuelva la app no es deshacerla, aunque vuelva su configuración
+            _ when entry.Action == HistoryAction.Uninstall && !reinstalled => HistoryOutcome.Failed,
+            ReinstallOutcome.Failed when succeeded == 0 => HistoryOutcome.Failed,
             _ => HistoryOutcome.Completed,
         };
 

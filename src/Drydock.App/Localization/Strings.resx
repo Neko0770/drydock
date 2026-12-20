@@ -558,7 +558,7 @@ The official uninstaller of each one will open, one after another.</value>
     <value>It cannot be installed again: the app does not come from WinGet and there is no installer.</value>
   </data>
   <data name="UndoLimitMsix" xml:space="preserve">
-    <value>It is a Store app: Windows does not allow going back to an older version.</value>
+    <value>It is a Store app: it comes back in its latest version, never an older one.</value>
   </data>
   <data name="UndoLimitNoConfiguration" xml:space="preserve">
     <value>No settings were saved (none were found).</value>
@@ -586,5 +586,11 @@ The official uninstaller of each one will open, one after another.</value>
   </data>
   <data name="SavingSafePointFormat" xml:space="preserve">
     <value>Saving a safe point of {0}…</value>
+  </data>
+  <data name="UndoNotReinstalledFormat" xml:space="preserve">
+    <value>{0}: its settings are back, but the app could not be installed again. Install it yourself and the settings will already be there.</value>
+  </data>
+  <data name="UndoLatestFormat" xml:space="preserve">
+    <value>{0}: installed again in its latest version (the one you had is no longer available).</value>
   </data>
 </root>

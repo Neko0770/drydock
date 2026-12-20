@@ -5,7 +5,8 @@ namespace Drydock.Core.Updates;
 /// <summary>Resultado de buscar actualizaciones.</summary>
 /// <param name="Status">Si WinGet se pudo leer. Si no, <paramref name="Updates"/> está vacía y el resto de Drydock sigue funcionando.</param>
 /// <param name="PackagesRead">Cuántos paquetes instalados con versión en un catálogo ha leído WinGet (sirve para ver si la lectura funciona).</param>
-public sealed record UpdateCheckResult(WinGetReadStatus Status, IReadOnlyList<PackageUpdate> Updates, string? ErrorMessage = null, int PackagesRead = 0);
+/// <param name="Links">Qué paquete de WinGet es cada app (todas las que WinGet conoce, no solo las que tienen actualización).</param>
+public sealed record UpdateCheckResult(WinGetReadStatus Status, IReadOnlyList<PackageUpdate> Updates, string? ErrorMessage = null, int PackagesRead = 0, IReadOnlyList<PackageLink>? Links = null);
 
 /// <summary>
 /// Busca actualizaciones: lee WinGet, lee las reglas del usuario y deja que <see cref="UpdateFinder"/> decida.
@@ -36,6 +37,6 @@ public sealed class UpdateCheckService(IPackageCatalog catalog, IUpdateRuleStore
         }
 
         var userRules = await rules.LoadAsync(cancellationToken).ConfigureAwait(false);
-        return new UpdateCheckResult(WinGetReadStatus.Ok, UpdateFinder.Find(apps, read.Packages, userRules), PackagesRead: read.Packages.Count);
+        return new UpdateCheckResult(WinGetReadStatus.Ok, UpdateFinder.Find(apps, read.Packages, userRules), PackagesRead: read.Packages.Count, Links: UpdateFinder.Links(apps, read.Packages));
     }
 }

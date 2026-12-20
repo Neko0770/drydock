@@ -23,32 +23,59 @@ public sealed class WinGetReinstaller(string safePointsRoot) : IAppReinstaller
 
     private async Task<ReinstallOutcome> RunAsync(SafePoint point, CancellationToken cancellationToken)
     {
-        if (point.WinGetPackageId is { } packageId && point.Version is { } version
-            && await WithWinGetAsync(packageId, version, cancellationToken) is { } outcome)
+        var latestIsEnough = point.Reason == SafePointReason.Uninstall;
+        var exact = point.IsMsix ? null : point.Version; // De la Store solo se puede instalar la última
+
+        // 1) WinGet con la versión exacta
+        if (point.WinGetPackageId is { } packageId && exact is not null
+            && await WithWinGetAsync(packageId, exact, cancellationToken) is { } outcome)
         {
             return outcome;
         }
 
-        return await WithSavedInstallerAsync(point, cancellationToken);
+        // 2) El instalador guardado
+        var saved = await WithSavedInstallerAsync(point, cancellationToken);
+        if (saved != ReinstallOutcome.NotPossible || !latestIsEnough || point.WinGetPackageId is not { } id)
+        {
+            return saved;
+        }
+
+        // 3) Al deshacer una desinstalación, la última versión de WinGet: mejor que quedarse sin la app
+        return await WithWinGetAsync(id, version: null, cancellationToken) switch
+        {
+            ReinstallOutcome.Completed => ReinstallOutcome.CompletedLatest,
+            { } other => other,
+            null => ReinstallOutcome.NotPossible,
+        };
     }
 
     // null = WinGet no tiene esa versión (o no responde): se prueba con el instalador guardado
-    private static async Task<ReinstallOutcome?> WithWinGetAsync(string packageId, string version, CancellationToken cancellationToken)
+    // version null = la última del catálogo
+    private static async Task<ReinstallOutcome?> WithWinGetAsync(string packageId, string? version, CancellationToken cancellationToken)
     {
         try
         {
             var manager = WinGetFactory.CreatePackageManager();
             var catalog = WinGetSession.ConnectAll(manager, cancellationToken);
-            if (WinGetSession.FindById(catalog, packageId) is not { } package || WinGetSession.FindVersion(package, version) is not { } versionId)
+            if (WinGetSession.FindById(catalog, packageId) is not { } package)
             {
                 return null;
             }
 
             var options = WinGetFactory.CreateInstallOptions();
-            options.PackageVersionId = versionId;
+            if (version is not null)
+            {
+                if (WinGetSession.FindVersion(package, version) is not { } versionId)
+                {
+                    return null; // Esa versión ya no está en el catálogo
+                }
+
+                options.PackageVersionId = versionId;
+                options.Force = true; // Para volver a una versión anterior a la que hay instalada
+            }
+
             options.PackageInstallMode = PackageInstallMode.Silent;
             options.AcceptPackageAgreements = true; // El usuario lo acepta al confirmar «Deshacer»
-            options.Force = true;                   // Para volver a una versión anterior a la que hay instalada
 
             var result = await manager.InstallPackageAsync(package, options).AsTask(cancellationToken);
             if (result.Status != InstallResultStatus.Ok)

@@ -168,6 +168,9 @@ public sealed partial class HistoryViewModel : ViewModelBase
         var result = await _safePoints.UndoAsync(entry.Id, Retention);
         StatusChanged?.Invoke(this, result.Outcome switch
         {
+            HistoryOutcome.Failed when entry.Action == HistoryAction.Uninstall && result.Reinstall != ReinstallOutcome.Cancelled && result.Restored > 0
+                => Loc.Format(Loc.UndoNotReinstalledFormat, entry.AppName),
+            HistoryOutcome.Completed when result.Reinstall == ReinstallOutcome.CompletedLatest => Loc.Format(Loc.UndoLatestFormat, entry.AppName),
             HistoryOutcome.Completed when result.FailedRestores == 0 => Loc.Format(Loc.UndoDoneFormat, entry.AppName, result.Restored),
             HistoryOutcome.Completed => Loc.Format(Loc.UndoPartlyFormat, entry.AppName, result.Restored, result.FailedRestores),
             HistoryOutcome.RebootRequired => Loc.Format(Loc.UndoRebootFormat, entry.AppName),

@@ -53,12 +53,11 @@ public static class UndoRules
             && Assess(point).Level != UndoLevel.None;
     }
 
-    /// <summary>¿Hace falta volver a instalar para deshacer? Al desinstalar, siempre; al actualizar, para volver a la versión de antes.</summary>
+    /// <summary>¿Hay con qué volver a instalar la app al deshacer (instalador guardado o paquete de WinGet)?</summary>
     public static bool NeedsReinstall(SafePoint point)
     {
         ArgumentNullException.ThrowIfNull(point);
-        return !point.IsMsix && !string.IsNullOrWhiteSpace(point.Version)
-            && (point.Items.Any(item => item.Kind == SafePointItemKind.Installer) || !string.IsNullOrWhiteSpace(point.WinGetPackageId));
+        return CanReinstall(point, []) != Reinstall.No;
     }
 
     /// <summary>Caduca igual que la cuarentena (decisión de Angel: el mismo ajuste para los dos).</summary>
@@ -111,16 +110,22 @@ public static class UndoRules
 
     private static Reinstall CanReinstall(SafePoint point, List<UndoLimit> limits)
     {
+        var hasPackage = !string.IsNullOrWhiteSpace(point.WinGetPackageId);
+
+        // Al deshacer una desinstalación, si no se puede la versión exacta, la última de WinGet también sirve:
+        // lo importante es que la app vuelva
+        var latestIsEnough = point.Reason == SafePointReason.Uninstall && hasPackage;
+
         if (point.IsMsix)
         {
             limits.Add(UndoLimit.MsixNoOldVersions);
-            return Reinstall.No;
+            return latestIsEnough ? Reinstall.Maybe : Reinstall.No;
         }
 
         if (string.IsNullOrWhiteSpace(point.Version))
         {
             limits.Add(UndoLimit.UnknownVersion);
-            return Reinstall.No;
+            return latestIsEnough ? Reinstall.Maybe : Reinstall.No;
         }
 
         if (point.Items.Any(item => item.Kind == SafePointItemKind.Installer))
@@ -128,7 +133,7 @@ public static class UndoRules
             return Reinstall.Sure;
         }
 
-        if (!string.IsNullOrWhiteSpace(point.WinGetPackageId))
+        if (hasPackage)
         {
             limits.Add(UndoLimit.InstallerNotSaved);
             return Reinstall.Maybe;

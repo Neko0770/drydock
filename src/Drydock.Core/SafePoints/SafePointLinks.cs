@@ -7,13 +7,12 @@ namespace Drydock.Core.SafePoints;
 /// Lo que se sabe ahora mismo de las apps instaladas y de su paquete de WinGet. La interfaz lo pone al día
 /// al leer las apps y al buscar actualizaciones; los puntos seguros lo consultan.
 /// </summary>
-/// <remarks>Solo se conoce el paquete de las apps que tienen actualización: de las demás no se guarda el instalador.</remarks>
 public sealed class SafePointLinks
 {
     private readonly Lock _lock = new();
     private IReadOnlyList<InstalledApp> _apps = [];
-    private Dictionary<string, PackageUpdate> _byApp = [];
-    private Dictionary<string, PackageUpdate> _byPackage = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, PackageLink> _byApp = [];
+    private Dictionary<string, PackageLink> _byPackage = new(StringComparer.OrdinalIgnoreCase);
 
     public IReadOnlyList<InstalledApp> Apps
     {
@@ -35,19 +34,27 @@ public sealed class SafePointLinks
         }
     }
 
-    public void SetUpdates(IEnumerable<PackageUpdate> updates)
+    /// <summary>Qué paquete es cada app (sale de cada búsqueda de actualizaciones).</summary>
+    public void SetLinks(IEnumerable<PackageLink> links)
     {
-        ArgumentNullException.ThrowIfNull(updates);
-        var list = updates.ToList();
+        ArgumentNullException.ThrowIfNull(links);
+        var list = links.ToList();
         lock (_lock)
         {
-            _byApp = list.Where(update => update.AppId is not null).GroupBy(update => update.AppId!).ToDictionary(group => group.Key, group => group.First());
-            _byPackage = list.GroupBy(update => update.PackageId, StringComparer.OrdinalIgnoreCase).ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+            _byApp = list.GroupBy(link => link.AppId).ToDictionary(group => group.Key, group => group.First());
+            _byPackage = list.GroupBy(link => link.PackageId, StringComparer.OrdinalIgnoreCase).ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
         }
     }
 
+    /// <summary>Lo mismo a partir de las actualizaciones (solo las que tienen app).</summary>
+    public void SetUpdates(IEnumerable<PackageUpdate> updates)
+    {
+        ArgumentNullException.ThrowIfNull(updates);
+        SetLinks(updates.Where(update => update.AppId is not null).Select(update => new PackageLink(update.AppId!, update.PackageId, update.InstalledVersion)));
+    }
+
     /// <summary>El paquete de WinGet de una app y la versión que WinGet cree que está instalada.</summary>
-    public PackageUpdate? PackageFor(InstalledApp app)
+    public PackageLink? PackageFor(InstalledApp app)
     {
         ArgumentNullException.ThrowIfNull(app);
         lock (_lock)
@@ -61,8 +68,8 @@ public sealed class SafePointLinks
     {
         lock (_lock)
         {
-            return _byPackage.TryGetValue(packageId, out var update) && update.AppId is { } appId
-                ? _apps.FirstOrDefault(app => app.Id == appId)
+            return _byPackage.TryGetValue(packageId, out var link)
+                ? _apps.FirstOrDefault(app => app.Id == link.AppId)
                 : null;
         }
     }

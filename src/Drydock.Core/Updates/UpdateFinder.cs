@@ -56,6 +56,24 @@ public static class UpdateFinder
         return updates.OrderBy(update => TextNormalizer.Normalize(update.Name), StringComparer.Ordinal).ToList();
     }
 
+    /// <summary>
+    /// Qué paquete de WinGet es cada app, tenga actualización o no (lo usan los puntos seguros para poder volver a instalarla).
+    /// Solo los cruces seguros (<see cref="PackageMatcher"/>).
+    /// </summary>
+    public static IReadOnlyList<PackageLink> Links(IReadOnlyList<InstalledApp> apps, IReadOnlyList<WinGetPackageInfo> packages)
+    {
+        ArgumentNullException.ThrowIfNull(apps);
+        ArgumentNullException.ThrowIfNull(packages);
+
+        var matcher = new PackageMatcher(apps);
+        return packages
+            .DistinctBy(package => package.Id, StringComparer.OrdinalIgnoreCase)
+            .Select(package => (package, match: matcher.Find(package)))
+            .Where(pair => pair.match.App is not null && pair.match.Kind != PackageMatchKind.None)
+            .Select(pair => new PackageLink(pair.match.App!.Id, pair.package.Id, KnownVersion(pair.package.InstalledVersion)))
+            .ToList();
+    }
+
     /// <summary>La versión instalada, o <c>null</c> si WinGet no la sabe ("Unknown" o vacía).</summary>
     public static string? KnownVersion(string? version) =>
         string.IsNullOrWhiteSpace(version) || version.Trim().Equals("Unknown", StringComparison.OrdinalIgnoreCase)

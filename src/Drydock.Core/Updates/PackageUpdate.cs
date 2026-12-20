@@ -13,6 +13,9 @@ public enum PackageMatchKind
     NameAndPublisher,
 }
 
+/// <summary>Qué paquete de WinGet es una app instalada, y qué versión cree WinGet que tiene.</summary>
+public sealed record PackageLink(string AppId, string PackageId, string? InstalledVersion);
+
 /// <summary>Una actualización que se puede ofrecer al usuario.</summary>
 public sealed record PackageUpdate
 {

@@ -558,7 +558,7 @@ Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
     <value>No se puede volver a instalar: la app no viene de WinGet y no hay instalador.</value>
   </data>
   <data name="UndoLimitMsix" xml:space="preserve">
-    <value>Es una app de la Store: Windows no deja volver a una versión anterior.</value>
+    <value>Es una app de la Store: vuelve en su última versión, nunca en una anterior.</value>
   </data>
   <data name="UndoLimitNoConfiguration" xml:space="preserve">
     <value>No se guardó configuración (no se encontró ninguna).</value>
@@ -586,5 +586,11 @@ Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
   </data>
   <data name="SavingSafePointFormat" xml:space="preserve">
     <value>Guardando un punto seguro de {0}…</value>
+  </data>
+  <data name="UndoNotReinstalledFormat" xml:space="preserve">
+    <value>{0}: se ha devuelto su configuración, pero la app no se ha podido volver a instalar. Instálala tú y la configuración ya estará.</value>
+  </data>
+  <data name="UndoLatestFormat" xml:space="preserve">
+    <value>{0}: vuelta a instalar en su última versión (la que tenías ya no está).</value>
   </data>
 </root>
