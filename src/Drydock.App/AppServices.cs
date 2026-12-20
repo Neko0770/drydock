@@ -8,10 +8,12 @@ using Drydock.Core.Inventory;
 using Drydock.Core.Leftovers;
 using Drydock.Core.Notifications;
 using Drydock.Core.Quarantine;
+using Drydock.Core.SafePoints;
 using Drydock.Core.Settings;
 using Drydock.Core.Updates;
 using Drydock.Data.Database;
 using Drydock.Data.Quarantine;
+using Drydock.Data.SafePoints;
 using Drydock.Data.Settings;
 using Drydock.Data.Updates;
 using Drydock.Windows.Apps;
@@ -21,6 +23,7 @@ using Drydock.Windows.Inventory;
 using Drydock.Windows.Leftovers;
 using Drydock.Windows.Notifications;
 using Drydock.Windows.Quarantine;
+using Drydock.Windows.SafePoints;
 using Drydock.Windows.WinGet;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -44,7 +47,6 @@ internal static class AppServices
         // Acciones sobre las apps
         services.AddSingleton<IFileProbe, FileProbe>();
         services.AddSingleton<IAppLauncher, AppLauncher>();
-        services.AddSingleton<IAppUninstaller, AppUninstaller>();
         services.AddSingleton<IFolderSizeCalculator, FolderSizeCalculator>();
         services.AddSingleton<ILinkOpener, ShellLinkOpener>();
         services.AddSingleton<IAppIconProvider, AppIconProvider>();
@@ -56,7 +58,6 @@ internal static class AppServices
 
         // Actualizaciones con WinGet
         services.AddSingleton<IPackageCatalog, WinGetPackageCatalog>();
-        services.AddSingleton<IPackageUpdater, WinGetPackageUpdater>();
         services.AddSingleton<UpdateCheckService>();
         services.AddSingleton<UpdateQueue>();
         services.AddSingleton(TimeProvider.System);
@@ -76,6 +77,15 @@ internal static class AppServices
             roots,
             folders,
             provider.GetRequiredService<TimeProvider>()));
+
+        // Puntos seguros e historial: el desinstalador y el actualizador van envueltos para guardar uno antes de cada acción
+        services.AddSingleton<SafePointLinks>();
+        services.AddSingleton<ISafePointFiles>(_ => new SafePointFiles(SafePointFiles.DefaultRoot, folders));
+        services.AddSingleton<IInstallerDownloader, WinGetInstallerDownloader>();
+        services.AddSingleton<IActionHistoryStore>(_ => JsonHistoryStore.CreateDefault());
+        services.AddSingleton<SafePointService>();
+        services.AddSingleton<IAppUninstaller>(provider => new SafePointUninstaller(new AppUninstaller(), provider.GetRequiredService<SafePointService>()));
+        services.AddSingleton<IPackageUpdater>(provider => new SafePointUpdater(new WinGetPackageUpdater(), provider.GetRequiredService<SafePointService>()));
 
         // Ajustes e idioma
         services.AddSingleton<ISettingsStore>(_ => JsonSettingsStore.CreateDefault());

@@ -5,6 +5,7 @@ using Drydock.App.Localization;
 using Drydock.App.Services;
 using Drydock.Core.Apps;
 using Drydock.Core.Notifications;
+using Drydock.Core.SafePoints;
 using Drydock.Core.Settings;
 using Drydock.Core.Updates;
 
@@ -27,6 +28,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
     private readonly ISettingsStore _settings;
     private readonly IDialogService _dialogs;
     private readonly ILinkOpener _links;
+    private readonly SafePointLinks _safePointLinks;
     private readonly UpdateNotificationTracker _alreadyNotified = new();
     private readonly SemaphoreSlim _checking = new(1, 1);
     private readonly bool _initialized;
@@ -42,8 +44,10 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         ISettingsStore settings,
         Localizer localizer,
         IDialogService dialogs,
-        ILinkOpener links)
+        ILinkOpener links,
+        SafePointLinks safePointLinks)
     {
+        _safePointLinks = safePointLinks;
         _checker = checker;
         _queue = queue;
         _rules = rules;
@@ -335,6 +339,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
             var result = await _checker.CheckAsync(_apps(), cancellationToken);
             IsWinGetMissing = result.Status == WinGetReadStatus.NotInstalled;
             Available = result.Updates;
+            _safePointLinks.SetUpdates(result.Updates); // Para guardar el instalador en los puntos seguros
             _packagesRead = result.PackagesRead;
             StatusText = result.Status switch
             {

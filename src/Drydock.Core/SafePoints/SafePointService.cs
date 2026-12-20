@@ -1,0 +1,124 @@
+using Drydock.Core.Apps;
+using Drydock.Core.Leftovers;
+
+namespace Drydock.Core.SafePoints;
+
+/// <summary>
+/// Crea los puntos seguros, apunta cada acción en el historial y, más adelante, deshace y borra lo caducado.
+/// Las decisiones son de <see cref="SafePointPlanner"/> y <see cref="UndoRules"/>; aquí solo se coordinan las piezas.
+/// </summary>
+public sealed class SafePointService(
+    ILeftoverCandidateSource candidates,
+    ISafePointFiles files,
+    IInstallerDownloader downloader,
+    IActionHistoryStore history,
+    SafePointLinks links,
+    TimeProvider time)
+{
+    /// <summary>Cuántas líneas se guardan en el historial como mucho (las más antiguas se van).</summary>
+    public const int MaxHistoryEntries = 500;
+
+    private readonly SemaphoreSlim _lock = new(1, 1);
+
+    /// <summary>Ha cambiado el historial.</summary>
+    public event EventHandler? HistoryChanged;
+
+    public SafePointLinks Links => links;
+
+    /// <summary>
+    /// Copia la configuración de la app y, si viene de WinGet, descarga el instalador de su versión.
+    /// Si algo falla devuelve <c>null</c>: la acción sigue, pero no se podrá deshacer.
+    /// </summary>
+    public async Task<SafePoint?> CreateAsync(InstalledApp app, SafePointReason reason, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        var id = Guid.NewGuid();
+        try
+        {
+            var found = await candidates.ReadAsync(app, cancellationToken).ConfigureAwait(false);
+            var installed = links.Apps.Count > 0 ? links.Apps : [app];
+            var plan = SafePointPlanner.Plan(app, found, installed, candidates.Folders);
+            var items = (await files.CopyAsync(id, plan.Copies, cancellationToken).ConfigureAwait(false)).ToList();
+
+            // La versión que conoce WinGet es la que sabe descargar (a veces no se escribe igual que en el registro)
+            var package = app.Source == AppSource.Msix ? null : links.PackageFor(app);
+            var version = package?.InstalledVersion ?? app.Version;
+            if (package is not null && !string.IsNullOrWhiteSpace(version))
+            {
+                var folder = Path.Combine(files.FolderFor(id), "installer");
+                if (await downloader.DownloadAsync(package.PackageId, version, folder, cancellationToken).ConfigureAwait(false) is { } installer)
+                {
+                    items.Add(new SafePointItem(SafePointItemKind.Installer, Path.GetFileName(installer), installer, RequiresAdmin: false));
+                }
+            }
+
+            return new SafePoint(id, app.Id, app.Name, version, package?.PackageId, app.Source == AppSource.Msix, reason, time.GetUtcNow(), items, plan.SkippedMachineItems);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            await TryDeleteAsync(id).ConfigureAwait(false);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Apunta una acción en el historial. Si no salió bien, su punto seguro no sirve para nada y se borra.
+    /// </summary>
+    public async Task<HistoryEntry> RecordAsync(HistoryAction action, string appName, string? fromVersion, string? toVersion, HistoryOutcome outcome, SafePoint? point, CancellationToken cancellationToken = default)
+    {
+        if (point is not null && outcome is HistoryOutcome.Cancelled or HistoryOutcome.Failed)
+        {
+            await TryDeleteAsync(point.Id).ConfigureAwait(false);
+            point = null;
+        }
+
+        var entry = new HistoryEntry(Guid.NewGuid(), time.GetUtcNow(), action, appName, fromVersion, toVersion, outcome, point);
+        await ChangeAsync(entries => [entry, .. entries.Take(MaxHistoryEntries - 1)], cancellationToken).ConfigureAwait(false);
+        return entry;
+    }
+
+    /// <summary>El historial, lo más reciente primero.</summary>
+    public async Task<IReadOnlyList<HistoryEntry>> LoadHistoryAsync(CancellationToken cancellationToken = default)
+    {
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            return (await history.LoadAsync(cancellationToken).ConfigureAwait(false)).OrderByDescending(entry => entry.At).ToList();
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    /// <summary>Lo que ocupan todos los puntos seguros.</summary>
+    public Task<long> TotalBytesAsync(CancellationToken cancellationToken = default) => files.TotalBytesAsync(cancellationToken);
+
+    private async Task ChangeAsync(Func<IReadOnlyList<HistoryEntry>, IReadOnlyList<HistoryEntry>> change, CancellationToken cancellationToken)
+    {
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var entries = await history.LoadAsync(cancellationToken).ConfigureAwait(false);
+            await history.SaveAsync(change(entries.OrderByDescending(entry => entry.At).ToList()), cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _lock.Release();
+        }
+
+        HistoryChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async Task TryDeleteAsync(Guid id)
+    {
+        try
+        {
+            await files.DeleteAsync(id).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Se borrará al caducar
+        }
+    }
+}

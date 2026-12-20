@@ -7,6 +7,7 @@ using Drydock.App.Services;
 using Drydock.Core.Apps;
 using Drydock.Core.Icons;
 using Drydock.Core.Inventory;
+using Drydock.Core.SafePoints;
 using Drydock.Core.Settings;
 using Drydock.Core.Updates;
 
@@ -26,6 +27,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly ISettingsStore _settings;
     private readonly IDialogService _dialogs;
     private readonly IAppIconProvider _icons;
+    private readonly SafePointLinks _safePointLinks;
     private readonly bool _initialized;
 
     private IReadOnlyList<InstalledApp> _allApps = [];
@@ -44,8 +46,10 @@ public partial class MainViewModel : ViewModelBase
         IDialogService dialogs,
         UpdatesViewModel updates,
         QuarantineViewModel quarantine,
-        IAppIconProvider icons)
+        IAppIconProvider icons,
+        SafePointLinks safePointLinks)
     {
+        _safePointLinks = safePointLinks;
         _icons = icons;
         _inventory = inventory;
         _launcher = launcher;
@@ -388,6 +392,7 @@ public partial class MainViewModel : ViewModelBase
         {
             var result = await _inventory.LoadAsync();
             _allApps = result.Apps;
+            _safePointLinks.SetApps(result.Apps);
             _failures = result.Failures;
 
             // Se reaprovechan las apps que no han cambiado, para no perder los tamaños ya calculados
