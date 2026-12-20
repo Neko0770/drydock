@@ -138,7 +138,7 @@ Se abrirá su desinstalador oficial: sigue sus pasos para terminar.</value>
     <value>No se pudo abrir {0}: {1}</value>
   </data>
   <data name="OnlyWithUpdates" xml:space="preserve">
-    <value>Solo con actualización</value>
+    <value>Actualización disponible</value>
   </data>
   <data name="CheckUpdates" xml:space="preserve">
     <value>Buscar actualizaciones</value>

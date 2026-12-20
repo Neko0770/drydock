@@ -328,7 +328,7 @@ public sealed class Localizer : INotifyPropertyChanged
     /// <summary>No se pudo abrir {0}: {1}</summary>
     public string OpenFailedFormat => Get(nameof(OpenFailedFormat));
 
-    /// <summary>Solo con actualización</summary>
+    /// <summary>Actualización disponible</summary>
     public string OnlyWithUpdates => Get(nameof(OnlyWithUpdates));
 
     /// <summary>Buscar actualizaciones</summary>

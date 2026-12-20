@@ -138,7 +138,7 @@ S'obrirà el seu desinstal·lador oficial: segueix-ne els passos per acabar.</va
     <value>No s'ha pogut obrir {0}: {1}</value>
   </data>
   <data name="OnlyWithUpdates" xml:space="preserve">
-    <value>Només amb actualització</value>
+    <value>Actualització disponible</value>
   </data>
   <data name="CheckUpdates" xml:space="preserve">
     <value>Cerca actualitzacions</value>

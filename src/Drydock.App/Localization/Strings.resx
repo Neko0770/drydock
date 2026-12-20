@@ -138,7 +138,7 @@ Its official uninstaller will open: follow its steps to finish.</value>
     <value>{0} could not be opened: {1}</value>
   </data>
   <data name="OnlyWithUpdates" xml:space="preserve">
-    <value>Only with updates</value>
+    <value>Update available</value>
   </data>
   <data name="CheckUpdates" xml:space="preserve">
     <value>Check for updates</value>
