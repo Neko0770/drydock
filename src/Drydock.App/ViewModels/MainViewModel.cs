@@ -6,11 +6,13 @@ using Drydock.App.Services;
 using Drydock.Core.Apps;
 using Drydock.Core.Inventory;
 using Drydock.Core.Settings;
+using Drydock.Core.Updates;
 
 namespace Drydock.App.ViewModels;
 
 /// <summary>
-/// La ventana principal: lista de apps, búsqueda, filtros, detalles, abrir, desinstalar e idioma.
+/// La ventana principal: lista de apps, búsqueda, filtros, detalles, abrir, desinstalar, actualizar e idioma.
+/// Lo de las actualizaciones (cola, ignoradas, búsqueda periódica) está en <see cref="UpdatesViewModel"/>.
 /// Toda la lógica de verdad está en Core; aquí solo se conecta con la interfaz.
 /// </summary>
 public partial class MainViewModel : ViewModelBase
@@ -35,7 +37,8 @@ public partial class MainViewModel : ViewModelBase
         IFolderSizeCalculator folderSizes,
         ISettingsStore settings,
         Localizer localizer,
-        IDialogService dialogs)
+        IDialogService dialogs,
+        UpdatesViewModel updates)
     {
         _inventory = inventory;
         _launcher = launcher;
@@ -44,6 +47,9 @@ public partial class MainViewModel : ViewModelBase
         _settings = settings;
         _dialogs = dialogs;
         Loc = localizer;
+        Updates = updates;
+        Updates.UpdatesChanged += (_, _) => ApplyUpdates();
+        Updates.QueueRunFinished += OnQueueRunFinished;
 
         SourceChoices =
         [
@@ -71,6 +77,9 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Los textos traducidos, para enlazarlos desde la vista (<c>{Binding Loc.SearchLabel}</c>).</summary>
     public Localizer Loc { get; }
 
+    /// <summary>Actualizaciones: cola, ignoradas, búsqueda y ajuste de segundo plano.</summary>
+    public UpdatesViewModel Updates { get; }
+
     public IReadOnlyList<SourceChoice> SourceChoices { get; }
 
     public IReadOnlyList<SortChoice> SortChoices { get; }
@@ -85,6 +94,9 @@ public partial class MainViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(HasSelection))]
     [NotifyCanExecuteChangedFor(nameof(OpenCommand))]
     [NotifyCanExecuteChangedFor(nameof(UninstallCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UpdateSelectedCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SkipVersionCommand))]
+    [NotifyCanExecuteChangedFor(nameof(NeverUpdateCommand))]
     public partial AppItemViewModel? SelectedApp { get; set; }
 
     public bool HasSelection => SelectedApp is not null;
@@ -94,6 +106,10 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial bool ShowSystemComponents { get; set; }
+
+    /// <summary>Ver solo las apps que tienen actualización.</summary>
+    [ObservableProperty]
+    public partial bool OnlyWithUpdates { get; set; }
 
     [ObservableProperty]
     public partial SourceChoice? SelectedSource { get; set; }
@@ -123,6 +139,8 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnSortDescendingChanged(bool value) => ApplyFilter();
 
+    partial void OnOnlyWithUpdatesChanged(bool value) => ApplyFilter();
+
     partial void OnShowSystemComponentsChanged(bool value)
     {
         ApplyFilter();
@@ -150,7 +168,16 @@ public partial class MainViewModel : ViewModelBase
             choice.RefreshText();
         }
 
+        Updates.RefreshTexts();
+
         UpdateStatus();
+    }
+
+    /// <summary>Primera carga: la lista de apps y, después, la búsqueda de actualizaciones (que necesita la lista).</summary>
+    public async Task StartAsync()
+    {
+        await LoadAppsAsync();
+        await Updates.StartAsync(() => _allApps);
     }
 
     private bool CanRefresh() => !IsBusy;
@@ -215,6 +242,57 @@ public partial class MainViewModel : ViewModelBase
         StatusText = DescribeUninstall(item.Name, result);
     }
 
+    private bool CanUpdateSelected() => SelectedApp?.Update is not null;
+
+    [RelayCommand(CanExecute = nameof(CanUpdateSelected))]
+    private Task UpdateSelectedAsync() =>
+        SelectedApp?.Update is { } update ? Updates.RequestUpdateAsync(update) : Task.CompletedTask;
+
+    [RelayCommand(CanExecute = nameof(CanUpdateSelected))]
+    private Task SkipVersionAsync() =>
+        SelectedApp?.Update is { } update ? Updates.SkipVersionAsync(update) : Task.CompletedTask;
+
+    [RelayCommand(CanExecute = nameof(CanUpdateSelected))]
+    private Task NeverUpdateAsync() =>
+        SelectedApp?.Update is { } update ? Updates.NeverUpdateAsync(update) : Task.CompletedTask;
+
+    // Al terminar la cola, las versiones han cambiado: se vuelven a leer las apps y las actualizaciones
+    private async void OnQueueRunFinished(object? sender, EventArgs e)
+    {
+        try
+        {
+            await LoadAppsAsync();
+            await Updates.CheckNowAsync();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            StatusText = exception.Message;
+        }
+    }
+
+    // Pone a cada app su actualización (si la tiene) según lo último que encontró WinGet
+    private void AssignUpdates()
+    {
+        var byApp = Updates.Available
+            .Where(update => update.AppId is not null)
+            .GroupBy(update => update.AppId!)
+            .ToDictionary(group => group.Key, group => group.First());
+
+        foreach (var item in _items.Values)
+        {
+            item.Update = byApp.GetValueOrDefault(item.App.Id);
+        }
+    }
+
+    private void ApplyUpdates()
+    {
+        AssignUpdates();
+        ApplyFilter();
+        UpdateSelectedCommand.NotifyCanExecuteChanged();
+        SkipVersionCommand.NotifyCanExecuteChanged();
+        NeverUpdateCommand.NotifyCanExecuteChanged();
+    }
+
     private async Task LoadAppsAsync()
     {
         IsBusy = true;
@@ -230,6 +308,7 @@ public partial class MainViewModel : ViewModelBase
             _items = result.Apps.ToDictionary(
                 app => app.Id,
                 app => previous.TryGetValue(app.Id, out var known) && known.App == app ? known : new AppItemViewModel(app, Loc));
+            AssignUpdates();
         }
         finally
         {
@@ -260,6 +339,11 @@ public partial class MainViewModel : ViewModelBase
             _allApps,
             filter,
             app => _items.TryGetValue(app.Id, out var item) ? item.SizeBytes : app.EstimatedSizeBytes);
+
+        if (OnlyWithUpdates)
+        {
+            visible = visible.Where(app => _items[app.Id].HasUpdate).ToList();
+        }
 
         // Al cambiar la lista, la selección se pierde: se recupera si la app sigue a la vista
         var selected = SelectedApp;

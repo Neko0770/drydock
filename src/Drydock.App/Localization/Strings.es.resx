@@ -137,4 +137,187 @@ Se abrirá su desinstalador oficial: sigue sus pasos para terminar.</value>
   <data name="OpenFailedFormat" xml:space="preserve">
     <value>No se pudo abrir {0}: {1}</value>
   </data>
+  <data name="OnlyWithUpdates" xml:space="preserve">
+    <value>Solo con actualización</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>Buscar actualizaciones</value>
+  </data>
+  <data name="UpdateAll" xml:space="preserve">
+    <value>Actualizar todo</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="SkipVersion" xml:space="preserve">
+    <value>Saltar esta versión</value>
+  </data>
+  <data name="NeverUpdate" xml:space="preserve">
+    <value>No actualizar nunca</value>
+  </data>
+  <data name="DetailsNewVersion" xml:space="preserve">
+    <value>Versión nueva</value>
+  </data>
+  <data name="UpdateBadgeFormat" xml:space="preserve">
+    <value>Actualización: {0}</value>
+  </data>
+  <data name="UnknownVersionUpdateFormat" xml:space="preserve">
+    <value>{0} (no se sabe la versión instalada: puede que haya actualización)</value>
+  </data>
+  <data name="StatusCheckingUpdates" xml:space="preserve">
+    <value>Buscando actualizaciones…</value>
+  </data>
+  <data name="StatusUpdatesFormat" xml:space="preserve">
+    <value>{0} actualizaciones disponibles.</value>
+  </data>
+  <data name="StatusWinGetMissing" xml:space="preserve">
+    <value>WinGet no está instalado, así que Drydock no puede buscar actualizaciones.</value>
+  </data>
+  <data name="InstallWinGet" xml:space="preserve">
+    <value>Instalar App Installer</value>
+  </data>
+  <data name="StatusWinGetFailedFormat" xml:space="preserve">
+    <value>No se pudieron buscar actualizaciones ({0}).</value>
+  </data>
+  <data name="ConfirmUpdateTitle" xml:space="preserve">
+    <value>Actualizar app</value>
+  </data>
+  <data name="ConfirmUpdateMessageFormat" xml:space="preserve">
+    <value>¿Quieres actualizar {0} de la versión {1} a la {2}?
+
+Al actualizar aceptas los acuerdos de licencia del paquete. Si el instalador necesita permisos de administrador, Windows te lo preguntará.</value>
+  </data>
+  <data name="ConfirmUpdateAllMessageFormat" xml:space="preserve">
+    <value>¿Quieres añadir {0} actualizaciones a la cola?
+
+{1}
+
+Al actualizar aceptas los acuerdos de licencia de los paquetes. Cada instalador que necesite permisos de administrador mostrará su propio aviso de Windows.</value>
+  </data>
+  <data name="ReleaseNotesLabel" xml:space="preserve">
+    <value>Notas de la versión</value>
+  </data>
+  <data name="NoReleaseNotes" xml:space="preserve">
+    <value>Esta versión no trae notas.</value>
+  </data>
+  <data name="ReleaseNotesLinkFormat" xml:space="preserve">
+    <value>Más información: {0}</value>
+  </data>
+  <data name="ConfirmSkipTitle" xml:space="preserve">
+    <value>Saltar versión</value>
+  </data>
+  <data name="ConfirmSkipMessageFormat" xml:space="preserve">
+    <value>¿Saltar la versión {1} de {0}? Se volverá a ofrecer cuando salga una más nueva.</value>
+  </data>
+  <data name="ConfirmNeverTitle" xml:space="preserve">
+    <value>No actualizar nunca</value>
+  </data>
+  <data name="ConfirmNeverMessageFormat" xml:space="preserve">
+    <value>¿No actualizar nunca {0}? Lo puedes deshacer en la lista de actualizaciones ignoradas.</value>
+  </data>
+  <data name="IgnoredUpdates" xml:space="preserve">
+    <value>Actualizaciones ignoradas</value>
+  </data>
+  <data name="IgnoredNone" xml:space="preserve">
+    <value>No hay actualizaciones ignoradas.</value>
+  </data>
+  <data name="IgnoredNever" xml:space="preserve">
+    <value>No se actualiza nunca</value>
+  </data>
+  <data name="IgnoredSkipFormat" xml:space="preserve">
+    <value>Salta la versión {0}</value>
+  </data>
+  <data name="StopIgnoring" xml:space="preserve">
+    <value>Dejar de ignorar</value>
+  </data>
+  <data name="QueueTitle" xml:space="preserve">
+    <value>Cola de actualizaciones</value>
+  </data>
+  <data name="QueueEmpty" xml:space="preserve">
+    <value>La cola está vacía.</value>
+  </data>
+  <data name="QueuePause" xml:space="preserve">
+    <value>Pausar</value>
+  </data>
+  <data name="QueueResume" xml:space="preserve">
+    <value>Reanudar</value>
+  </data>
+  <data name="QueuePaused" xml:space="preserve">
+    <value>En pausa: la actualización en curso termina, pero no empieza la siguiente.</value>
+  </data>
+  <data name="QueueCancelCurrent" xml:space="preserve">
+    <value>Cancelar la actual</value>
+  </data>
+  <data name="QueueClearFinished" xml:space="preserve">
+    <value>Quitar las terminadas</value>
+  </data>
+  <data name="QueueMoveUp" xml:space="preserve">
+    <value>Subir</value>
+  </data>
+  <data name="QueueMoveDown" xml:space="preserve">
+    <value>Bajar</value>
+  </data>
+  <data name="QueueRemove" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="QueueRetry" xml:space="preserve">
+    <value>Reintentar</value>
+  </data>
+  <data name="QueueAddedFormat" xml:space="preserve">
+    <value>{0} se ha añadido a la cola de actualizaciones.</value>
+  </data>
+  <data name="QueueAlreadyFormat" xml:space="preserve">
+    <value>{0} ya está en la cola.</value>
+  </data>
+  <data name="StatePending" xml:space="preserve">
+    <value>Esperando</value>
+  </data>
+  <data name="StateRunning" xml:space="preserve">
+    <value>Actualizando</value>
+  </data>
+  <data name="StateCompleted" xml:space="preserve">
+    <value>Actualizada</value>
+  </data>
+  <data name="StateRebootRequired" xml:space="preserve">
+    <value>Actualizada (reinicia Windows para terminar)</value>
+  </data>
+  <data name="StateFailed" xml:space="preserve">
+    <value>Ha fallado</value>
+  </data>
+  <data name="StateCancelled" xml:space="preserve">
+    <value>Cancelada</value>
+  </data>
+  <data name="StageWaiting" xml:space="preserve">
+    <value>Esperando a WinGet…</value>
+  </data>
+  <data name="StageDownloading" xml:space="preserve">
+    <value>Descargando…</value>
+  </data>
+  <data name="StageInstalling" xml:space="preserve">
+    <value>Instalando…</value>
+  </data>
+  <data name="StageFinishing" xml:space="preserve">
+    <value>Terminando…</value>
+  </data>
+  <data name="RunInBackground" xml:space="preserve">
+    <value>Seguir en la bandeja del sistema al cerrar</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Abrir Drydock</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Salir</value>
+  </data>
+  <data name="NotifyUpdatesTitle" xml:space="preserve">
+    <value>Hay actualizaciones</value>
+  </data>
+  <data name="NotifyUpdatesMessageFormat" xml:space="preserve">
+    <value>{0} nuevas: {1}</value>
+  </data>
+  <data name="NotifyQueueTitle" xml:space="preserve">
+    <value>Cola de actualizaciones terminada</value>
+  </data>
+  <data name="NotifyQueueMessageFormat" xml:space="preserve">
+    <value>{0} actualizadas, {1} con problemas.</value>
+  </data>
 </root>

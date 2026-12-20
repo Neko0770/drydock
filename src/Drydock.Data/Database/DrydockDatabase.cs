@@ -47,7 +47,7 @@ public static class DrydockDatabase
 }
 
 /// <summary>Lo usa <c>dotnet ef</c> para crear migraciones sin arrancar la app.</summary>
-internal sealed class DrydockDbContextDesignFactory : IDesignTimeDbContextFactory<DrydockDbContext>
+public sealed class DrydockDbContextDesignFactory : IDesignTimeDbContextFactory<DrydockDbContext>
 {
     public DrydockDbContext CreateDbContext(string[] args) => new(DrydockDatabase.CreateOptions(DrydockDatabase.DefaultPath));
 }

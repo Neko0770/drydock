@@ -58,6 +58,65 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(UninstallCancelledFormat),
         nameof(UninstallFailedFormat),
         nameof(OpenFailedFormat),
+        nameof(OnlyWithUpdates),
+        nameof(CheckUpdates),
+        nameof(UpdateAll),
+        nameof(Update),
+        nameof(SkipVersion),
+        nameof(NeverUpdate),
+        nameof(DetailsNewVersion),
+        nameof(UpdateBadgeFormat),
+        nameof(UnknownVersionUpdateFormat),
+        nameof(StatusCheckingUpdates),
+        nameof(StatusUpdatesFormat),
+        nameof(StatusWinGetMissing),
+        nameof(InstallWinGet),
+        nameof(StatusWinGetFailedFormat),
+        nameof(ConfirmUpdateTitle),
+        nameof(ConfirmUpdateMessageFormat),
+        nameof(ConfirmUpdateAllMessageFormat),
+        nameof(ReleaseNotesLabel),
+        nameof(NoReleaseNotes),
+        nameof(ReleaseNotesLinkFormat),
+        nameof(ConfirmSkipTitle),
+        nameof(ConfirmSkipMessageFormat),
+        nameof(ConfirmNeverTitle),
+        nameof(ConfirmNeverMessageFormat),
+        nameof(IgnoredUpdates),
+        nameof(IgnoredNone),
+        nameof(IgnoredNever),
+        nameof(IgnoredSkipFormat),
+        nameof(StopIgnoring),
+        nameof(QueueTitle),
+        nameof(QueueEmpty),
+        nameof(QueuePause),
+        nameof(QueueResume),
+        nameof(QueuePaused),
+        nameof(QueueCancelCurrent),
+        nameof(QueueClearFinished),
+        nameof(QueueMoveUp),
+        nameof(QueueMoveDown),
+        nameof(QueueRemove),
+        nameof(QueueRetry),
+        nameof(QueueAddedFormat),
+        nameof(QueueAlreadyFormat),
+        nameof(StatePending),
+        nameof(StateRunning),
+        nameof(StateCompleted),
+        nameof(StateRebootRequired),
+        nameof(StateFailed),
+        nameof(StateCancelled),
+        nameof(StageWaiting),
+        nameof(StageDownloading),
+        nameof(StageInstalling),
+        nameof(StageFinishing),
+        nameof(RunInBackground),
+        nameof(TrayOpen),
+        nameof(TrayExit),
+        nameof(NotifyUpdatesTitle),
+        nameof(NotifyUpdatesMessageFormat),
+        nameof(NotifyQueueTitle),
+        nameof(NotifyQueueMessageFormat),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -216,4 +275,181 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>No se pudo abrir {0}: {1}</summary>
     public string OpenFailedFormat => Get(nameof(OpenFailedFormat));
+
+    /// <summary>Solo con actualización</summary>
+    public string OnlyWithUpdates => Get(nameof(OnlyWithUpdates));
+
+    /// <summary>Buscar actualizaciones</summary>
+    public string CheckUpdates => Get(nameof(CheckUpdates));
+
+    /// <summary>Actualizar todo</summary>
+    public string UpdateAll => Get(nameof(UpdateAll));
+
+    /// <summary>Actualizar</summary>
+    public string Update => Get(nameof(Update));
+
+    /// <summary>Saltar esta versión</summary>
+    public string SkipVersion => Get(nameof(SkipVersion));
+
+    /// <summary>No actualizar nunca</summary>
+    public string NeverUpdate => Get(nameof(NeverUpdate));
+
+    /// <summary>Versión nueva</summary>
+    public string DetailsNewVersion => Get(nameof(DetailsNewVersion));
+
+    /// <summary>Actualización: {0}</summary>
+    public string UpdateBadgeFormat => Get(nameof(UpdateBadgeFormat));
+
+    /// <summary>{0} (no se sabe la versión instalada: puede que haya actualización)</summary>
+    public string UnknownVersionUpdateFormat => Get(nameof(UnknownVersionUpdateFormat));
+
+    /// <summary>Buscando actualizaciones…</summary>
+    public string StatusCheckingUpdates => Get(nameof(StatusCheckingUpdates));
+
+    /// <summary>{0} actualizaciones disponibles.</summary>
+    public string StatusUpdatesFormat => Get(nameof(StatusUpdatesFormat));
+
+    /// <summary>WinGet no está instalado, así que Drydock no puede buscar actualizaciones.</summary>
+    public string StatusWinGetMissing => Get(nameof(StatusWinGetMissing));
+
+    /// <summary>Instalar App Installer</summary>
+    public string InstallWinGet => Get(nameof(InstallWinGet));
+
+    /// <summary>No se pudieron buscar actualizaciones ({0}).</summary>
+    public string StatusWinGetFailedFormat => Get(nameof(StatusWinGetFailedFormat));
+
+    /// <summary>Actualizar app</summary>
+    public string ConfirmUpdateTitle => Get(nameof(ConfirmUpdateTitle));
+
+    /// <summary>¿Quieres actualizar {0} de la versión {1} a la {2}?</summary>
+    public string ConfirmUpdateMessageFormat => Get(nameof(ConfirmUpdateMessageFormat));
+
+    /// <summary>¿Quieres añadir {0} actualizaciones a la cola?</summary>
+    public string ConfirmUpdateAllMessageFormat => Get(nameof(ConfirmUpdateAllMessageFormat));
+
+    /// <summary>Notas de la versión</summary>
+    public string ReleaseNotesLabel => Get(nameof(ReleaseNotesLabel));
+
+    /// <summary>Esta versión no trae notas.</summary>
+    public string NoReleaseNotes => Get(nameof(NoReleaseNotes));
+
+    /// <summary>Más información: {0}</summary>
+    public string ReleaseNotesLinkFormat => Get(nameof(ReleaseNotesLinkFormat));
+
+    /// <summary>Saltar versión</summary>
+    public string ConfirmSkipTitle => Get(nameof(ConfirmSkipTitle));
+
+    /// <summary>¿Saltar la versión {1} de {0}? Se volverá a ofrecer cuando salga una más nueva.</summary>
+    public string ConfirmSkipMessageFormat => Get(nameof(ConfirmSkipMessageFormat));
+
+    /// <summary>No actualizar nunca</summary>
+    public string ConfirmNeverTitle => Get(nameof(ConfirmNeverTitle));
+
+    /// <summary>¿No actualizar nunca {0}? Lo puedes deshacer en la lista de actualizaciones ignoradas.</summary>
+    public string ConfirmNeverMessageFormat => Get(nameof(ConfirmNeverMessageFormat));
+
+    /// <summary>Actualizaciones ignoradas</summary>
+    public string IgnoredUpdates => Get(nameof(IgnoredUpdates));
+
+    /// <summary>No hay actualizaciones ignoradas.</summary>
+    public string IgnoredNone => Get(nameof(IgnoredNone));
+
+    /// <summary>No se actualiza nunca</summary>
+    public string IgnoredNever => Get(nameof(IgnoredNever));
+
+    /// <summary>Salta la versión {0}</summary>
+    public string IgnoredSkipFormat => Get(nameof(IgnoredSkipFormat));
+
+    /// <summary>Dejar de ignorar</summary>
+    public string StopIgnoring => Get(nameof(StopIgnoring));
+
+    /// <summary>Cola de actualizaciones</summary>
+    public string QueueTitle => Get(nameof(QueueTitle));
+
+    /// <summary>La cola está vacía.</summary>
+    public string QueueEmpty => Get(nameof(QueueEmpty));
+
+    /// <summary>Pausar</summary>
+    public string QueuePause => Get(nameof(QueuePause));
+
+    /// <summary>Reanudar</summary>
+    public string QueueResume => Get(nameof(QueueResume));
+
+    /// <summary>En pausa: la actualización en curso termina, pero no empieza la siguiente.</summary>
+    public string QueuePaused => Get(nameof(QueuePaused));
+
+    /// <summary>Cancelar la actual</summary>
+    public string QueueCancelCurrent => Get(nameof(QueueCancelCurrent));
+
+    /// <summary>Quitar las terminadas</summary>
+    public string QueueClearFinished => Get(nameof(QueueClearFinished));
+
+    /// <summary>Subir</summary>
+    public string QueueMoveUp => Get(nameof(QueueMoveUp));
+
+    /// <summary>Bajar</summary>
+    public string QueueMoveDown => Get(nameof(QueueMoveDown));
+
+    /// <summary>Quitar</summary>
+    public string QueueRemove => Get(nameof(QueueRemove));
+
+    /// <summary>Reintentar</summary>
+    public string QueueRetry => Get(nameof(QueueRetry));
+
+    /// <summary>{0} se ha añadido a la cola de actualizaciones.</summary>
+    public string QueueAddedFormat => Get(nameof(QueueAddedFormat));
+
+    /// <summary>{0} ya está en la cola.</summary>
+    public string QueueAlreadyFormat => Get(nameof(QueueAlreadyFormat));
+
+    /// <summary>Esperando</summary>
+    public string StatePending => Get(nameof(StatePending));
+
+    /// <summary>Actualizando</summary>
+    public string StateRunning => Get(nameof(StateRunning));
+
+    /// <summary>Actualizada</summary>
+    public string StateCompleted => Get(nameof(StateCompleted));
+
+    /// <summary>Actualizada (reinicia Windows para terminar)</summary>
+    public string StateRebootRequired => Get(nameof(StateRebootRequired));
+
+    /// <summary>Ha fallado</summary>
+    public string StateFailed => Get(nameof(StateFailed));
+
+    /// <summary>Cancelada</summary>
+    public string StateCancelled => Get(nameof(StateCancelled));
+
+    /// <summary>Esperando a WinGet…</summary>
+    public string StageWaiting => Get(nameof(StageWaiting));
+
+    /// <summary>Descargando…</summary>
+    public string StageDownloading => Get(nameof(StageDownloading));
+
+    /// <summary>Instalando…</summary>
+    public string StageInstalling => Get(nameof(StageInstalling));
+
+    /// <summary>Terminando…</summary>
+    public string StageFinishing => Get(nameof(StageFinishing));
+
+    /// <summary>Seguir en la bandeja del sistema al cerrar</summary>
+    public string RunInBackground => Get(nameof(RunInBackground));
+
+    /// <summary>Abrir Drydock</summary>
+    public string TrayOpen => Get(nameof(TrayOpen));
+
+    /// <summary>Salir</summary>
+    public string TrayExit => Get(nameof(TrayExit));
+
+    /// <summary>Hay actualizaciones</summary>
+    public string NotifyUpdatesTitle => Get(nameof(NotifyUpdatesTitle));
+
+    /// <summary>{0} nuevas: {1}</summary>
+    public string NotifyUpdatesMessageFormat => Get(nameof(NotifyUpdatesMessageFormat));
+
+    /// <summary>Cola de actualizaciones terminada</summary>
+    public string NotifyQueueTitle => Get(nameof(NotifyQueueTitle));
+
+    /// <summary>{0} actualizadas, {1} con problemas.</summary>
+    public string NotifyQueueMessageFormat => Get(nameof(NotifyQueueMessageFormat));
 }

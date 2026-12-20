@@ -137,4 +137,187 @@ S'obrirà el seu desinstal·lador oficial: segueix-ne els passos per acabar.</va
   <data name="OpenFailedFormat" xml:space="preserve">
     <value>No s'ha pogut obrir {0}: {1}</value>
   </data>
+  <data name="OnlyWithUpdates" xml:space="preserve">
+    <value>Només amb actualització</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>Cerca actualitzacions</value>
+  </data>
+  <data name="UpdateAll" xml:space="preserve">
+    <value>Actualitza-ho tot</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Actualitza</value>
+  </data>
+  <data name="SkipVersion" xml:space="preserve">
+    <value>Salta aquesta versió</value>
+  </data>
+  <data name="NeverUpdate" xml:space="preserve">
+    <value>No actualitzis mai</value>
+  </data>
+  <data name="DetailsNewVersion" xml:space="preserve">
+    <value>Versió nova</value>
+  </data>
+  <data name="UpdateBadgeFormat" xml:space="preserve">
+    <value>Actualització: {0}</value>
+  </data>
+  <data name="UnknownVersionUpdateFormat" xml:space="preserve">
+    <value>{0} (no se sap la versió instal·lada: potser hi ha actualització)</value>
+  </data>
+  <data name="StatusCheckingUpdates" xml:space="preserve">
+    <value>Cercant actualitzacions…</value>
+  </data>
+  <data name="StatusUpdatesFormat" xml:space="preserve">
+    <value>{0} actualitzacions disponibles.</value>
+  </data>
+  <data name="StatusWinGetMissing" xml:space="preserve">
+    <value>WinGet no està instal·lat, així que Drydock no pot cercar actualitzacions.</value>
+  </data>
+  <data name="InstallWinGet" xml:space="preserve">
+    <value>Instal·la App Installer</value>
+  </data>
+  <data name="StatusWinGetFailedFormat" xml:space="preserve">
+    <value>No s'han pogut cercar actualitzacions ({0}).</value>
+  </data>
+  <data name="ConfirmUpdateTitle" xml:space="preserve">
+    <value>Actualitzar l'app</value>
+  </data>
+  <data name="ConfirmUpdateMessageFormat" xml:space="preserve">
+    <value>Vols actualitzar {0} de la versió {1} a la {2}?
+
+En actualitzar acceptes els acords de llicència del paquet. Si l'instal·lador necessita permisos d'administrador, Windows t'ho preguntarà.</value>
+  </data>
+  <data name="ConfirmUpdateAllMessageFormat" xml:space="preserve">
+    <value>Vols afegir {0} actualitzacions a la cua?
+
+{1}
+
+En actualitzar acceptes els acords de llicència dels paquets. Cada instal·lador que necessiti permisos d'administrador mostrarà el seu propi avís de Windows.</value>
+  </data>
+  <data name="ReleaseNotesLabel" xml:space="preserve">
+    <value>Notes de la versió</value>
+  </data>
+  <data name="NoReleaseNotes" xml:space="preserve">
+    <value>Aquesta versió no porta notes.</value>
+  </data>
+  <data name="ReleaseNotesLinkFormat" xml:space="preserve">
+    <value>Més informació: {0}</value>
+  </data>
+  <data name="ConfirmSkipTitle" xml:space="preserve">
+    <value>Saltar versió</value>
+  </data>
+  <data name="ConfirmSkipMessageFormat" xml:space="preserve">
+    <value>Vols saltar la versió {1} de {0}? Es tornarà a oferir quan en surti una de més nova.</value>
+  </data>
+  <data name="ConfirmNeverTitle" xml:space="preserve">
+    <value>No actualitzar mai</value>
+  </data>
+  <data name="ConfirmNeverMessageFormat" xml:space="preserve">
+    <value>No vols actualitzar mai {0}? Ho pots desfer a la llista d'actualitzacions ignorades.</value>
+  </data>
+  <data name="IgnoredUpdates" xml:space="preserve">
+    <value>Actualitzacions ignorades</value>
+  </data>
+  <data name="IgnoredNone" xml:space="preserve">
+    <value>No hi ha actualitzacions ignorades.</value>
+  </data>
+  <data name="IgnoredNever" xml:space="preserve">
+    <value>No s'actualitza mai</value>
+  </data>
+  <data name="IgnoredSkipFormat" xml:space="preserve">
+    <value>Salta la versió {0}</value>
+  </data>
+  <data name="StopIgnoring" xml:space="preserve">
+    <value>Deixa d'ignorar</value>
+  </data>
+  <data name="QueueTitle" xml:space="preserve">
+    <value>Cua d'actualitzacions</value>
+  </data>
+  <data name="QueueEmpty" xml:space="preserve">
+    <value>La cua és buida.</value>
+  </data>
+  <data name="QueuePause" xml:space="preserve">
+    <value>Posa en pausa</value>
+  </data>
+  <data name="QueueResume" xml:space="preserve">
+    <value>Reprèn</value>
+  </data>
+  <data name="QueuePaused" xml:space="preserve">
+    <value>En pausa: l'actualització en curs acaba, però no comença la següent.</value>
+  </data>
+  <data name="QueueCancelCurrent" xml:space="preserve">
+    <value>Cancel·la l'actual</value>
+  </data>
+  <data name="QueueClearFinished" xml:space="preserve">
+    <value>Treu les acabades</value>
+  </data>
+  <data name="QueueMoveUp" xml:space="preserve">
+    <value>Puja</value>
+  </data>
+  <data name="QueueMoveDown" xml:space="preserve">
+    <value>Baixa</value>
+  </data>
+  <data name="QueueRemove" xml:space="preserve">
+    <value>Treu</value>
+  </data>
+  <data name="QueueRetry" xml:space="preserve">
+    <value>Torna-ho a provar</value>
+  </data>
+  <data name="QueueAddedFormat" xml:space="preserve">
+    <value>{0} s'ha afegit a la cua d'actualitzacions.</value>
+  </data>
+  <data name="QueueAlreadyFormat" xml:space="preserve">
+    <value>{0} ja és a la cua.</value>
+  </data>
+  <data name="StatePending" xml:space="preserve">
+    <value>Esperant</value>
+  </data>
+  <data name="StateRunning" xml:space="preserve">
+    <value>Actualitzant</value>
+  </data>
+  <data name="StateCompleted" xml:space="preserve">
+    <value>Actualitzada</value>
+  </data>
+  <data name="StateRebootRequired" xml:space="preserve">
+    <value>Actualitzada (reinicia Windows per acabar)</value>
+  </data>
+  <data name="StateFailed" xml:space="preserve">
+    <value>Ha fallat</value>
+  </data>
+  <data name="StateCancelled" xml:space="preserve">
+    <value>Cancel·lada</value>
+  </data>
+  <data name="StageWaiting" xml:space="preserve">
+    <value>Esperant WinGet…</value>
+  </data>
+  <data name="StageDownloading" xml:space="preserve">
+    <value>Baixant…</value>
+  </data>
+  <data name="StageInstalling" xml:space="preserve">
+    <value>Instal·lant…</value>
+  </data>
+  <data name="StageFinishing" xml:space="preserve">
+    <value>Acabant…</value>
+  </data>
+  <data name="RunInBackground" xml:space="preserve">
+    <value>Continua a la safata del sistema en tancar</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Obre Drydock</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Surt</value>
+  </data>
+  <data name="NotifyUpdatesTitle" xml:space="preserve">
+    <value>Hi ha actualitzacions</value>
+  </data>
+  <data name="NotifyUpdatesMessageFormat" xml:space="preserve">
+    <value>{0} noves: {1}</value>
+  </data>
+  <data name="NotifyQueueTitle" xml:space="preserve">
+    <value>Cua d'actualitzacions acabada</value>
+  </data>
+  <data name="NotifyQueueMessageFormat" xml:space="preserve">
+    <value>{0} actualitzades, {1} amb problemes.</value>
+  </data>
 </root>

@@ -137,4 +137,187 @@ Its official uninstaller will open: follow its steps to finish.</value>
   <data name="OpenFailedFormat" xml:space="preserve">
     <value>{0} could not be opened: {1}</value>
   </data>
+  <data name="OnlyWithUpdates" xml:space="preserve">
+    <value>Only with updates</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="UpdateAll" xml:space="preserve">
+    <value>Update all</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="SkipVersion" xml:space="preserve">
+    <value>Skip this version</value>
+  </data>
+  <data name="NeverUpdate" xml:space="preserve">
+    <value>Never update</value>
+  </data>
+  <data name="DetailsNewVersion" xml:space="preserve">
+    <value>New version</value>
+  </data>
+  <data name="UpdateBadgeFormat" xml:space="preserve">
+    <value>Update: {0}</value>
+  </data>
+  <data name="UnknownVersionUpdateFormat" xml:space="preserve">
+    <value>{0} (installed version unknown: there may be an update)</value>
+  </data>
+  <data name="StatusCheckingUpdates" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="StatusUpdatesFormat" xml:space="preserve">
+    <value>{0} updates available.</value>
+  </data>
+  <data name="StatusWinGetMissing" xml:space="preserve">
+    <value>WinGet is not installed, so Drydock cannot check for updates.</value>
+  </data>
+  <data name="InstallWinGet" xml:space="preserve">
+    <value>Install App Installer</value>
+  </data>
+  <data name="StatusWinGetFailedFormat" xml:space="preserve">
+    <value>Could not check for updates ({0}).</value>
+  </data>
+  <data name="ConfirmUpdateTitle" xml:space="preserve">
+    <value>Update app</value>
+  </data>
+  <data name="ConfirmUpdateMessageFormat" xml:space="preserve">
+    <value>Do you want to update {0} from version {1} to {2}?
+
+By updating you accept the package's license agreements. If the installer needs administrator rights, Windows will ask you.</value>
+  </data>
+  <data name="ConfirmUpdateAllMessageFormat" xml:space="preserve">
+    <value>Do you want to add {0} updates to the queue?
+
+{1}
+
+By updating you accept the packages' license agreements. Each installer that needs administrator rights will show its own Windows prompt.</value>
+  </data>
+  <data name="ReleaseNotesLabel" xml:space="preserve">
+    <value>Release notes</value>
+  </data>
+  <data name="NoReleaseNotes" xml:space="preserve">
+    <value>This version has no release notes.</value>
+  </data>
+  <data name="ReleaseNotesLinkFormat" xml:space="preserve">
+    <value>More information: {0}</value>
+  </data>
+  <data name="ConfirmSkipTitle" xml:space="preserve">
+    <value>Skip version</value>
+  </data>
+  <data name="ConfirmSkipMessageFormat" xml:space="preserve">
+    <value>Skip version {1} of {0}? It will be offered again when a newer version comes out.</value>
+  </data>
+  <data name="ConfirmNeverTitle" xml:space="preserve">
+    <value>Never update</value>
+  </data>
+  <data name="ConfirmNeverMessageFormat" xml:space="preserve">
+    <value>Never update {0}? You can undo it in the ignored updates list.</value>
+  </data>
+  <data name="IgnoredUpdates" xml:space="preserve">
+    <value>Ignored updates</value>
+  </data>
+  <data name="IgnoredNone" xml:space="preserve">
+    <value>No ignored updates.</value>
+  </data>
+  <data name="IgnoredNever" xml:space="preserve">
+    <value>Never updated</value>
+  </data>
+  <data name="IgnoredSkipFormat" xml:space="preserve">
+    <value>Skips version {0}</value>
+  </data>
+  <data name="StopIgnoring" xml:space="preserve">
+    <value>Stop ignoring</value>
+  </data>
+  <data name="QueueTitle" xml:space="preserve">
+    <value>Update queue</value>
+  </data>
+  <data name="QueueEmpty" xml:space="preserve">
+    <value>The queue is empty.</value>
+  </data>
+  <data name="QueuePause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="QueueResume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="QueuePaused" xml:space="preserve">
+    <value>Paused: the current update finishes, but the next one does not start.</value>
+  </data>
+  <data name="QueueCancelCurrent" xml:space="preserve">
+    <value>Cancel current</value>
+  </data>
+  <data name="QueueClearFinished" xml:space="preserve">
+    <value>Clear finished</value>
+  </data>
+  <data name="QueueMoveUp" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="QueueMoveDown" xml:space="preserve">
+    <value>Down</value>
+  </data>
+  <data name="QueueRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="QueueRetry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="QueueAddedFormat" xml:space="preserve">
+    <value>{0} was added to the update queue.</value>
+  </data>
+  <data name="QueueAlreadyFormat" xml:space="preserve">
+    <value>{0} is already in the queue.</value>
+  </data>
+  <data name="StatePending" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="StateRunning" xml:space="preserve">
+    <value>Updating</value>
+  </data>
+  <data name="StateCompleted" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="StateRebootRequired" xml:space="preserve">
+    <value>Updated (restart Windows to finish)</value>
+  </data>
+  <data name="StateFailed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="StateCancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="StageWaiting" xml:space="preserve">
+    <value>Waiting for WinGet…</value>
+  </data>
+  <data name="StageDownloading" xml:space="preserve">
+    <value>Downloading…</value>
+  </data>
+  <data name="StageInstalling" xml:space="preserve">
+    <value>Installing…</value>
+  </data>
+  <data name="StageFinishing" xml:space="preserve">
+    <value>Finishing…</value>
+  </data>
+  <data name="RunInBackground" xml:space="preserve">
+    <value>Keep running in the system tray when closed</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Open Drydock</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="NotifyUpdatesTitle" xml:space="preserve">
+    <value>Updates available</value>
+  </data>
+  <data name="NotifyUpdatesMessageFormat" xml:space="preserve">
+    <value>{0} new: {1}</value>
+  </data>
+  <data name="NotifyQueueTitle" xml:space="preserve">
+    <value>Update queue finished</value>
+  </data>
+  <data name="NotifyQueueMessageFormat" xml:space="preserve">
+    <value>{0} updated, {1} with problems.</value>
+  </data>
 </root>

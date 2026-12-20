@@ -4,7 +4,7 @@ namespace Drydock.Core.Updates;
 /// Lanza la búsqueda de actualizaciones al empezar y luego cada cierto tiempo, sin bloquear la interfaz.
 /// El reloj es un <see cref="TimeProvider"/>: en la app es el real y en los tests, uno falso que se adelanta a mano.
 /// </summary>
-public sealed class UpdateCheckScheduler(TimeProvider time) : IAsyncDisposable
+public sealed class UpdateCheckScheduler(TimeProvider time) : IAsyncDisposable, IDisposable
 {
     private CancellationTokenSource? _stop;
     private Task _loop = Task.CompletedTask;
@@ -44,6 +44,9 @@ public sealed class UpdateCheckScheduler(TimeProvider time) : IAsyncDisposable
     }
 
     public async ValueTask DisposeAsync() => await StopAsync().ConfigureAwait(false);
+
+    /// <summary>Para las búsquedas sin esperar a que termine la que esté en curso (al cerrar la app).</summary>
+    public void Dispose() => _stop?.Cancel();
 
     private async Task RunAsync(TimeSpan interval, Func<CancellationToken, Task> check, CancellationToken cancellationToken)
     {

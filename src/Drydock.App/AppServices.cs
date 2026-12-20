@@ -4,10 +4,16 @@ using Drydock.App.ViewModels;
 using Drydock.Core.Actions;
 using Drydock.Core.Apps;
 using Drydock.Core.Inventory;
+using Drydock.Core.Notifications;
 using Drydock.Core.Settings;
+using Drydock.Core.Updates;
+using Drydock.Data.Database;
 using Drydock.Data.Settings;
+using Drydock.Data.Updates;
 using Drydock.Windows.Apps;
 using Drydock.Windows.Inventory;
+using Drydock.Windows.Notifications;
+using Drydock.Windows.WinGet;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Drydock.App;
@@ -32,6 +38,21 @@ internal static class AppServices
         services.AddSingleton<IAppLauncher, AppLauncher>();
         services.AddSingleton<IAppUninstaller, AppUninstaller>();
         services.AddSingleton<IFolderSizeCalculator, FolderSizeCalculator>();
+        services.AddSingleton<ILinkOpener, ShellLinkOpener>();
+
+        // Base de datos local: se abre (y se pone al día) una vez al arrancar
+        var createContext = DrydockDatabase.Open(DrydockDatabase.DefaultPath);
+        services.AddSingleton<IUpdateQueueStore>(_ => new SqliteUpdateQueueStore(createContext));
+        services.AddSingleton<IUpdateRuleStore>(_ => new SqliteUpdateRuleStore(createContext));
+
+        // Actualizaciones con WinGet
+        services.AddSingleton<IPackageCatalog, WinGetPackageCatalog>();
+        services.AddSingleton<IPackageUpdater, WinGetPackageUpdater>();
+        services.AddSingleton<UpdateCheckService>();
+        services.AddSingleton<UpdateQueue>();
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<UpdateCheckScheduler>();
+        services.AddSingleton<INotifier, WindowsToastNotifier>();
 
         // Ajustes e idioma
         services.AddSingleton<ISettingsStore>(_ => JsonSettingsStore.CreateDefault());
@@ -39,6 +60,7 @@ internal static class AppServices
 
         // Interfaz
         services.AddSingleton<IDialogService, DialogService>();
+        services.AddSingleton<UpdatesViewModel>();
         services.AddTransient<MainViewModel>();
 
         return services.BuildServiceProvider();

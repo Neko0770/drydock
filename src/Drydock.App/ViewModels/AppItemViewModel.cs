@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Drydock.App.Localization;
 using Drydock.Core.Apps;
 using Drydock.Core.Text;
+using Drydock.Core.Updates;
 
 namespace Drydock.App.ViewModels;
 
@@ -46,6 +47,23 @@ public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc) : 
         null => loc.Unknown,
     };
 
+    /// <summary>La actualización disponible para esta app, si WinGet tiene una.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUpdate))]
+    [NotifyPropertyChangedFor(nameof(UpdateText))]
+    [NotifyPropertyChangedFor(nameof(UpdateBadge))]
+    public partial PackageUpdate? Update { get; set; }
+
+    public bool HasUpdate => Update is not null;
+
+    /// <summary>La versión nueva, avisando si no se sabe la instalada.</summary>
+    public string UpdateText => Update is not { } update
+        ? string.Empty
+        : update.IsInstalledVersionUnknown ? loc.Format(loc.UnknownVersionUpdateFormat, update.AvailableVersion) : update.AvailableVersion;
+
+    /// <summary>Texto corto para la lista.</summary>
+    public string UpdateBadge => Update is null ? string.Empty : loc.Format(loc.UpdateBadgeFormat, Update.AvailableVersion);
+
     /// <summary>Vuelve a leer los textos traducidos (al cambiar de idioma).</summary>
     public void RefreshTexts()
     {
@@ -56,5 +74,7 @@ public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc) : 
         OnPropertyChanged(nameof(SourceText));
         OnPropertyChanged(nameof(ScopeText));
         OnPropertyChanged(nameof(SizeText));
+        OnPropertyChanged(nameof(UpdateText));
+        OnPropertyChanged(nameof(UpdateBadge));
     }
 }
