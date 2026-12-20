@@ -14,6 +14,52 @@ public sealed class Localizer : INotifyPropertyChanged
 {
     private static readonly ResourceManager Resources = new("Drydock.App.Localization.Strings", typeof(Localizer).Assembly);
 
+    // Nombres de todas las propiedades de texto, para avisar a la interfaz cuando cambia el idioma
+    private static readonly string[] TextNames =
+    [
+        nameof(AppTitle),
+        nameof(SearchLabel),
+        nameof(SourceAll),
+        nameof(SourceRegistry),
+        nameof(SourceMsix),
+        nameof(ShowSystemComponents),
+        nameof(SortLabel),
+        nameof(SortName),
+        nameof(SortPublisher),
+        nameof(SortSize),
+        nameof(SortInstallDate),
+        nameof(Descending),
+        nameof(Refresh),
+        nameof(LanguageLabel),
+        nameof(DetailsPublisher),
+        nameof(DetailsVersion),
+        nameof(DetailsInstallDate),
+        nameof(DetailsLocation),
+        nameof(DetailsSize),
+        nameof(DetailsSource),
+        nameof(DetailsScope),
+        nameof(ScopeMachine),
+        nameof(ScopeUser),
+        nameof(Unknown),
+        nameof(Calculating),
+        nameof(SystemComponentBadge),
+        nameof(Open),
+        nameof(Uninstall),
+        nameof(Cancel),
+        nameof(NoSelection),
+        nameof(StatusLoading),
+        nameof(StatusCountFormat),
+        nameof(StatusSourceFailedFormat),
+        nameof(ConfirmUninstallTitle),
+        nameof(ConfirmUninstallMessageFormat),
+        nameof(UninstallingFormat),
+        nameof(UninstallCompletedFormat),
+        nameof(UninstallRebootFormat),
+        nameof(UninstallCancelledFormat),
+        nameof(UninstallFailedFormat),
+        nameof(OpenFailedFormat),
+    ];
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>Idioma actual de la interfaz.</summary>
@@ -31,14 +77,20 @@ public sealed class Localizer : INotifyPropertyChanged
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
 
-        // Un nombre vacío significa "han cambiado todas las propiedades": la interfaz vuelve a leer todos los textos
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
+        // Se avisa de cada texto por su nombre: la interfaz vuelve a leerlos todos
+        OnPropertyChanged(nameof(Culture));
+        foreach (var name in TextNames)
+        {
+            OnPropertyChanged(name);
+        }
     }
 
     /// <summary>Rellena un texto con huecos ({0}, {1}…) usando el formato del idioma actual.</summary>
     public string Format(string format, params object?[] arguments) => string.Format(Culture, format, arguments);
 
     private string Get(string key) => Resources.GetString(key, Culture) ?? key;
+
+    private void OnPropertyChanged(string propertyName) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
     // --- Un texto por clave de Strings.resx (el comentario es el texto en español) ---
 
