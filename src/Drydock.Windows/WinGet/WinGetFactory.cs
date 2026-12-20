@@ -8,10 +8,10 @@ namespace Drydock.Windows.WinGet;
 /// (<c>Microsoft.Management.Deployment.dll</c>, del paquete NuGet Microsoft.WindowsPackageManager.ComInterop).
 /// </summary>
 /// <remarks>
-/// Por qué no se piden directamente al servidor COM de WinGet: para pasar sus interfaces entre procesos,
-/// Windows lee su definición (.winmd) del paquete del proceso, y Drydock no tiene paquete; falla con
-/// 0x80073D54 («el proceso no tiene identidad de paquete»). Al hacer <c>new PackageManager()</c>,
-/// C#/WinRT no encuentra la clase registrada en Windows y carga esa librería, que sí sabe crearlos.
+/// Al hacer <c>new PackageManager()</c>, C#/WinRT no encuentra la clase registrada en Windows y carga esa librería,
+/// que pide el objeto al servidor COM de WinGet (otro proceso). Para pasar sus interfaces entre procesos, Windows lee
+/// su definición (<c>Microsoft.Management.Deployment.winmd</c>): como Drydock no tiene paquete MSIX, la busca junto
+/// al .exe. Por eso el proyecto copia los dos archivos a la carpeta de salida. Sin el .winmd falla con 0x80073D54.
 /// </remarks>
 internal static class WinGetFactory
 {

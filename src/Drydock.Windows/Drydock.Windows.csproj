@@ -25,6 +25,10 @@
            De momento solo x64 (los PC de 32 bits y ARM llegarán con la F6) -->
       <None Include="$(PkgMicrosoft_WindowsPackageManager_ComInterop)\bin\win-x64\native\static\Microsoft.Management.Deployment.dll"
             Link="Microsoft.Management.Deployment.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+      <!-- Definición de la API junto al .exe: Windows la lee para pasar las interfaces de WinGet entre procesos.
+           Sin ella, en una app sin paquete MSIX falla con 0x80073D54 («el proceso no tiene identidad de paquete») -->
+      <None Include="$(PkgMicrosoft_WindowsPackageManager_ComInterop)\lib\uap10.0\Microsoft.Management.Deployment.winmd"
+            Link="Microsoft.Management.Deployment.winmd" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     </ItemGroup>
 
     <ItemGroup>
