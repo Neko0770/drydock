@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
@@ -12,11 +12,19 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <!-- El paquete solo trae la definición de la API (.winmd): no se copia nada, solo se lee para generar el código -->
+      <!-- Del paquete se usan la definición de la API (.winmd, para generar el código) y su librería nativa (abajo) -->
       <PackageReference Include="Microsoft.WindowsPackageManager.ComInterop" GeneratePathProperty="true" IncludeAssets="none" PrivateAssets="all" NoWarn="NU1701" />
       <PackageReference Include="Microsoft.Windows.CsWinRT" />
       <PackageReference Include="System.Drawing.Common" />
       <CsWinRTInputs Include="$(PkgMicrosoft_WindowsPackageManager_ComInterop)\**\Microsoft.Management.Deployment.winmd" Condition="'$(PkgMicrosoft_WindowsPackageManager_ComInterop)' != ''" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(PkgMicrosoft_WindowsPackageManager_ComInterop)' != ''">
+      <!-- Librería oficial de WinGet para apps sin paquete MSIX: crea los objetos de WinGet por nosotros.
+           C#/WinRT la carga sola al hacer «new PackageManager()» porque se llama como el espacio de nombres.
+           De momento solo x64 (los PC de 32 bits y ARM llegarán con la F6) -->
+      <None Include="$(PkgMicrosoft_WindowsPackageManager_ComInterop)\bin\win-x64\native\static\Microsoft.Management.Deployment.dll"
+            Link="Microsoft.Management.Deployment.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     </ItemGroup>
 
     <ItemGroup>
