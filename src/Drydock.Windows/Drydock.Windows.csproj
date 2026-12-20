@@ -15,6 +15,7 @@
       <!-- El paquete solo trae la definición de la API (.winmd): no se copia nada, solo se lee para generar el código -->
       <PackageReference Include="Microsoft.WindowsPackageManager.ComInterop" GeneratePathProperty="true" IncludeAssets="none" PrivateAssets="all" NoWarn="NU1701" />
       <PackageReference Include="Microsoft.Windows.CsWinRT" />
+      <PackageReference Include="System.Drawing.Common" />
       <CsWinRTInputs Include="$(PkgMicrosoft_WindowsPackageManager_ComInterop)\**\Microsoft.Management.Deployment.winmd" Condition="'$(PkgMicrosoft_WindowsPackageManager_ComInterop)' != ''" />
     </ItemGroup>
 
