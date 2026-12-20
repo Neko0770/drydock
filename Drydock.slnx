@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Drydock.Core.Tests/Drydock.Core.Tests.csproj" />
+    <Project Path="tests/Drydock.Windows.Tests/Drydock.Windows.Tests.csproj" />
   </Folder>
   
 </Solution>

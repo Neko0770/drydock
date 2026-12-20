@@ -8,4 +8,9 @@
       <ProjectReference Include="..\Drydock.Core\Drydock.Core.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <!-- Los tests pueden usar las piezas internas (por ejemplo, leer de una clave de registro de prueba) -->
+      <InternalsVisibleTo Include="Drydock.Windows.Tests" />
+    </ItemGroup>
+
 </Project>
