@@ -4,6 +4,18 @@
         <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
     </PropertyGroup>
 
+    <PropertyGroup>
+        <!-- C#/WinRT genera las clases de C# para la API COM de WinGet (solo ese espacio de nombres) -->
+        <CsWinRTIncludes>Microsoft.Management.Deployment</CsWinRTIncludes>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <!-- El paquete solo trae la definición de la API (.winmd): no se copia nada, solo se lee para generar el código -->
+      <PackageReference Include="Microsoft.WindowsPackageManager.ComInterop" GeneratePathProperty="true" IncludeAssets="none" PrivateAssets="all" NoWarn="NU1701" />
+      <PackageReference Include="Microsoft.Windows.CsWinRT" />
+      <CsWinRTInputs Include="$(PkgMicrosoft_WindowsPackageManager_ComInterop)\**\Microsoft.Management.Deployment.winmd" Condition="'$(PkgMicrosoft_WindowsPackageManager_ComInterop)' != ''" />
+    </ItemGroup>
+
     <ItemGroup>
       <ProjectReference Include="..\Drydock.Core\Drydock.Core.csproj" />
     </ItemGroup>

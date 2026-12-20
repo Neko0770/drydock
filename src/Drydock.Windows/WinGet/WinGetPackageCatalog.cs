@@ -1,0 +1,103 @@
+using System.Runtime.InteropServices;
+using Drydock.Core.Updates;
+using Microsoft.Management.Deployment;
+
+namespace Drydock.Windows.WinGet;
+
+/// <summary>
+/// Lee de WinGet los paquetes instalados que también están en un catálogo, con su versión nueva.
+/// Solo lee datos crudos: qué cuenta como actualización lo decide <c>UpdateFinder</c> en Core.
+/// </summary>
+public sealed class WinGetPackageCatalog : IPackageCatalog
+{
+    public Task<WinGetReadResult> GetInstalledPackagesAsync(CancellationToken cancellationToken = default) =>
+        Task.Run(() => ReadAsync(cancellationToken), cancellationToken); // La API COM bloquea: fuera del hilo de la interfaz
+
+    private static async Task<WinGetReadResult> ReadAsync(CancellationToken cancellationToken)
+    {
+        PackageManager manager;
+        try
+        {
+            manager = WinGetFactory.CreatePackageManager();
+        }
+        catch (Exception exception) when (WinGetFactory.IsNotInstalled(exception))
+        {
+            return WinGetReadResult.NotInstalled();
+        }
+        catch (COMException exception)
+        {
+            return WinGetReadResult.Failed(exception.Message);
+        }
+
+        try
+        {
+            var catalog = await WinGetSession.ConnectInstalledAsync(manager, cancellationToken);
+            var result = await catalog.FindPackagesAsync(WinGetFactory.CreateFindPackagesOptions()).AsTask(cancellationToken);
+            if (result.Status != FindPackagesResultStatus.Ok)
+            {
+                return WinGetReadResult.Failed($"WinGet: la búsqueda falló ({result.Status}).");
+            }
+
+            var packages = new List<WinGetPackageInfo>();
+            foreach (var match in result.Matches.ToArray())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (Read(match.CatalogPackage) is { } package)
+                {
+                    packages.Add(package);
+                }
+            }
+
+            return new WinGetReadResult(WinGetReadStatus.Ok, packages);
+        }
+        catch (Exception exception) when (exception is COMException or InvalidOperationException)
+        {
+            return WinGetReadResult.Failed(exception.Message);
+        }
+    }
+
+    private static WinGetPackageInfo? Read(CatalogPackage package)
+    {
+        var installed = package.InstalledVersion;
+        var available = package.DefaultInstallVersion;
+        if (installed is null || available is null)
+        {
+            return null; // Sin versión en un catálogo, WinGet no puede actualizarlo
+        }
+
+        var installedVersion = UpdateFinder.KnownVersion(installed.Version);
+        var offered = package.IsUpdateAvailable || installedVersion is null;
+
+        // Las notas de versión piden descargar el manifiesto: solo para lo que se va a ofrecer
+        string? releaseNotes = null;
+        string? releaseNotesUrl = null;
+        if (offered)
+        {
+            try
+            {
+                var metadata = available.GetCatalogPackageMetadata();
+                releaseNotes = metadata.ReleaseNotes;
+                releaseNotesUrl = metadata.ReleaseNotesUrl;
+            }
+            catch (COMException)
+            {
+                // Sin notas no pasa nada: se ofrece igual
+            }
+        }
+
+        return new WinGetPackageInfo
+        {
+            Id = package.Id,
+            Name = package.Name,
+            CatalogName = available.PackageCatalog?.Info?.Name ?? "winget",
+            Publisher = installed.Publisher,
+            InstalledVersion = installed.Version,
+            AvailableVersion = available.Version,
+            IsUpdateAvailable = package.IsUpdateAvailable,
+            ProductCodes = installed.ProductCodes.ToArray(),
+            PackageFamilyNames = installed.PackageFamilyNames.ToArray(),
+            ReleaseNotes = releaseNotes,
+            ReleaseNotesUrl = releaseNotesUrl,
+        };
+    }
+}
