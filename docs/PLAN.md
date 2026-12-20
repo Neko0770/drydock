@@ -94,27 +94,33 @@ Cambios sobre la propuesta:
 - Si al abrir Drydock quedan actualizaciones pendientes de la vez anterior, la cola empieza en pausa: no se instala nada sin que el usuario lo vea.
 - Los enlaces de las notas de versión solo se abren si son páginas web o la Microsoft Store (`LinkPolicy`).
 
-### F3 — Residuos (estado: en curso)
+### F3 — Residuos (estado: implementada; falta la prueba manual y el examen)
 Drydock empieza a quitar cosas por su cuenta, así que todo pasa por la cuarentena (se puede restaurar) y por `ProtectedPaths` (lo que nunca se toca). Método nuevo de aprendizaje (decisión de Angel): antes de cada paso, Claude explica la idea con código de Drydock y, al terminarlo, hace dos preguntas sobre ella.
 
 | Paso | Título | Ejecutor | Estado | Criterio de aceptación |
 |------|--------|----------|--------|------------------------|
 | F3-01 | Modelos de residuos (`Leftover`, confianza y motivo), `KnownFolders` y `ProtectedPaths` en Core | director | hecho | Tests de rutas y claves protegidas pasan |
 | F3-02 | Escáner en Core: a partir de la app desinstalada y de lo que hay en disco y registro, propone residuos con su confianza | director | hecho | Tests con casos seguros, dudosos y peligrosos |
-| F3-03 | Lectura de candidatos en `Drydock.Windows` (solo lectura): carpetas en Program Files, AppData y ProgramData, y claves de SOFTWARE | director | pendiente | Prueba manual |
-| F3-04 | Cuarentena en Core: manifiesto de lo movido, restaurar y retención (1, 3, 7, 15, 30 o 90 días, o nunca; 7 por defecto) | director | pendiente | Tests |
-| F3-05 | Cuarentena en disco: mover carpetas y archivos, exportar y borrar claves, y restaurarlas | director | pendiente | Tests con carpetas y una clave temporales |
-| F3-06 | Helper elevado `Drydock.Elevator`: named pipes y una lista cerrada de operaciones, que vuelve a comprobar `ProtectedPaths` | director | pendiente | Tests de que rechaza lo que no está en la lista |
-| F3-07 | La App usa el helper: un solo UAC por lote para lo que necesita admin | director | pendiente | Prueba manual |
-| F3-08 | Modo simulación: enseña qué se haría sin tocar nada | director | pendiente | Tests |
-| F3-09 | Desinstalación por lotes: elegir varias apps, desinstalarlas en cola y buscar residuos al final | director | pendiente | Prueba manual |
-| F3-10 | Interfaz: ventana de residuos con casillas por confianza y vista de la cuarentena | director | pendiente | Todo se puede usar con teclado y ratón |
+| F3-03 | Lectura de candidatos en `Drydock.Windows` (solo lectura): carpetas en Program Files, AppData y ProgramData, y claves de SOFTWARE | director | hecho | Prueba manual |
+| F3-04 | Cuarentena en Core: manifiesto de lo movido, restaurar y retención (1, 3, 7, 15, 30 o 90 días, o nunca; 7 por defecto) | director | hecho | Tests |
+| F3-05 | Cuarentena en disco: mover carpetas y archivos, exportar y borrar claves, y restaurarlas | director | hecho | Tests con carpetas y una clave temporales |
+| F3-06 | Helper elevado `Drydock.Elevator`: named pipes y una lista cerrada de operaciones, que vuelve a comprobar `ProtectedPaths` | director | hecho | Tests de que rechaza lo que no está en la lista |
+| F3-07 | La App usa el helper: un solo UAC por lote para lo que necesita admin | director | hecho | Prueba manual |
+| F3-08 | Modo simulación: enseña qué se haría sin tocar nada | director | hecho | Tests |
+| F3-09 | Desinstalación por lotes: elegir varias apps, desinstalarlas en cola y buscar residuos al final | director | hecho | Prueba manual |
+| F3-10 | Interfaz: ventana de residuos con casillas por confianza y vista de la cuarentena | director | hecho | Todo se puede usar con teclado y ratón |
 | F3-99 | Prueba manual de la fase | Angel | pendiente | Desinstalar una app de prueba deja limpio el PC y todo se puede restaurar |
 | F3-EX | Examen final de la fase 3 (repaso de las preguntas de cada paso) | Angel | pendiente | 80 % o más |
 
 Decisiones de Angel (2026-12-20):
 1. Residuos: los de confianza alta se marcan solos; los de media se ven sin marcar; los de baja, detrás de «Ver más».
 2. Cuarentena: se guarda 7 días por defecto y luego se borra para siempre. En Ajustes se puede elegir 1, 3, 7, 15, 30 o 90 días, o nunca.
+
+Cambios sobre la propuesta:
+- La lista de la cuarentena se guarda en un JSON (`quarantine.json`) y no en la base de datos, para no necesitar otra migración.
+- La carpeta de la cuarentena de la máquina (`%ProgramData%\Drydock\Quarantine`) solo la pueden tocar los administradores y no admite enlaces: si no, un programa sin permisos podría colar algo que luego el helper «restaurara» en Program Files.
+- Al arrancar solo se borra lo caducado que no necesita administrador (para no pedir un UAC al abrir Drydock); lo de la máquina se borra con «Borrar ya».
+- Si una app sigue apareciendo como instalada después de desinstalarla, no se buscan sus residuos.
 
 ### F4 — Puntos seguros (estado: pendiente)
 - Punto seguro antes de cada desinstalación o actualización (versión, claves de registro, carpetas de configuración e instalador si cabe).
@@ -140,3 +146,4 @@ Cada fase termina con su prueba manual (`F<N>-99`) y su examen (`F<N>-EX`). Las 
 - 2026-12-20: F1-99 superada: compila, pasan los tests y todo funciona (la interfaz provisional se cambiará por el diseño de Angel). CI de F0 en verde. Dependabot abrió dos PR con el CI en verde: actions (checkout v7, setup-dotnet v6) y NuGet (coverlet 10, Microsoft.NET.Test.Sdk 18, xunit.runner.visualstudio 4, que sigue ejecutando los tests de xUnit v2); se aceptan después de subir la F1. Angel permite a Claude hacer también el push.
 - 2026-12-20: PR de Dependabot aceptados (CI en verde en `main`) y examen F1. Propuesta de pasos de F2 y tres decisiones pendientes. Los pasos se documentan en este plan; `tasks/` es solo para pasos delegados.
 - 2026-12-20: F2 implementada por Claude (un commit por paso; 210 casos de test en Core, de los que pasan todos en el entorno de Claude). WinGet (API COM), EF Core y la App no se pudieron compilar aquí: falta NuGet.
+- 2026-12-20: F3 implementada por Claude (un commit por paso, 294 casos de test). Todo compila en el CI de GitHub, incluidos el helper elevado y la interfaz. Falta la prueba manual F3-99.
