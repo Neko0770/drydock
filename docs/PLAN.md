@@ -35,24 +35,30 @@ App de escritorio para Windows 10/11 que detecta sola todas las apps instaladas 
 | F0-99 | Prueba manual: compila, pasan los tests y la app arranca en local; CI en verde | Angel | pendiente | Local comprobado; falta el CI en verde |
 | F0-EX | Examen de la fase 0 | Angel | hecho | Resultado en el baúl |
 
-### F1 — MVP: inventario y desinstalación básica (estado: propuesta, pendiente de aprobar)
+### F1 — MVP: inventario y desinstalación básica (estado: implementada, falta compilarla en Windows y la prueba manual)
 En esta fase Drydock solo lanza el desinstalador oficial de cada app: no borra nada por su cuenta. La cuarentena llega en F3 y los puntos seguros en F4. La base de datos (SQLite) entra en F2; en F1 no hace falta.
 
 | Paso | Título | Ejecutor | Estado | Criterio de aceptación |
 |------|--------|----------|--------|------------------------|
-| F1-01 | Modelos e interfaces de Core: `InstalledApp`, `AppSource`, `InstallScope`, `IAppSource`, `IAppLauncher`, `IAppUninstaller`, `IFolderSizeCalculator` | director | pendiente | Compila; Core sigue sin referencias |
-| F1-02 | Traductor de entradas del registro en Core: `RawUninstallEntry` → `InstalledApp`. Descarta parches y entradas sin nombre, marca los componentes del sistema y convierte fechas y tamaños | director | pendiente | Tests con entradas inventadas (normales, raras y rotas) pasan |
-| F1-03 | Inventario en Core: une las fuentes y quita duplicados (la misma app en HKLM, WOW6432Node y HKCU) | director | pendiente | Tests pasan |
-| F1-04 | Búsqueda, filtros y orden en Core: sin distinguir mayúsculas ni tildes; por origen y ámbito; componentes del sistema ocultos por defecto; por nombre, tamaño o fecha | director | pendiente | Tests pasan |
-| F1-05 | Lectura del registro en `Drydock.Windows` (`RegistryAppSource`, las 3 claves `Uninstall`) | director | pendiente | Devuelve las apps del PC (prueba manual) |
-| F1-06 | Lectura de las apps de la Microsoft Store/MSIX en `Drydock.Windows` (`MsixAppSource`, sin frameworks ni paquetes de recursos) | director | pendiente | Aparecen las apps de la Store (prueba manual) |
-| F1-07 | Tamaño real de la carpeta en segundo plano (`FolderSizeCalculator`: cancelable, ignora accesos denegados y enlaces) y proyecto `Drydock.Windows.Tests` | director | pendiente | Tests con una carpeta temporal pasan |
-| F1-08 | Abrir y desinstalar en `Drydock.Windows` (`AppLauncher` y `AppUninstaller`: desinstalador oficial, `msiexec /x` y MSIX) | director | pendiente | Abre y desinstala una app de prueba (prueba manual) |
-| F1-09 | Idiomas en la App: recursos es/en/ca, cambio en caliente, idioma del sistema por defecto y se recuerda el elegido (archivo de ajustes local) | director | pendiente | Cambiar de idioma actualiza la ventana sin reiniciar |
-| F1-10 | Composición de la App con inyección de dependencias (`Microsoft.Extensions.DependencyInjection`, **dependencia nueva**) | director | pendiente | La app arranca con los servicios reales |
-| F1-11 | Interfaz provisional: lista, buscador, filtros, panel de detalles, botones Abrir y Desinstalar (con confirmación) y selector de idioma | director | pendiente | Todo se puede usar con teclado y ratón |
-| F1-99 | Prueba manual de la fase | Angel | pendiente | La lista se parece a la de Configuración → Aplicaciones; buscar, filtrar, ver detalles, abrir, desinstalar una app de prueba y cambiar de idioma funcionan |
+| F1-01 | Modelos e interfaces de Core: `InstalledApp`, `AppSource`, `InstallScope`, `IAppSource`, `IAppLauncher`, `IAppUninstaller`, `IFolderSizeCalculator` | director | hecho | Compila; Core sigue sin referencias |
+| F1-02 | Traductor de entradas del registro en Core: `RawUninstallEntry` → `InstalledApp`. Descarta parches y entradas sin nombre, marca los componentes del sistema y convierte fechas y tamaños | director | hecho | Tests con entradas inventadas (normales, raras y rotas) pasan |
+| F1-03 | Inventario en Core: une las fuentes y quita duplicados (la misma app en HKLM, WOW6432Node y HKCU) | director | hecho | Tests pasan |
+| F1-04 | Búsqueda, filtros y orden en Core: sin distinguir mayúsculas ni tildes; por origen y ámbito; componentes del sistema ocultos por defecto; por nombre, tamaño o fecha | director | hecho | Tests pasan |
+| F1-05 | Lectura del registro en `Drydock.Windows` (`RegistryAppSource`, las 3 claves `Uninstall`) | director | hecho | Devuelve las apps del PC (prueba manual) |
+| F1-06 | Lectura de las apps de la Microsoft Store/MSIX en `Drydock.Windows` (`MsixAppSource`, sin frameworks ni paquetes de recursos) | director | hecho | Aparecen las apps de la Store (prueba manual) |
+| F1-07 | Tamaño real de la carpeta en segundo plano (`FolderSizeCalculator`: cancelable, ignora accesos denegados y enlaces) | director | hecho | Tests con una carpeta temporal pasan |
+| F1-08 | Abrir y desinstalar en `Drydock.Windows` (`AppLauncher` y `AppUninstaller`: desinstalador oficial, `msiexec /x` y MSIX) | director | hecho | Abre y desinstala una app de prueba (prueba manual) |
+| F1-09 | Idiomas en la App: recursos es/en/ca, cambio en caliente, idioma del sistema por defecto y se recuerda el elegido (archivo de ajustes local) | director | hecho | Cambiar de idioma actualiza la ventana sin reiniciar |
+| F1-10 | Composición de la App con inyección de dependencias (`Microsoft.Extensions.DependencyInjection`, **dependencia nueva**) | director | hecho (sin compilar) | La app arranca con los servicios reales |
+| F1-11 | Interfaz provisional: lista, buscador, filtros, panel de detalles, botones Abrir y Desinstalar (con confirmación) y selector de idioma | director | hecho (sin compilar) | Todo se puede usar con teclado y ratón |
+| F1-99 | Compilar en Rider, pasar todos los tests y prueba manual de la fase | Angel | pendiente | La lista se parece a la de Configuración → Aplicaciones; buscar, filtrar, ver detalles, abrir, desinstalar una app de prueba y cambiar de idioma funcionan |
 | F1-EX | Examen de la fase 1 | Angel | pendiente | 80 % o más |
+
+Cambios sobre el plan inicial:
+- El proyecto `Drydock.Windows.Tests` se creó en F1-05 (no en F1-07), para probar la lectura del registro con una clave temporal.
+- F1-09 añadió el proyecto `Drydock.Data.Tests` para el archivo de ajustes.
+- Las reglas de qué es una app (registro y MSIX), qué comando lanzar para desinstalar, qué significa cada código de salida y qué ejecutable abrir están en Core con tests; `Drydock.Windows` solo lee datos y lanza procesos.
+- Los pasos F1-10 y F1-11 (Avalonia, toolkit MVVM e inyección de dependencias) no se pudieron compilar en el entorno de Claude: se comprueban en Rider en F1-99.
 
 ### F2 — WinGet y actualizaciones (estado: pendiente)
 - Cruzar las apps con WinGet por ID y buscar actualizaciones (al arrancar y cada cierto tiempo).
@@ -84,3 +90,4 @@ Cada fase termina con su prueba manual (`F<N>-99`) y su examen (`F<N>-EX`). Las 
 - 2026-12-19: idea y plan general (decisiones en la nota del proyecto en el baúl).
 - 2026-12-20: plan creado. F0 en curso: estructura con .NET 11 + Avalonia 12, licencia GPL-3.0 y repo público.
 - 2026-12-20: F0 hecha (falta ver el CI en verde) y examen F0. Desde F1, Claude hace los pasos y los commits y Angel revisa. Propuesta de pasos de F1.
+- 2026-12-20: F1 implementada por Claude (un commit por paso; 160 casos de test en Core, Data y Windows, de los que 157 se comprobaron en el entorno de Claude y los 3 del registro solo se pueden ejecutar en Windows). Falta compilar la App en Windows y la prueba manual F1-99.
