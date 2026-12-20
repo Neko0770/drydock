@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Drydock.App.Localization;
 using Drydock.App.ViewModels;
 using Drydock.App.Views;
@@ -20,7 +22,30 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        var services = AppServices.Build();
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            // Primero la pantalla de inicio; lo pesado (base de datos, servicios) se prepara mientras el pato camina
+            var splash = new SplashWindow();
+            desktop.MainWindow = splash;
+            Dispatcher.UIThread.Post(() => _ = StartAsync(desktop, splash), DispatcherPriority.Background);
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    private async Task StartAsync(IClassicDesktopStyleApplicationLifetime desktop, SplashWindow splash)
+    {
+        var started = Stopwatch.StartNew();
+        ServiceProvider services;
+        try
+        {
+            services = await Task.Run(AppServices.Build);
+        }
+        catch (Exception exception)
+        {
+            splash.ShowError(exception.Message); // Por ejemplo, si falta la migración de la base de datos
+            return;
+        }
 
         // Idioma: el que eligió el usuario; si no, el del sistema; si Drydock no lo tiene, inglés
         var settings = services.GetRequiredService<ISettingsStore>().Load();
@@ -28,26 +53,31 @@ public partial class App : Application
         var localizer = services.GetRequiredService<Localizer>();
         localizer.SetLanguage(language);
 
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        var viewModel = services.GetRequiredService<MainViewModel>();
+        var window = new MainWindow { DataContext = viewModel };
+
+        // Si la ventana no está delante, los avisos van por notificaciones de Windows
+        window.Activated += (_, _) => viewModel.Updates.IsWindowActive = true;
+        window.Deactivated += (_, _) => viewModel.Updates.IsWindowActive = false;
+
+        SetUpTray(desktop, window, viewModel.Updates, localizer);
+
+        // La lista y las actualizaciones se cargan en segundo plano
+        _ = viewModel.StartAsync();
+
+        // Que el pato se vea al menos un momento, aunque todo vaya muy rápido
+        var minimum = TimeSpan.FromMilliseconds(1600) - started.Elapsed;
+        if (minimum > TimeSpan.Zero)
         {
-            var viewModel = services.GetRequiredService<MainViewModel>();
-            var window = new MainWindow { DataContext = viewModel };
-            desktop.MainWindow = window;
-
-            // Si la ventana no está delante, los avisos van por notificaciones de Windows
-            window.Activated += (_, _) => viewModel.Updates.IsWindowActive = true;
-            window.Deactivated += (_, _) => viewModel.Updates.IsWindowActive = false;
-
-            SetUpTray(desktop, window, viewModel.Updates, localizer);
-
-            // La lista y las actualizaciones se cargan en segundo plano: la ventana se abre al momento
-            _ = viewModel.StartAsync();
-
-            // Al cerrar la app se liberan los servicios (y se para la búsqueda periódica)
-            desktop.Exit += (_, _) => services.Dispose();
+            await Task.Delay(minimum);
         }
 
-        base.OnFrameworkInitializationCompleted();
+        desktop.MainWindow = window;
+        window.Show();
+        splash.Close();
+
+        // Al cerrar la app se liberan los servicios (y se para la búsqueda periódica)
+        desktop.Exit += (_, _) => services.Dispose();
     }
 
     /// <summary>

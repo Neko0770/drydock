@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Drydock.App.Views.SplashWindow"
+        Title="Drydock"
+        Icon="/Assets/drydock.ico"
+        Width="380" Height="300"
+        CanResize="False"
+        SystemDecorations="None"
+        ShowInTaskbar="True"
+        WindowStartupLocation="CenterScreen"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent">
+
+    <!-- Pantalla de inicio: el pato de Drydock camina mientras se prepara la app -->
+    <Border CornerRadius="18" Background="#1E1E24" BorderBrush="#33FFFFFF" BorderThickness="1" Padding="24">
+        <Grid RowDefinitions="*,Auto,Auto,Auto">
+            <!-- El pato cruza de izquierda a derecha (lo mueve el código) -->
+            <Canvas x:Name="Stage" ClipToBounds="True">
+                <Image x:Name="Duck" Width="90" Height="153" RenderOptions.BitmapInterpolationMode="HighQuality" />
+            </Canvas>
+            <TextBlock Grid.Row="1" Text="Drydock" FontSize="24" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" Margin="0,8,0,8" />
+            <ProgressBar Grid.Row="2" x:Name="Progress" IsIndeterminate="True" Height="3" MinHeight="3" Width="160" />
+            <!-- Solo si algo falla al arrancar -->
+            <StackPanel Grid.Row="3" x:Name="ErrorPanel" IsVisible="False" Spacing="8" Margin="0,8,0,0">
+                <TextBlock x:Name="ErrorText" Foreground="#FCA5A5" TextWrapping="Wrap" FontSize="12" />
+                <Button x:Name="CloseButton" Content="OK" HorizontalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

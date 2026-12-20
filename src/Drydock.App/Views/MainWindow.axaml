@@ -8,7 +8,7 @@
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
         x:Class="Drydock.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/drydock.ico"
         Width="1200" Height="760" MinWidth="900" MinHeight="560"
         Title="{Binding Loc.AppTitle}">
 
@@ -18,7 +18,7 @@
         <!-- Cabecera: nombre, buscador y botones de icono -->
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,14">
             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <PathIcon Data="{StaticResource IconDock}" Width="26" Height="26" Foreground="#3B82F6" />
+                <Image Source="/Assets/logo.png" Width="34" Height="34" RenderOptions.BitmapInterpolationMode="HighQuality" />
                 <TextBlock Classes="title" Text="{Binding Loc.AppTitle}" VerticalAlignment="Center" />
             </StackPanel>
 
@@ -236,7 +236,7 @@
                 <Border Grid.Column="2" Classes="card">
                     <Panel>
                         <StackPanel IsVisible="{Binding !HasSelection}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12">
-                            <PathIcon Data="{StaticResource IconDock}" Width="44" Height="44" Opacity="0.25" />
+                            <Image Source="/Assets/logo.png" Width="96" Height="96" Opacity="0.45" RenderOptions.BitmapInterpolationMode="HighQuality" />
                             <TextBlock Text="{Binding Loc.NoSelection}" TextWrapping="Wrap" TextAlignment="Center" Opacity="0.6" MaxWidth="240" />
                         </StackPanel>
 
