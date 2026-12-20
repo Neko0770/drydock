@@ -481,7 +481,7 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
     <value>Cerca apps…</value>
   </data>
   <data name="CreatingRestorePoint" xml:space="preserve">
-    <value>S'està creant un punt de restauració de Windows…</value>
+    <value>S'està creant un punt de restauració de Windows (pot trigar un minut)…</value>
   </data>
   <data name="RestorePointUninstallFormat" xml:space="preserve">
     <value>Drydock: abans de desinstal·lar {0} apps</value>

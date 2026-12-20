@@ -330,8 +330,13 @@ public partial class MainViewModel : ViewModelBase
         IReadOnlyList<BatchUninstallResult> results;
         try
         {
-            StatusText = Loc.CreatingRestorePoint;
-            ShowRestorePoint(await _restorePoints.BeforeBatchAsync(Loc.Format(Loc.RestorePointUninstallFormat, apps.Count)));
+            // Solo para lotes de verdad: con una app, el punto seguro ya basta y Windows tarda en crear el de restauración
+            if (apps.Count >= RestorePointGuard.MinimumBatchSize)
+            {
+                StatusText = Loc.CreatingRestorePoint;
+                ShowRestorePoint(await _restorePoints.BeforeBatchAsync(Loc.Format(Loc.RestorePointUninstallFormat, apps.Count)));
+            }
+
             var progress = new Progress<BatchUninstallProgress>(step => StatusText = Loc.Format(Loc.BatchUninstallingFormat, step.Number, step.Total, step.App.Name));
             results = await new UninstallBatch(_uninstaller).RunAsync(apps, progress);
         }

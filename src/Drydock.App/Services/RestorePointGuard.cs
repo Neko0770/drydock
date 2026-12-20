@@ -9,6 +9,12 @@ namespace Drydock.App.Services;
 /// </summary>
 public sealed class RestorePointGuard(IRestorePointCreator creator, ISettingsStore settings)
 {
+    /// <summary>
+    /// Un lote es de 2 apps o más. Windows tarda alrededor de un minuto en crear el punto de restauración:
+    /// para una sola app no compensa, porque ya tiene su punto seguro.
+    /// </summary>
+    public const int MinimumBatchSize = 2;
+
     /// <summary>Devuelve <c>null</c> si el ajuste está desactivado.</summary>
     public async Task<RestorePointResult?> BeforeBatchAsync(string description)
     {

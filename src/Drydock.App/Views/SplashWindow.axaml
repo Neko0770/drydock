@@ -5,7 +5,7 @@
         Icon="/Assets/drydock.ico"
         Width="380" Height="300"
         CanResize="False"
-        SystemDecorations="None"
+        WindowDecorations="None"
         ShowInTaskbar="True"
         WindowStartupLocation="CenterScreen"
         TransparencyLevelHint="Transparent"

@@ -481,7 +481,7 @@ The official uninstaller of each one will open, one after another.</value>
     <value>Search apps…</value>
   </data>
   <data name="CreatingRestorePoint" xml:space="preserve">
-    <value>Creating a Windows restore point…</value>
+    <value>Creating a Windows restore point (it can take about a minute)…</value>
   </data>
   <data name="RestorePointUninstallFormat" xml:space="preserve">
     <value>Drydock: before uninstalling {0} apps</value>

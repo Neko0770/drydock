@@ -22,7 +22,7 @@
                 <TextBlock Classes="title" Text="{Binding Loc.AppTitle}" VerticalAlignment="Center" />
             </StackPanel>
 
-            <TextBox Grid.Column="1" Text="{Binding SearchText}" Watermark="{Binding Loc.SearchPlaceholder}"
+            <TextBox Grid.Column="1" Text="{Binding SearchText}" PlaceholderText="{Binding Loc.SearchPlaceholder}"
                      MaxWidth="560" Margin="28,0" VerticalAlignment="Center" IsVisible="{Binding !IsSettingsOpen}">
                 <TextBox.InnerLeftContent>
                     <PathIcon Data="{StaticResource IconSearch}" Width="16" Height="16" Margin="10,0,2,0" Opacity="0.55" />

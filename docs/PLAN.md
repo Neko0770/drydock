@@ -152,7 +152,7 @@ Cambios sobre la propuesta (Claude, 2026-12-21):
 - Si el punto seguro falla, la acción sigue igual y el historial dice «sin punto seguro».
 - Deshacer: primero WinGet con esa versión (`--force`); si ya no está, se abre el instalador guardado con su interfaz normal.
 - El historial se guarda en `history.json` (con los puntos seguros dentro), como la cuarentena, y está en Ajustes.
-- El punto de restauración lo crea el helper elevado con `Checkpoint-Computer` (un UAC más antes del lote).
+- El punto de restauración lo crea el helper elevado con `Checkpoint-Computer` (un UAC más antes del lote), solo para lotes de 2 apps o más: Windows tarda alrededor de un minuto y una sola app ya tiene su punto seguro (Angel, 2026-12-21: con una app tardaba 1 min y medio en desinstalar).
 
 ### F5 — Último uso y extras (estado: pendiente)
 - Último uso combinando UserAssist, BAM, Prefetch y el registro propio de Drydock (dato aproximado, con su fuente).

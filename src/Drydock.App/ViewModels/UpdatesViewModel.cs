@@ -252,10 +252,13 @@ public sealed partial class UpdatesViewModel : ViewModelBase
             Loc.Cancel);
         if (confirmed)
         {
-            StatusText = Loc.CreatingRestorePoint;
-            if (await _restorePoints.BeforeBatchAsync(Loc.Format(Loc.RestorePointUpdateFormat, updates.Count)) is { Created: false } restorePoint)
+            if (updates.Count >= RestorePointGuard.MinimumBatchSize)
             {
-                StatusText = restorePoint.Cancelled ? Loc.RestorePointCancelled : Loc.Format(Loc.RestorePointFailedFormat, restorePoint.Error ?? "?");
+                StatusText = Loc.CreatingRestorePoint;
+                if (await _restorePoints.BeforeBatchAsync(Loc.Format(Loc.RestorePointUpdateFormat, updates.Count)) is { Created: false } restorePoint)
+                {
+                    StatusText = restorePoint.Cancelled ? Loc.RestorePointCancelled : Loc.Format(Loc.RestorePointFailedFormat, restorePoint.Error ?? "?");
+                }
             }
 
             await EnqueueAsync(updates);
