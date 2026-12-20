@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Authors>Neko0770</Authors>
+    <Product>Drydock</Product>
+    <RepositoryUrl>https://github.com/Neko0770/drydock</RepositoryUrl>
+  </PropertyGroup>
+</Project>

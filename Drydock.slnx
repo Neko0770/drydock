@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Drydock.App/Drydock.App.csproj" />
+    <Project Path="src/Drydock.Core/Drydock.Core.csproj" />
+    <Project Path="src/Drydock.Data/Drydock.Data.csproj" />
+    <Project Path="src/Drydock.Elevator/Drydock.Elevator.csproj" />
+    <Project Path="src/Drydock.Windows/Drydock.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Drydock.Core.Tests/Drydock.Core.Tests.csproj" />
+  </Folder>
+  
+</Solution>

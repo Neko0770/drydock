@@ -1,0 +1,21 @@
+# Revisa cada semana si hay versiones nuevas de los paquetes y de las acciones de GitHub.
+# Agrupa las actualizaciones para que lleguen en pocos pull requests.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      avalonia:
+        patterns: ["Avalonia*"]
+      nuget:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
