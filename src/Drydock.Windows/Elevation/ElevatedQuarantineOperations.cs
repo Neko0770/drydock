@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Pipes;
 using Drydock.Core.Quarantine;
+using Drydock.Core.SafePoints;
 
 namespace Drydock.Windows.Elevation;
 
@@ -10,7 +11,7 @@ namespace Drydock.Windows.Elevation;
 /// (un solo UAC por lote), le pasa las operaciones por una tubería con nombre aleatorio y espera la respuesta.
 /// La interfaz nunca se ejecuta como administrador.
 /// </summary>
-public sealed class ElevatedQuarantineOperations : IQuarantineOperations
+public sealed class ElevatedQuarantineOperations : IQuarantineOperations, IRestorePointCreator
 {
     private const int ErrorCancelled = 1223; // El usuario dijo «No» al UAC
 
@@ -22,6 +23,33 @@ public sealed class ElevatedQuarantineOperations : IQuarantineOperations
             return [];
         }
 
+        var (response, cancelled, error) = await SendAsync(new ElevationRequest([.. operations]), cancellationToken);
+        if (cancelled)
+        {
+            return operations.Select(operation => new QuarantineOperationResult(operation, false, Cancelled: true)).ToList();
+        }
+
+        return response?.Results ?? Failed(operations, error ?? "El helper no contestó.");
+    }
+
+    /// <summary>Pide al helper un punto de restauración de Windows (un UAC).</summary>
+    public async Task<RestorePointResult> CreateAsync(string description, CancellationToken cancellationToken = default)
+    {
+        var request = new ElevationRequest([], RestorePointRules.CleanDescription(description));
+        var (response, cancelled, error) = await SendAsync(request, cancellationToken);
+        if (cancelled)
+        {
+            return new RestorePointResult(false, Cancelled: true);
+        }
+
+        return response is null
+            ? new RestorePointResult(false, Error: error ?? "El helper no contestó.")
+            : new RestorePointResult(response.RestorePointCreated == true, Error: response.RestorePointError);
+    }
+
+    // Arranca el helper como administrador (un UAC), le manda la petición y espera la respuesta
+    private static async Task<(ElevationResponse? Response, bool Cancelled, string? Error)> SendAsync(ElevationRequest request, CancellationToken cancellationToken)
+    {
         var pipeName = PipeMessages.PipePrefix + Guid.NewGuid().ToString("N");
         await using var server = new NamedPipeServerStream(pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
 
@@ -31,11 +59,11 @@ public sealed class ElevatedQuarantineOperations : IQuarantineOperations
         }
         catch (Win32Exception exception) when (exception.NativeErrorCode == ErrorCancelled)
         {
-            return operations.Select(operation => new QuarantineOperationResult(operation, false, Cancelled: true)).ToList();
+            return (null, true, null);
         }
         catch (Exception exception) when (exception is Win32Exception or FileNotFoundException or InvalidOperationException)
         {
-            return Failed(operations, exception.Message);
+            return (null, false, exception.Message);
         }
 
         try
@@ -43,13 +71,12 @@ public sealed class ElevatedQuarantineOperations : IQuarantineOperations
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(TimeSpan.FromMinutes(5)); // Si el helper no contesta, no se espera para siempre
             await server.WaitForConnectionAsync(timeout.Token);
-            await PipeMessages.WriteRequestAsync(server, new ElevationRequest([.. operations]), timeout.Token);
-            var response = await PipeMessages.ReadResponseAsync(server, timeout.Token);
-            return response?.Results ?? Failed(operations, "El helper no contestó.");
+            await PipeMessages.WriteRequestAsync(server, request, timeout.Token);
+            return (await PipeMessages.ReadResponseAsync(server, timeout.Token), false, null);
         }
         catch (Exception exception) when (exception is IOException or OperationCanceledException or InvalidDataException or System.Text.Json.JsonException)
         {
-            return Failed(operations, exception.Message);
+            return (null, false, exception.Message);
         }
     }
 

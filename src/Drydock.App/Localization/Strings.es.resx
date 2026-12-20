@@ -480,4 +480,19 @@ Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
   <data name="SearchPlaceholder" xml:space="preserve">
     <value>Buscar apps…</value>
   </data>
+  <data name="CreatingRestorePoint" xml:space="preserve">
+    <value>Creando un punto de restauración de Windows…</value>
+  </data>
+  <data name="RestorePointUninstallFormat" xml:space="preserve">
+    <value>Drydock: antes de desinstalar {0} apps</value>
+  </data>
+  <data name="RestorePointUpdateFormat" xml:space="preserve">
+    <value>Drydock: antes de actualizar {0} apps</value>
+  </data>
+  <data name="RestorePointCancelled" xml:space="preserve">
+    <value>Sin punto de restauración: no se dio permiso de administrador. Se sigue igual.</value>
+  </data>
+  <data name="RestorePointFailedFormat" xml:space="preserve">
+    <value>Windows no ha creado el punto de restauración ({0}). Se sigue igual.</value>
+  </data>
 </root>

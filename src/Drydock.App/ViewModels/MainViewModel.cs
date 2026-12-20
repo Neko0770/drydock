@@ -28,6 +28,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly IDialogService _dialogs;
     private readonly IAppIconProvider _icons;
     private readonly SafePointLinks _safePointLinks;
+    private readonly RestorePointGuard _restorePoints;
     private readonly bool _initialized;
 
     private IReadOnlyList<InstalledApp> _allApps = [];
@@ -47,8 +48,10 @@ public partial class MainViewModel : ViewModelBase
         UpdatesViewModel updates,
         QuarantineViewModel quarantine,
         IAppIconProvider icons,
-        SafePointLinks safePointLinks)
+        SafePointLinks safePointLinks,
+        RestorePointGuard restorePoints)
     {
+        _restorePoints = restorePoints;
         _safePointLinks = safePointLinks;
         _icons = icons;
         _inventory = inventory;
@@ -319,6 +322,8 @@ public partial class MainViewModel : ViewModelBase
         IReadOnlyList<BatchUninstallResult> results;
         try
         {
+            StatusText = Loc.CreatingRestorePoint;
+            ShowRestorePoint(await _restorePoints.BeforeBatchAsync(Loc.Format(Loc.RestorePointUninstallFormat, apps.Count)));
             var progress = new Progress<BatchUninstallProgress>(step => StatusText = Loc.Format(Loc.BatchUninstallingFormat, step.Number, step.Total, step.App.Name));
             results = await new UninstallBatch(_uninstaller).RunAsync(apps, progress);
         }
@@ -582,6 +587,14 @@ public partial class MainViewModel : ViewModelBase
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             // No poder guardar el idioma no es grave: se aplica igual, solo que no se recordará
+        }
+    }
+
+    private void ShowRestorePoint(RestorePointResult? result)
+    {
+        if (result is { Created: false })
+        {
+            StatusText = result.Cancelled ? Loc.RestorePointCancelled : Loc.Format(Loc.RestorePointFailedFormat, result.Error ?? "?");
         }
     }
 

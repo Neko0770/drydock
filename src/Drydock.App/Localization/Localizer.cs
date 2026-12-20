@@ -169,6 +169,11 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(BatchUninstallingFormat),
         nameof(BatchDoneFormat),
         nameof(SearchPlaceholder),
+        nameof(CreatingRestorePoint),
+        nameof(RestorePointUninstallFormat),
+        nameof(RestorePointUpdateFormat),
+        nameof(RestorePointCancelled),
+        nameof(RestorePointFailedFormat),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -660,4 +665,19 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>Buscar apps…</summary>
     public string SearchPlaceholder => Get(nameof(SearchPlaceholder));
+
+    /// <summary>Creando un punto de restauración de Windows…</summary>
+    public string CreatingRestorePoint => Get(nameof(CreatingRestorePoint));
+
+    /// <summary>Drydock: antes de desinstalar {0} apps</summary>
+    public string RestorePointUninstallFormat => Get(nameof(RestorePointUninstallFormat));
+
+    /// <summary>Drydock: antes de actualizar {0} apps</summary>
+    public string RestorePointUpdateFormat => Get(nameof(RestorePointUpdateFormat));
+
+    /// <summary>Sin punto de restauración: no se dio permiso de administrador. Se sigue igual.</summary>
+    public string RestorePointCancelled => Get(nameof(RestorePointCancelled));
+
+    /// <summary>Windows no ha creado el punto de restauración ({0}). Se sigue igual.</summary>
+    public string RestorePointFailedFormat => Get(nameof(RestorePointFailedFormat));
 }

@@ -1,12 +1,14 @@
 using System.IO.Pipes;
 using Drydock.Core.Quarantine;
+using Drydock.Core.SafePoints;
 using Drydock.Windows.Elevation;
 using Drydock.Windows.Leftovers;
 using Drydock.Windows.Quarantine;
 
 // Drydock.Elevator: el helper que hace, como administrador, lo que la app no puede hacer sin serlo.
-// Solo sabe hacer una cosa: las operaciones de cuarentena de la lista cerrada (mover, restaurar, borrar),
-// y cada una se vuelve a comprobar aquí con QuarantineRules.Validate antes de tocar nada.
+// Solo sabe hacer dos cosas: las operaciones de cuarentena de la lista cerrada (mover, restaurar, borrar),
+// cada una comprobada otra vez aquí con QuarantineRules.Validate antes de tocar nada, y pedir a Windows
+// un punto de restauración (con la descripción limpiada otra vez aquí).
 // Lo arranca la app con UAC y le habla por una tubería con un nombre aleatorio; contesta una vez y se cierra.
 
 const int Ok = 0;
@@ -38,7 +40,15 @@ try
 
     var operations = new LocalQuarantineOperations(machineRoot, WindowsKnownFolders.Read());
     var results = await operations.ExecuteAsync(request.Operations, timeout.Token);
-    await PipeMessages.WriteResponseAsync(pipe, new ElevationResponse([.. results]), timeout.Token);
+
+    bool? restorePointCreated = null;
+    string? restorePointError = null;
+    if (request.RestorePointDescription is { } description)
+    {
+        (restorePointCreated, restorePointError) = await WindowsRestorePoint.CreateAsync(RestorePointRules.CleanDescription(description), timeout.Token);
+    }
+
+    await PipeMessages.WriteResponseAsync(pipe, new ElevationResponse([.. results], restorePointCreated, restorePointError), timeout.Token);
     return Ok;
 }
 catch (Exception exception) when (exception is IOException or OperationCanceledException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException or System.Text.Json.JsonException)

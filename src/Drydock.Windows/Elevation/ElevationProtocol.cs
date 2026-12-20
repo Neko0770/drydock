@@ -5,11 +5,14 @@ using Drydock.Core.Quarantine;
 
 namespace Drydock.Windows.Elevation;
 
-/// <summary>Lo que la app pide al helper elevado: una lista de operaciones de cuarentena, y nada más.</summary>
-public sealed record ElevationRequest(List<QuarantineOperation> Operations);
+/// <summary>
+/// Lo que la app pide al helper elevado: una lista de operaciones de cuarentena y, si hace falta,
+/// un punto de restauración de Windows. Nada más.
+/// </summary>
+public sealed record ElevationRequest(List<QuarantineOperation> Operations, string? RestorePointDescription = null);
 
 /// <summary>Lo que contesta el helper: el resultado de cada operación.</summary>
-public sealed record ElevationResponse(List<QuarantineOperationResult> Results);
+public sealed record ElevationResponse(List<QuarantineOperationResult> Results, bool? RestorePointCreated = null, string? RestorePointError = null);
 
 /// <summary>
 /// Mensajes por la tubería (named pipe): 4 bytes con la longitud y luego el JSON.

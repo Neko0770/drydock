@@ -480,4 +480,19 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
   <data name="SearchPlaceholder" xml:space="preserve">
     <value>Cerca apps…</value>
   </data>
+  <data name="CreatingRestorePoint" xml:space="preserve">
+    <value>S'està creant un punt de restauració de Windows…</value>
+  </data>
+  <data name="RestorePointUninstallFormat" xml:space="preserve">
+    <value>Drydock: abans de desinstal·lar {0} apps</value>
+  </data>
+  <data name="RestorePointUpdateFormat" xml:space="preserve">
+    <value>Drydock: abans d'actualitzar {0} apps</value>
+  </data>
+  <data name="RestorePointCancelled" xml:space="preserve">
+    <value>Sense punt de restauració: no s'ha donat permís d'administrador. Es continua igualment.</value>
+  </data>
+  <data name="RestorePointFailedFormat" xml:space="preserve">
+    <value>Windows no ha creat el punt de restauració ({0}). Es continua igualment.</value>
+  </data>
 </root>

@@ -480,4 +480,19 @@ The official uninstaller of each one will open, one after another.</value>
   <data name="SearchPlaceholder" xml:space="preserve">
     <value>Search apps…</value>
   </data>
+  <data name="CreatingRestorePoint" xml:space="preserve">
+    <value>Creating a Windows restore point…</value>
+  </data>
+  <data name="RestorePointUninstallFormat" xml:space="preserve">
+    <value>Drydock: before uninstalling {0} apps</value>
+  </data>
+  <data name="RestorePointUpdateFormat" xml:space="preserve">
+    <value>Drydock: before updating {0} apps</value>
+  </data>
+  <data name="RestorePointCancelled" xml:space="preserve">
+    <value>No restore point: administrator permission was not given. Carrying on.</value>
+  </data>
+  <data name="RestorePointFailedFormat" xml:space="preserve">
+    <value>Windows did not create the restore point ({0}). Carrying on.</value>
+  </data>
 </root>

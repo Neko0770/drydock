@@ -20,4 +20,7 @@ public sealed record AppSettings
 
     /// <summary>Modo simulación: Drydock enseña qué quitaría, pero no toca nada.</summary>
     public bool SimulationMode { get; init; }
+
+    /// <summary>Pedir a Windows un punto de restauración antes de los lotes (desinstalar varias y «Actualizar todo»). Sí por defecto (decisión de Angel).</summary>
+    public bool CreateRestorePointBeforeBatches { get; init; } = true;
 }

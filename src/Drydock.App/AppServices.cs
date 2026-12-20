@@ -85,6 +85,8 @@ internal static class AppServices
         services.AddSingleton<IActionHistoryStore>(_ => JsonHistoryStore.CreateDefault());
         services.AddSingleton<IAppReinstaller>(_ => new WinGetReinstaller(SafePointFiles.DefaultRoot));
         services.AddSingleton<SafePointService>();
+        services.AddSingleton<IRestorePointCreator, ElevatedQuarantineOperations>();
+        services.AddSingleton<RestorePointGuard>();
         services.AddSingleton<IAppUninstaller>(provider => new SafePointUninstaller(new AppUninstaller(), provider.GetRequiredService<SafePointService>()));
         services.AddSingleton<IPackageUpdater>(provider => new SafePointUpdater(new WinGetPackageUpdater(), provider.GetRequiredService<SafePointService>()));
 

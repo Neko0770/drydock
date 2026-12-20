@@ -29,6 +29,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
     private readonly IDialogService _dialogs;
     private readonly ILinkOpener _links;
     private readonly SafePointLinks _safePointLinks;
+    private readonly RestorePointGuard _restorePoints;
     private readonly UpdateNotificationTracker _alreadyNotified = new();
     private readonly SemaphoreSlim _checking = new(1, 1);
     private readonly bool _initialized;
@@ -45,8 +46,10 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         Localizer localizer,
         IDialogService dialogs,
         ILinkOpener links,
-        SafePointLinks safePointLinks)
+        SafePointLinks safePointLinks,
+        RestorePointGuard restorePoints)
     {
+        _restorePoints = restorePoints;
         _safePointLinks = safePointLinks;
         _checker = checker;
         _queue = queue;
@@ -249,6 +252,12 @@ public sealed partial class UpdatesViewModel : ViewModelBase
             Loc.Cancel);
         if (confirmed)
         {
+            StatusText = Loc.CreatingRestorePoint;
+            if (await _restorePoints.BeforeBatchAsync(Loc.Format(Loc.RestorePointUpdateFormat, updates.Count)) is { Created: false } restorePoint)
+            {
+                StatusText = restorePoint.Cancelled ? Loc.RestorePointCancelled : Loc.Format(Loc.RestorePointFailedFormat, restorePoint.Error ?? "?");
+            }
+
             await EnqueueAsync(updates);
         }
     }
