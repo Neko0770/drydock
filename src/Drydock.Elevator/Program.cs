@@ -1,1 +1,47 @@
-﻿Console.WriteLine("Hello, World!");
+using System.IO.Pipes;
+using Drydock.Core.Quarantine;
+using Drydock.Windows.Elevation;
+using Drydock.Windows.Leftovers;
+using Drydock.Windows.Quarantine;
+
+// Drydock.Elevator: el helper que hace, como administrador, lo que la app no puede hacer sin serlo.
+// Solo sabe hacer una cosa: las operaciones de cuarentena de la lista cerrada (mover, restaurar, borrar),
+// y cada una se vuelve a comprobar aquí con QuarantineRules.Validate antes de tocar nada.
+// Lo arranca la app con UAC y le habla por una tubería con un nombre aleatorio; contesta una vez y se cierra.
+
+const int Ok = 0;
+const int BadArguments = 2;
+const int Failed = 3;
+
+var pipeIndex = Array.IndexOf(args, "--pipe");
+var pipeName = pipeIndex >= 0 && pipeIndex + 1 < args.Length ? args[pipeIndex + 1] : null;
+if (pipeName is null || !pipeName.StartsWith(PipeMessages.PipePrefix, StringComparison.Ordinal) || pipeName.Length > 64)
+{
+    return BadArguments;
+}
+
+try
+{
+    await using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
+    using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+    await pipe.ConnectAsync(timeout.Token);
+
+    var request = await PipeMessages.ReadRequestAsync(pipe, timeout.Token);
+    if (request is null)
+    {
+        return BadArguments;
+    }
+
+    // Solo la carpeta de la máquina, preparada para que solo la toquen los administradores
+    var machineRoot = QuarantineFolders.Default.Machine;
+    MachineQuarantineFolder.Ensure(machineRoot);
+
+    var operations = new LocalQuarantineOperations(machineRoot, WindowsKnownFolders.Read());
+    var results = await operations.ExecuteAsync(request.Operations, timeout.Token);
+    await PipeMessages.WriteResponseAsync(pipe, new ElevationResponse([.. results]), timeout.Token);
+    return Ok;
+}
+catch (Exception exception) when (exception is IOException or OperationCanceledException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException or System.Text.Json.JsonException)
+{
+    return Failed;
+}
