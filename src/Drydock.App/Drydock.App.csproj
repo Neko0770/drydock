@@ -26,5 +26,7 @@
     <ProjectReference Include="..\Drydock.Core\Drydock.Core.csproj" />
     <ProjectReference Include="..\Drydock.Data\Drydock.Data.csproj" />
     <ProjectReference Include="..\Drydock.Windows\Drydock.Windows.csproj" />
+    <!-- El helper elevado se compila y se copia junto a la app (la app lo arranca con UAC cuando hace falta) -->
+    <ProjectReference Include="..\Drydock.Elevator\Drydock.Elevator.csproj" />
   </ItemGroup>
 </Project>

@@ -4,15 +4,21 @@ using Drydock.App.ViewModels;
 using Drydock.Core.Actions;
 using Drydock.Core.Apps;
 using Drydock.Core.Inventory;
+using Drydock.Core.Leftovers;
 using Drydock.Core.Notifications;
+using Drydock.Core.Quarantine;
 using Drydock.Core.Settings;
 using Drydock.Core.Updates;
 using Drydock.Data.Database;
+using Drydock.Data.Quarantine;
 using Drydock.Data.Settings;
 using Drydock.Data.Updates;
 using Drydock.Windows.Apps;
+using Drydock.Windows.Elevation;
 using Drydock.Windows.Inventory;
+using Drydock.Windows.Leftovers;
 using Drydock.Windows.Notifications;
+using Drydock.Windows.Quarantine;
 using Drydock.Windows.WinGet;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -53,6 +59,20 @@ internal static class AppServices
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<UpdateCheckScheduler>();
         services.AddSingleton<INotifier, WindowsToastNotifier>();
+
+        // Residuos y cuarentena: lo del usuario se hace en la app; lo que necesita admin, en el helper elevado
+        var folders = WindowsKnownFolders.Read();
+        var roots = QuarantineFolders.Default;
+        services.AddSingleton(folders);
+        services.AddSingleton<ILeftoverCandidateSource>(_ => new LeftoverCandidateReader());
+        services.AddSingleton<IQuarantineStore>(_ => JsonQuarantineStore.CreateDefault());
+        services.AddSingleton(provider => new QuarantineService(
+            new LocalQuarantineOperations(roots.User, folders),
+            new ElevatedQuarantineOperations(),
+            provider.GetRequiredService<IQuarantineStore>(),
+            roots,
+            folders,
+            provider.GetRequiredService<TimeProvider>()));
 
         // Ajustes e idioma
         services.AddSingleton<ISettingsStore>(_ => JsonSettingsStore.CreateDefault());
