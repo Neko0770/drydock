@@ -5,260 +5,381 @@
         xmlns:sys="using:System"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
         x:Class="Drydock.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Width="1100" Height="700" MinWidth="820" MinHeight="500"
+        Width="1200" Height="760" MinWidth="900" MinHeight="560"
         Title="{Binding Loc.AppTitle}">
 
-    <!-- Interfaz PROVISIONAL para probar la lógica. El diseño definitivo lo hará Angel. -->
-    <DockPanel Margin="12">
+    <!-- Interfaz hecha por Claude a petición de Angel (el diseño definitivo puede cambiarla). Estilos e iconos en App.axaml. -->
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="20,16,20,12">
 
-        <!-- Barra superior: búsqueda, actualizar la lista y ajustes; debajo, filtros y actualizaciones -->
-        <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,12">
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                <TextBlock Grid.Column="0" Text="{Binding Loc.SearchLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <TextBox Grid.Column="1" Text="{Binding SearchText}" />
-                <Button Grid.Column="2" Content="{Binding Loc.Refresh}" Command="{Binding RefreshCommand}" Margin="8,0,0,0" />
-                <Button Grid.Column="3" Content="{Binding SettingsButtonText}" Command="{Binding ToggleSettingsCommand}" Margin="8,0,0,0" />
-            </Grid>
+        <!-- Cabecera: nombre, buscador y botones de icono -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,14">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconDock}" Width="26" Height="26" Foreground="#3B82F6" />
+                <TextBlock Classes="title" Text="{Binding Loc.AppTitle}" VerticalAlignment="Center" />
+            </StackPanel>
 
-            <WrapPanel IsVisible="{Binding !IsSettingsOpen}">
-                <ComboBox ItemsSource="{Binding SourceChoices}" SelectedItem="{Binding SelectedSource}" MinWidth="170" Margin="0,0,8,4">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:Choice">
-                            <TextBlock Text="{Binding Label}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-                <TextBlock Text="{Binding Loc.SortLabel}" VerticalAlignment="Center" Margin="0,0,8,4" />
-                <ComboBox ItemsSource="{Binding SortChoices}" SelectedItem="{Binding SelectedSort}" MinWidth="170" Margin="0,0,8,4">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:Choice">
-                            <TextBlock Text="{Binding Label}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-                <CheckBox Content="{Binding Loc.Descending}" IsChecked="{Binding SortDescending}" Margin="0,0,8,4" />
-                <CheckBox Content="{Binding Loc.ShowSystemComponents}" IsChecked="{Binding ShowSystemComponents}" Margin="0,0,8,4" />
-                <CheckBox Content="{Binding Loc.OnlyWithUpdates}" IsChecked="{Binding OnlyWithUpdates}" Margin="0,0,8,4" />
-                <Button Content="{Binding Loc.CheckUpdates}" Command="{Binding Updates.CheckNowCommand}" Margin="0,0,8,4" />
-                <!-- Solo cuando hay apps marcadas -->
-                <Button Content="{Binding UninstallCheckedText}" Command="{Binding UninstallCheckedCommand}" IsVisible="{Binding HasChecked}" Margin="0,0,8,4" />
-                <!-- Solo cuando hay actualizaciones -->
-                <Button Content="{Binding Loc.UpdateAll}" Command="{Binding Updates.UpdateAllCommand}" IsVisible="{Binding Updates.HasUpdates}" Margin="0,0,8,4" />
-            </WrapPanel>
+            <TextBox Grid.Column="1" Text="{Binding SearchText}" Watermark="{Binding Loc.SearchPlaceholder}"
+                     MaxWidth="560" Margin="28,0" VerticalAlignment="Center" IsVisible="{Binding !IsSettingsOpen}">
+                <TextBox.InnerLeftContent>
+                    <PathIcon Data="{StaticResource IconSearch}" Width="16" Height="16" Margin="10,0,2,0" Opacity="0.55" />
+                </TextBox.InnerLeftContent>
+            </TextBox>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                <Button Classes="icon" Command="{Binding RefreshCommand}" ToolTip.Tip="{Binding Loc.Refresh}">
+                    <PathIcon Data="{StaticResource IconRefresh}" />
+                </Button>
+                <Button Classes="icon" Command="{Binding Updates.CheckNowCommand}" ToolTip.Tip="{Binding Loc.CheckUpdates}">
+                    <PathIcon Data="{StaticResource IconUpdate}" />
+                </Button>
+                <Button Classes="icon" Command="{Binding ToggleSettingsCommand}" ToolTip.Tip="{Binding SettingsButtonText}">
+                    <PathIcon Data="{StaticResource IconSettings}" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Filtros a la izquierda y acciones (solo cuando hacen falta) a la derecha -->
+        <StackPanel Grid.Row="1" Spacing="10" Margin="0,0,0,12" IsVisible="{Binding !IsSettingsOpen}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="danger" Command="{Binding UninstallCheckedCommand}" IsVisible="{Binding HasChecked}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconDelete}" />
+                            <TextBlock Text="{Binding UninstallCheckedText}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="accent" Command="{Binding Updates.UpdateAllCommand}" IsVisible="{Binding Updates.HasUpdates}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconUpdate}" />
+                            <TextBlock Text="{Binding Loc.UpdateAll}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <WrapPanel>
+                    <ComboBox ItemsSource="{Binding SourceChoices}" SelectedItem="{Binding SelectedSource}" MinWidth="160" Margin="0,0,8,6">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:Choice">
+                                <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ComboBox ItemsSource="{Binding SortChoices}" SelectedItem="{Binding SelectedSort}" MinWidth="160" Margin="0,0,8,6" ToolTip.Tip="{Binding Loc.SortLabel}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:Choice">
+                                <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ToggleButton Content="{Binding Loc.Descending}" IsChecked="{Binding SortDescending}" CornerRadius="14" Margin="0,0,8,6" />
+                    <ToggleButton Content="{Binding Loc.OnlyWithUpdates}" IsChecked="{Binding OnlyWithUpdates}" CornerRadius="14" Margin="0,0,8,6" />
+                    <ToggleButton Content="{Binding Loc.ShowSystemComponents}" IsChecked="{Binding ShowSystemComponents}" CornerRadius="14" Margin="0,0,8,6" />
+                </WrapPanel>
+            </DockPanel>
 
             <!-- Sin WinGet: aviso y enlace para instalarlo -->
-            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Updates.IsWinGetMissing}">
-                <TextBlock Text="{Binding Loc.StatusWinGetMissing}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                <Button Content="{Binding Loc.InstallWinGet}" Command="{Binding Updates.InstallWinGetCommand}" />
-            </StackPanel>
+            <Border Classes="notice" IsVisible="{Binding Updates.IsWinGetMissing}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{Binding Loc.InstallWinGet}" Command="{Binding Updates.InstallWinGetCommand}" />
+                    <TextBlock Text="{Binding Loc.StatusWinGetMissing}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+            </Border>
         </StackPanel>
 
-        <!-- Barra inferior: cola (solo si tiene algo), estado y progreso -->
-        <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,8,0,0">
-            <!-- Solo se ve cuando hay algo en la cola -->
-            <Expander Header="{Binding Loc.QueueTitle}" HorizontalAlignment="Stretch" IsExpanded="True" IsVisible="{Binding Updates.HasQueueItems}">
+        <!-- Contenido: la lista con los detalles, o los ajustes -->
+        <Panel Grid.Row="2">
+
+            <!-- Ajustes -->
+            <ScrollViewer IsVisible="{Binding IsSettingsOpen}">
+                <StackPanel Spacing="16" MaxWidth="760" HorizontalAlignment="Left">
+                    <Button Classes="icon" Command="{Binding ToggleSettingsCommand}" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconBack}" />
+                            <TextBlock Text="{Binding Loc.Back}" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Classes="title" Text="{Binding Loc.Settings}" />
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="section" Text="{Binding Loc.SettingsGeneral}" />
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBlock Text="{Binding Loc.LanguageLabel}" VerticalAlignment="Center" />
+                                <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" MinWidth="180">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="settings:LanguageOption">
+                                            <TextBlock Text="{Binding NativeName}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <ToggleSwitch Content="{Binding Loc.RunInBackground}" IsChecked="{Binding Updates.RunInBackground}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="section" Text="{Binding Loc.SettingsUpdates}" />
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBlock Text="{Binding Loc.CheckIntervalLabel}" VerticalAlignment="Center" />
+                                <ComboBox ItemsSource="{Binding Updates.IntervalOptions}" SelectedItem="{Binding Updates.SelectedIntervalHours}" MinWidth="110">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="sys:Int32">
+                                            <TextBlock Text="{Binding StringFormat='{}{0} h'}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <TextBlock Text="{Binding Loc.IgnoredUpdates}" FontWeight="SemiBold" Margin="0,4,0,0" />
+                            <TextBlock Classes="caption" Text="{Binding Loc.IgnoredNone}" IsVisible="{Binding !Updates.HasIgnored}" />
+                            <ItemsControl ItemsSource="{Binding Updates.Ignored}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:IgnoredRuleViewModel">
+                                        <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                <TextBlock Classes="caption" Text="{Binding Description}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="{Binding Loc.StopIgnoring}" Command="{Binding StopIgnoringCommand}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconShield}" Width="18" Height="18" />
+                                <TextBlock Classes="section" Text="{Binding Loc.QuarantineTitle}" />
+                            </StackPanel>
+                            <ToggleSwitch Content="{Binding Loc.SimulationMode}" IsChecked="{Binding Quarantine.SimulationMode}" />
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBlock Text="{Binding Loc.QuarantineRetentionLabel}" VerticalAlignment="Center" />
+                                <ComboBox ItemsSource="{Binding Quarantine.RetentionChoices}" SelectedItem="{Binding Quarantine.SelectedRetention}" MinWidth="220">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:Choice">
+                                            <TextBlock Text="{Binding Label}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <TextBlock Classes="caption" Text="{Binding Loc.QuarantineEmpty}" IsVisible="{Binding !Quarantine.HasEntries}" />
+                            <ItemsControl ItemsSource="{Binding Quarantine.Entries}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:QuarantineEntryViewModel">
+                                        <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding AppName}" FontWeight="SemiBold" />
+                                                <TextBlock Classes="caption" Text="{Binding Details}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                <Button Command="{Binding RestoreCommand}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <PathIcon Data="{StaticResource IconRestore}" />
+                                                        <TextBlock Text="{Binding Loc.Restore}" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Classes="danger" Command="{Binding DeleteCommand}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <PathIcon Data="{StaticResource IconDelete}" />
+                                                        <TextBlock Text="{Binding Loc.DeleteNow}" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Lista y detalles -->
+            <Grid ColumnDefinitions="*,16,360" IsVisible="{Binding !IsSettingsOpen}">
+                <Border Classes="card" Padding="6">
+                    <ListBox Classes="apps" ItemsSource="{Binding Apps}" SelectedItem="{Binding SelectedApp}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AppItemViewModel">
+                                <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                    <!-- Para desinstalar varias a la vez -->
+                                    <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" MinWidth="0" Margin="0,0,6,0" />
+                                    <Panel Grid.Column="1" Width="32" Height="32" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <Border Classes="avatar" CornerRadius="8" Background="{Binding AvatarBrush}" IsVisible="{Binding !HasIcon}">
+                                            <TextBlock Text="{Binding Initial}" FontSize="15" />
+                                        </Border>
+                                        <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="32" Height="32" />
+                                    </Panel>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="caption" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3" VerticalAlignment="Center" Spacing="4" Margin="12,0,4,0">
+                                        <TextBlock Classes="caption" Text="{Binding SizeText}" HorizontalAlignment="Right" />
+                                        <Border Classes="pill" IsVisible="{Binding HasUpdate}" HorizontalAlignment="Right">
+                                            <TextBlock Text="{Binding UpdateBadge}" />
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+
+                <!-- Detalles de la app seleccionada -->
+                <Border Grid.Column="2" Classes="card">
+                    <Panel>
+                        <StackPanel IsVisible="{Binding !HasSelection}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12">
+                            <PathIcon Data="{StaticResource IconDock}" Width="44" Height="44" Opacity="0.25" />
+                            <TextBlock Text="{Binding Loc.NoSelection}" TextWrapping="Wrap" TextAlignment="Center" Opacity="0.6" MaxWidth="240" />
+                        </StackPanel>
+
+                        <ScrollViewer IsVisible="{Binding HasSelection}">
+                            <StackPanel Spacing="16">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Panel Width="48" Height="48" Margin="0,0,14,0" VerticalAlignment="Top">
+                                        <Border Classes="avatar" CornerRadius="12" Background="{Binding SelectedApp.AvatarBrush}" IsVisible="{Binding !SelectedApp.HasIcon}">
+                                            <TextBlock Text="{Binding SelectedApp.Initial}" FontSize="22" />
+                                        </Border>
+                                        <Image Source="{Binding SelectedApp.Icon}" IsVisible="{Binding SelectedApp.HasIcon}" Width="48" Height="48" />
+                                    </Panel>
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding SelectedApp.Name}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Classes="caption" Text="{Binding SelectedApp.Publisher}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="caption" Text="{Binding Loc.SystemComponentBadge}" IsVisible="{Binding SelectedApp.IsSystemComponent}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <WrapPanel>
+                                    <Button Command="{Binding OpenCommand}" Margin="0,0,8,8">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <PathIcon Data="{StaticResource IconOpen}" />
+                                            <TextBlock Text="{Binding Loc.Open}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="danger" Command="{Binding UninstallCommand}" Margin="0,0,8,8">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <PathIcon Data="{StaticResource IconDelete}" />
+                                            <TextBlock Text="{Binding Loc.Uninstall}" />
+                                        </StackPanel>
+                                    </Button>
+                                </WrapPanel>
+
+                                <!-- Solo si hay versión nueva -->
+                                <Border Classes="card" Padding="12" IsVisible="{Binding SelectedApp.HasUpdate}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Classes="caption" Text="{Binding Loc.DetailsNewVersion}" />
+                                        <TextBlock Text="{Binding SelectedApp.UpdateText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <WrapPanel>
+                                            <Button Classes="accent" Command="{Binding UpdateSelectedCommand}" Margin="0,0,8,8">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <PathIcon Data="{StaticResource IconUpdate}" />
+                                                    <TextBlock Text="{Binding Loc.Update}" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Content="{Binding Loc.SkipVersion}" Command="{Binding SkipVersionCommand}" Margin="0,0,8,8" />
+                                            <Button Content="{Binding Loc.NeverUpdate}" Command="{Binding NeverUpdateCommand}" Margin="0,0,8,8" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Datos de la app -->
+                                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                                    <Grid.Styles>
+                                        <Style Selector="TextBlock.label">
+                                            <Setter Property="FontSize" Value="12" />
+                                            <Setter Property="Opacity" Value="0.6" />
+                                            <Setter Property="Margin" Value="0,4,16,4" />
+                                        </Style>
+                                        <Style Selector="TextBlock.value, SelectableTextBlock.value">
+                                            <Setter Property="Margin" Value="0,4" />
+                                            <Setter Property="TextWrapping" Value="Wrap" />
+                                        </Style>
+                                    </Grid.Styles>
+                                    <TextBlock Grid.Row="0" Classes="label" Text="{Binding Loc.DetailsVersion}" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Classes="value" Text="{Binding SelectedApp.Version}" />
+                                    <TextBlock Grid.Row="1" Classes="label" Text="{Binding Loc.DetailsSize}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="value" Text="{Binding SelectedApp.SizeText}" />
+                                    <TextBlock Grid.Row="2" Classes="label" Text="{Binding Loc.DetailsInstallDate}" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="value" Text="{Binding SelectedApp.InstallDateText}" />
+                                    <TextBlock Grid.Row="3" Classes="label" Text="{Binding Loc.DetailsSource}" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" Text="{Binding SelectedApp.SourceText}" />
+                                    <TextBlock Grid.Row="4" Classes="label" Text="{Binding Loc.DetailsScope}" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Classes="value" Text="{Binding SelectedApp.ScopeText}" />
+                                    <TextBlock Grid.Row="5" Classes="label" Text="{Binding Loc.DetailsLocation}" />
+                                    <!-- Seleccionable para poder copiar la ruta -->
+                                    <SelectableTextBlock Grid.Row="5" Grid.Column="1" Classes="value" Text="{Binding SelectedApp.Location}" />
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Panel>
+                </Border>
+            </Grid>
+        </Panel>
+
+        <!-- Pie: la cola (solo si tiene algo), el estado y el progreso -->
+        <StackPanel Grid.Row="3" Spacing="8" Margin="0,12,0,0">
+            <Border Classes="card" Padding="12" IsVisible="{Binding Updates.HasQueueItems}">
                 <StackPanel Spacing="8">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Content="{Binding Updates.PauseText}" Command="{Binding Updates.TogglePauseCommand}" />
-                        <Button Content="{Binding Loc.QueueCancelCurrent}" Command="{Binding Updates.CancelCurrentCommand}" />
-                        <Button Content="{Binding Loc.QueueClearFinished}" Command="{Binding Updates.ClearFinishedCommand}" />
-                    </StackPanel>
-                    <TextBlock Text="{Binding Loc.QueuePaused}" IsVisible="{Binding Updates.IsPaused}" TextWrapping="Wrap" Opacity="0.8" />
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                            <Button Command="{Binding Updates.TogglePauseCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Data="{StaticResource IconPause}" />
+                                    <TextBlock Text="{Binding Updates.PauseText}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Content="{Binding Loc.QueueCancelCurrent}" Command="{Binding Updates.CancelCurrentCommand}" />
+                            <Button Content="{Binding Loc.QueueClearFinished}" Command="{Binding Updates.ClearFinishedCommand}" />
+                        </StackPanel>
+                        <TextBlock Classes="section" Text="{Binding Loc.QueueTitle}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Classes="caption" Text="{Binding Loc.QueuePaused}" IsVisible="{Binding Updates.IsPaused}" TextWrapping="Wrap" />
                     <StackPanel Spacing="4" IsVisible="{Binding Updates.IsUpdating}">
-                        <TextBlock Text="{Binding Updates.ProgressText}" />
+                        <TextBlock Classes="caption" Text="{Binding Updates.ProgressText}" />
                         <ProgressBar Maximum="100" Value="{Binding Updates.ProgressValue}" IsIndeterminate="{Binding Updates.IsProgressIndeterminate}" />
                     </StackPanel>
-                    <ListBox ItemsSource="{Binding Updates.QueueItems}" MaxHeight="220">
+                    <ListBox ItemsSource="{Binding Updates.QueueItems}" MaxHeight="180" Background="Transparent">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:QueueItemViewModel">
                                 <Grid ColumnDefinitions="*,Auto">
-                                    <StackPanel Grid.Column="0">
+                                    <StackPanel>
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding StateText}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                                        <TextBlock Classes="caption" Text="{Binding StateText}" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Version}" VerticalAlignment="Center" Margin="0,0,8,0" Opacity="0.8" />
-                                        <Button Content="{Binding Loc.QueueMoveUp}" Command="{Binding MoveUpCommand}" IsVisible="{Binding CanMove}" />
-                                        <Button Content="{Binding Loc.QueueMoveDown}" Command="{Binding MoveDownCommand}" IsVisible="{Binding CanMove}" />
-                                        <Button Content="{Binding Loc.QueueRetry}" Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}" />
-                                        <Button Content="{Binding Loc.QueueRemove}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Classes="caption" Text="{Binding Version}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <Button Classes="icon" Command="{Binding MoveUpCommand}" IsVisible="{Binding CanMove}" ToolTip.Tip="{Binding Loc.QueueMoveUp}">
+                                            <PathIcon Data="{StaticResource IconUp}" />
+                                        </Button>
+                                        <Button Classes="icon" Command="{Binding MoveDownCommand}" IsVisible="{Binding CanMove}" ToolTip.Tip="{Binding Loc.QueueMoveDown}">
+                                            <PathIcon Data="{StaticResource IconDown}" />
+                                        </Button>
+                                        <Button Classes="icon" Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}" ToolTip.Tip="{Binding Loc.QueueRetry}">
+                                            <PathIcon Data="{StaticResource IconRestore}" />
+                                        </Button>
+                                        <Button Classes="icon" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" ToolTip.Tip="{Binding Loc.QueueRemove}">
+                                            <PathIcon Data="{StaticResource IconClose}" />
+                                        </Button>
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </StackPanel>
-            </Expander>
-
-            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
-            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Updates.StatusText}" TextWrapping="Wrap" Opacity="0.8" />
-        </StackPanel>
-
-        <Panel>
-            <!-- Vista de ajustes -->
-            <ScrollViewer IsVisible="{Binding IsSettingsOpen}">
-                <StackPanel Spacing="12" MaxWidth="640" HorizontalAlignment="Left">
-                    <TextBlock Text="{Binding Loc.SettingsGeneral}" FontSize="18" FontWeight="SemiBold" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{Binding Loc.LanguageLabel}" VerticalAlignment="Center" />
-                        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" MinWidth="160">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="settings:LanguageOption">
-                                    <TextBlock Text="{Binding NativeName}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </StackPanel>
-                    <CheckBox Content="{Binding Loc.RunInBackground}" IsChecked="{Binding Updates.RunInBackground}" />
-
-                    <TextBlock Text="{Binding Loc.SettingsUpdates}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,0" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{Binding Loc.CheckIntervalLabel}" VerticalAlignment="Center" />
-                        <ComboBox ItemsSource="{Binding Updates.IntervalOptions}" SelectedItem="{Binding Updates.SelectedIntervalHours}" MinWidth="100">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="sys:Int32">
-                                    <TextBlock Text="{Binding StringFormat='{}{0} h'}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </StackPanel>
-
-                    <TextBlock Text="{Binding Loc.QuarantineTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,0" />
-                    <CheckBox Content="{Binding Loc.SimulationMode}" IsChecked="{Binding Quarantine.SimulationMode}" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{Binding Loc.QuarantineRetentionLabel}" VerticalAlignment="Center" />
-                        <ComboBox ItemsSource="{Binding Quarantine.RetentionChoices}" SelectedItem="{Binding Quarantine.SelectedRetention}" MinWidth="200">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:Choice">
-                                    <TextBlock Text="{Binding Label}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </StackPanel>
-                    <TextBlock Text="{Binding Loc.QuarantineEmpty}" IsVisible="{Binding !Quarantine.HasEntries}" Opacity="0.7" />
-                    <ItemsControl ItemsSource="{Binding Quarantine.Entries}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:QuarantineEntryViewModel">
-                                <Grid ColumnDefinitions="*,Auto" Margin="0,2">
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{Binding AppName}" FontWeight="SemiBold" />
-                                        <TextBlock Text="{Binding Details}" FontSize="12" Opacity="0.7" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                        <Button Content="{Binding Loc.Restore}" Command="{Binding RestoreCommand}" />
-                                        <Button Content="{Binding Loc.DeleteNow}" Command="{Binding DeleteCommand}" />
-                                    </StackPanel>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <TextBlock Text="{Binding Loc.IgnoredUpdates}" FontWeight="SemiBold" Margin="0,8,0,0" />
-                        <TextBlock Text="{Binding Loc.IgnoredNone}" IsVisible="{Binding !Updates.HasIgnored}" Opacity="0.7" />
-                        <ItemsControl ItemsSource="{Binding Updates.Ignored}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:IgnoredRuleViewModel">
-                                    <Grid ColumnDefinitions="*,Auto" Margin="0,2">
-                                        <StackPanel Grid.Column="0">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding Description}" FontSize="12" Opacity="0.7" />
-                                        </StackPanel>
-                                        <Button Grid.Column="1" Content="{Binding Loc.StopIgnoring}" Command="{Binding StopIgnoringCommand}" VerticalAlignment="Center" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                </StackPanel>
-            </ScrollViewer>
-
-            <!-- Vista normal: detalles a la derecha y la lista -->
-            <DockPanel IsVisible="{Binding !IsSettingsOpen}">
-            <!-- Panel de detalles de la app seleccionada -->
-            <Border DockPanel.Dock="Right" Width="340" Margin="12,0,0,0" Padding="16"
-                    CornerRadius="8" BorderThickness="1" BorderBrush="#40808080" Background="#0C808080">
-                <Panel>
-                    <TextBlock Text="{Binding Loc.NoSelection}" TextWrapping="Wrap" IsVisible="{Binding !HasSelection}" />
-
-                    <ScrollViewer IsVisible="{Binding HasSelection}">
-                        <StackPanel Spacing="12">
-                            <TextBlock Text="{Binding SelectedApp.Name}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding Loc.SystemComponentBadge}" IsVisible="{Binding SelectedApp.IsSystemComponent}" Opacity="0.7" />
-
-                            <StackPanel Spacing="2">
-                                <TextBlock Text="{Binding Loc.DetailsPublisher}" FontSize="12" Opacity="0.7" />
-                                <TextBlock Text="{Binding SelectedApp.Publisher}" TextWrapping="Wrap" />
-                            </StackPanel>
-                            <StackPanel Spacing="2">
-                                <TextBlock Text="{Binding Loc.DetailsVersion}" FontSize="12" Opacity="0.7" />
-                                <TextBlock Text="{Binding SelectedApp.Version}" TextWrapping="Wrap" />
-                            </StackPanel>
-                            <StackPanel Spacing="2" IsVisible="{Binding SelectedApp.HasUpdate}">
-                                <TextBlock Text="{Binding Loc.DetailsNewVersion}" FontSize="12" Opacity="0.7" />
-                                <TextBlock Text="{Binding SelectedApp.UpdateText}" TextWrapping="Wrap" FontWeight="SemiBold" />
-                            </StackPanel>
-                            <StackPanel Spacing="2">
-                                <TextBlock Text="{Binding Loc.DetailsSize}" FontSize="12" Opacity="0.7" />
-                                <TextBlock Text="{Binding SelectedApp.SizeText}" />
-                            </StackPanel>
-                            <StackPanel Spacing="2">
-                                <TextBlock Text="{Binding Loc.DetailsInstallDate}" FontSize="12" Opacity="0.7" />
-                                <TextBlock Text="{Binding SelectedApp.InstallDateText}" />
-                            </StackPanel>
-                            <StackPanel Spacing="2">
-                                <TextBlock Text="{Binding Loc.DetailsSource}" FontSize="12" Opacity="0.7" />
-                                <TextBlock Text="{Binding SelectedApp.SourceText}" />
-                            </StackPanel>
-                            <StackPanel Spacing="2">
-                                <TextBlock Text="{Binding Loc.DetailsScope}" FontSize="12" Opacity="0.7" />
-                                <TextBlock Text="{Binding SelectedApp.ScopeText}" />
-                            </StackPanel>
-                            <StackPanel Spacing="2">
-                                <TextBlock Text="{Binding Loc.DetailsLocation}" FontSize="12" Opacity="0.7" />
-                                <!-- Seleccionable para poder copiar la ruta -->
-                                <SelectableTextBlock Text="{Binding SelectedApp.Location}" TextWrapping="Wrap" />
-                            </StackPanel>
-
-                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-                                <Button Content="{Binding Loc.Open}" Command="{Binding OpenCommand}" />
-                                <Button Content="{Binding Loc.Uninstall}" Command="{Binding UninstallCommand}" />
-                            </StackPanel>
-
-                            <!-- Solo si hay actualización -->
-                            <WrapPanel IsVisible="{Binding SelectedApp.HasUpdate}">
-                                <Button Content="{Binding Loc.Update}" Command="{Binding UpdateSelectedCommand}" Margin="0,0,8,8" />
-                                <Button Content="{Binding Loc.SkipVersion}" Command="{Binding SkipVersionCommand}" Margin="0,0,8,8" />
-                                <Button Content="{Binding Loc.NeverUpdate}" Command="{Binding NeverUpdateCommand}" Margin="0,0,8,8" />
-                            </WrapPanel>
-                        </StackPanel>
-                    </ScrollViewer>
-                </Panel>
             </Border>
 
-            <!-- Lista de apps (ocupa el resto) -->
-            <ListBox ItemsSource="{Binding Apps}" SelectedItem="{Binding SelectedApp}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:AppItemViewModel">
-                        <Grid ColumnDefinitions="Auto,*,Auto">
-                            <!-- Para desinstalar varias a la vez -->
-                            <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Publisher}" FontSize="12" Opacity="0.7" TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
-                                <TextBlock Text="{Binding SizeText}" HorizontalAlignment="Right" Opacity="0.8" />
-                                <TextBlock Text="{Binding UpdateBadge}" IsVisible="{Binding HasUpdate}" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" />
-                            </StackPanel>
-                        </Grid>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-            </DockPanel>
-        </Panel>
-    </DockPanel>
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" MinHeight="3" />
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="caption" Text="{Binding StatusText}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Updates.StatusText}" Margin="16,0,0,0" />
+            </Grid>
+        </StackPanel>
+    </Grid>
 </Window>

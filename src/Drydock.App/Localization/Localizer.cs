@@ -168,6 +168,7 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(ConfirmBatchUninstallMessageFormat),
         nameof(BatchUninstallingFormat),
         nameof(BatchDoneFormat),
+        nameof(SearchPlaceholder),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -656,4 +657,7 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>{0} de {1} apps desinstaladas.</summary>
     public string BatchDoneFormat => Get(nameof(BatchDoneFormat));
+
+    /// <summary>Buscar apps…</summary>
+    public string SearchPlaceholder => Get(nameof(SearchPlaceholder));
 }

@@ -1,3 +1,5 @@
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Drydock.App.Localization;
 using Drydock.Core.Apps;
@@ -12,6 +14,42 @@ public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc) : 
     public InstalledApp App { get; } = app;
 
     public string Name => App.Name;
+
+    // Colores para la inicial cuando la app no tiene icono (siempre el mismo para la misma app)
+    private static readonly Color[] AvatarColors =
+    [
+        Color.Parse("#2563EB"), Color.Parse("#7C3AED"), Color.Parse("#DB2777"), Color.Parse("#DC2626"),
+        Color.Parse("#EA580C"), Color.Parse("#CA8A04"), Color.Parse("#16A34A"), Color.Parse("#0891B2"),
+    ];
+
+    /// <summary>El icono de la app, cuando ya se ha leído.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasIcon))]
+    public partial Bitmap? Icon { get; set; }
+
+    public bool HasIcon => Icon is not null;
+
+    /// <summary>Se ha intentado leer el icono (tenga o no).</summary>
+    public bool IconRequested { get; set; }
+
+    /// <summary>La primera letra del nombre, para cuando no hay icono.</summary>
+    public string Initial => App.Name.Trim() is { Length: > 0 } name ? char.ToUpperInvariant(name[0]).ToString() : "?";
+
+    public IBrush AvatarBrush => new SolidColorBrush(AvatarColors[(int)((uint)StableHash(App.Name) % (uint)AvatarColors.Length)]);
+
+    /// <summary>Versión y editor en una línea, para la lista.</summary>
+    public string Subtitle => App.Version is { Length: > 0 } version ? $"{Publisher} · {version}" : Publisher;
+
+    private static int StableHash(string text)
+    {
+        var hash = 17;
+        foreach (var character in text)
+        {
+            hash = unchecked((hash * 31) + character);
+        }
+
+        return hash;
+    }
 
     public bool IsSystemComponent => App.IsSystemComponent;
 
@@ -72,6 +110,7 @@ public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc) : 
     public void RefreshTexts()
     {
         OnPropertyChanged(nameof(Publisher));
+        OnPropertyChanged(nameof(Subtitle));
         OnPropertyChanged(nameof(Version));
         OnPropertyChanged(nameof(InstallDateText));
         OnPropertyChanged(nameof(Location));

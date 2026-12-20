@@ -1,9 +1,11 @@
 using System.ComponentModel;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Drydock.App.Localization;
 using Drydock.App.Services;
 using Drydock.Core.Apps;
+using Drydock.Core.Icons;
 using Drydock.Core.Inventory;
 using Drydock.Core.Settings;
 using Drydock.Core.Updates;
@@ -23,12 +25,14 @@ public partial class MainViewModel : ViewModelBase
     private readonly IFolderSizeCalculator _folderSizes;
     private readonly ISettingsStore _settings;
     private readonly IDialogService _dialogs;
+    private readonly IAppIconProvider _icons;
     private readonly bool _initialized;
 
     private IReadOnlyList<InstalledApp> _allApps = [];
     private IReadOnlyList<SourceFailure> _failures = [];
     private Dictionary<string, AppItemViewModel> _items = [];
     private CancellationTokenSource? _sizeCalculation;
+    private CancellationTokenSource? _iconLoading;
 
     public MainViewModel(
         InventoryService inventory,
@@ -39,8 +43,10 @@ public partial class MainViewModel : ViewModelBase
         Localizer localizer,
         IDialogService dialogs,
         UpdatesViewModel updates,
-        QuarantineViewModel quarantine)
+        QuarantineViewModel quarantine,
+        IAppIconProvider icons)
     {
+        _icons = icons;
         _inventory = inventory;
         _launcher = launcher;
         _uninstaller = uninstaller;
@@ -399,6 +405,42 @@ public partial class MainViewModel : ViewModelBase
 
         ApplyFilter();
         StartSizeCalculation();
+        StartIconLoading();
+    }
+
+    private void StartIconLoading()
+    {
+        _iconLoading?.Cancel();
+        _iconLoading?.Dispose();
+        _iconLoading = new CancellationTokenSource();
+        _ = LoadIconsAsync(_iconLoading.Token);
+    }
+
+    // Lee los iconos en segundo plano, primero los de las apps que se ven
+    private async Task LoadIconsAsync(CancellationToken cancellationToken)
+    {
+        var pending = Apps.Concat(_items.Values).Distinct().Where(item => !item.IconRequested).ToList();
+        foreach (var item in pending)
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+
+            item.IconRequested = true;
+            try
+            {
+                if (await _icons.GetIconPngAsync(item.App, 32, cancellationToken) is { Length: > 0 } png)
+                {
+                    using var stream = new MemoryStream(png);
+                    item.Icon = new Bitmap(stream);
+                }
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                // Sin icono: se queda la inicial
+            }
+        }
     }
 
     // Cada app de la lista avisa cuando se marca o desmarca para desinstalar en lote

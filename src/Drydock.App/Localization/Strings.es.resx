@@ -477,4 +477,7 @@ Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
   <data name="BatchDoneFormat" xml:space="preserve">
     <value>{0} de {1} apps desinstaladas.</value>
   </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Buscar apps…</value>
+  </data>
 </root>

@@ -3,6 +3,7 @@ using Drydock.App.Services;
 using Drydock.App.ViewModels;
 using Drydock.Core.Actions;
 using Drydock.Core.Apps;
+using Drydock.Core.Icons;
 using Drydock.Core.Inventory;
 using Drydock.Core.Leftovers;
 using Drydock.Core.Notifications;
@@ -15,6 +16,7 @@ using Drydock.Data.Settings;
 using Drydock.Data.Updates;
 using Drydock.Windows.Apps;
 using Drydock.Windows.Elevation;
+using Drydock.Windows.Icons;
 using Drydock.Windows.Inventory;
 using Drydock.Windows.Leftovers;
 using Drydock.Windows.Notifications;
@@ -45,6 +47,7 @@ internal static class AppServices
         services.AddSingleton<IAppUninstaller, AppUninstaller>();
         services.AddSingleton<IFolderSizeCalculator, FolderSizeCalculator>();
         services.AddSingleton<ILinkOpener, ShellLinkOpener>();
+        services.AddSingleton<IAppIconProvider, AppIconProvider>();
 
         // Base de datos local: se abre (y se pone al día) una vez al arrancar
         var createContext = DrydockDatabase.Open(DrydockDatabase.DefaultPath);

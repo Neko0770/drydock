@@ -477,4 +477,7 @@ The official uninstaller of each one will open, one after another.</value>
   <data name="BatchDoneFormat" xml:space="preserve">
     <value>{0} of {1} apps uninstalled.</value>
   </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Search apps…</value>
+  </data>
 </root>
