@@ -14,4 +14,10 @@ public sealed record AppSettings
 
     /// <summary>Cada cuántas horas se buscan actualizaciones (además de al arrancar). Entre 1 y 168.</summary>
     public int UpdateCheckIntervalHours { get; init; } = 6;
+
+    /// <summary>Días que se guarda la cuarentena antes de borrarse para siempre; <c>null</c> = siempre. 7 por defecto (decisión de Angel).</summary>
+    public int? QuarantineRetentionDays { get; init; } = 7;
+
+    /// <summary>Modo simulación: Drydock enseña qué quitaría, pero no toca nada.</summary>
+    public bool SimulationMode { get; init; }
 }
