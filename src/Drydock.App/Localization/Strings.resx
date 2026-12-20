@@ -338,4 +338,143 @@ By updating you accept the packages' license agreements. Each installer that nee
   <data name="NotifyQueueMessageFormat" xml:space="preserve">
     <value>{0} updated, {1} with problems.</value>
   </data>
+  <data name="LeftoversTitleFormat" xml:space="preserve">
+    <value>Leftovers of {0}</value>
+  </data>
+  <data name="LeftoversIntroFormat" xml:space="preserve">
+    <value>This is what {0} left behind. What you check goes to the quarantine, where you can restore it for the time chosen in Settings.</value>
+  </data>
+  <data name="LeftoversNoneFormat" xml:space="preserve">
+    <value>{0} left nothing behind.</value>
+  </data>
+  <data name="ShowMoreFormat" xml:space="preserve">
+    <value>Show more ({0})</value>
+  </data>
+  <data name="ShowLess" xml:space="preserve">
+    <value>Show less</value>
+  </data>
+  <data name="MoveToQuarantine" xml:space="preserve">
+    <value>Move to quarantine</value>
+  </data>
+  <data name="Simulate" xml:space="preserve">
+    <value>Simulate</value>
+  </data>
+  <data name="SimulationNotice" xml:space="preserve">
+    <value>Simulation mode is on: nothing will be touched.</value>
+  </data>
+  <data name="ConfidenceHigh" xml:space="preserve">
+    <value>Sure</value>
+  </data>
+  <data name="ConfidenceMedium" xml:space="preserve">
+    <value>Likely</value>
+  </data>
+  <data name="ConfidenceLow" xml:space="preserve">
+    <value>Maybe</value>
+  </data>
+  <data name="ReasonInstallFolder" xml:space="preserve">
+    <value>Its install folder is still there</value>
+  </data>
+  <data name="ReasonUninstallEntry" xml:space="preserve">
+    <value>Its entry in Apps is still there</value>
+  </data>
+  <data name="ReasonNamedAfterApp" xml:space="preserve">
+    <value>It has the app's name</value>
+  </data>
+  <data name="ReasonNamedAfterPublisher" xml:space="preserve">
+    <value>Publisher folder with only this app inside</value>
+  </data>
+  <data name="NeedsAdmin" xml:space="preserve">
+    <value>needs administrator</value>
+  </data>
+  <data name="KindFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="KindFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="KindRegistry" xml:space="preserve">
+    <value>Registry key</value>
+  </data>
+  <data name="ScanningLeftovers" xml:space="preserve">
+    <value>Looking for leftovers…</value>
+  </data>
+  <data name="StillInstalledFormat" xml:space="preserve">
+    <value>{0} still appears as installed, so its leftovers are not searched.</value>
+  </data>
+  <data name="QuarantineDoneFormat" xml:space="preserve">
+    <value>{0} items moved to the quarantine.</value>
+  </data>
+  <data name="QuarantineFailedFormat" xml:space="preserve">
+    <value>{0} items could not be moved: {1}</value>
+  </data>
+  <data name="QuarantineAdminCancelled" xml:space="preserve">
+    <value>Administrator permission was not given: what needed it was not touched.</value>
+  </data>
+  <data name="SimulationDoneFormat" xml:space="preserve">
+    <value>Simulation: {0} items would be moved to the quarantine ({1} need administrator). Nothing was touched.</value>
+  </data>
+  <data name="SimulationMode" xml:space="preserve">
+    <value>Simulation mode (shows what would be removed without touching anything)</value>
+  </data>
+  <data name="QuarantineTitle" xml:space="preserve">
+    <value>Quarantine</value>
+  </data>
+  <data name="QuarantineEmpty" xml:space="preserve">
+    <value>The quarantine is empty.</value>
+  </data>
+  <data name="QuarantineRetentionLabel" xml:space="preserve">
+    <value>Keep the quarantine for:</value>
+  </data>
+  <data name="RetentionOneDay" xml:space="preserve">
+    <value>1 day</value>
+  </data>
+  <data name="RetentionDaysFormat" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="RetentionForever" xml:space="preserve">
+    <value>Forever (never delete)</value>
+  </data>
+  <data name="QuarantineEntryFormat" xml:space="preserve">
+    <value>{0} items · {1}</value>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="DeleteNow" xml:space="preserve">
+    <value>Delete now</value>
+  </data>
+  <data name="ConfirmDeleteQuarantineTitle" xml:space="preserve">
+    <value>Delete for good</value>
+  </data>
+  <data name="ConfirmDeleteQuarantineMessageFormat" xml:space="preserve">
+    <value>Delete the quarantine of {0} for good? It cannot be restored afterwards.</value>
+  </data>
+  <data name="RestoreDoneFormat" xml:space="preserve">
+    <value>{0} items restored.</value>
+  </data>
+  <data name="RestoreFailedFormat" xml:space="preserve">
+    <value>{0} items could not be restored: {1}</value>
+  </data>
+  <data name="DeleteDoneFormat" xml:space="preserve">
+    <value>{0} items deleted for good.</value>
+  </data>
+  <data name="QuarantineLoadFailedFormat" xml:space="preserve">
+    <value>The quarantine list could not be read ({0}).</value>
+  </data>
+  <data name="UninstallCheckedFormat" xml:space="preserve">
+    <value>Uninstall checked ({0})</value>
+  </data>
+  <data name="ConfirmBatchUninstallMessageFormat" xml:space="preserve">
+    <value>Do you want to uninstall these {0} apps?
+
+{1}
+
+The official uninstaller of each one will open, one after another.</value>
+  </data>
+  <data name="BatchUninstallingFormat" xml:space="preserve">
+    <value>Uninstalling {0} of {1}: {2}…</value>
+  </data>
+  <data name="BatchDoneFormat" xml:space="preserve">
+    <value>{0} of {1} apps uninstalled.</value>
+  </data>
 </root>

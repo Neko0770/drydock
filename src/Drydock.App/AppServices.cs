@@ -81,6 +81,7 @@ internal static class AppServices
         // Interfaz
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<UpdatesViewModel>();
+        services.AddSingleton<QuarantineViewModel>();
         services.AddTransient<MainViewModel>();
 
         return services.BuildServiceProvider();

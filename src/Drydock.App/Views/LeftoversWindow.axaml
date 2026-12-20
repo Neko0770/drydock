@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Drydock.App.ViewModels"
+        x:Class="Drydock.App.Views.LeftoversWindow"
+        x:DataType="vm:LeftoversViewModel"
+        Title="{Binding Title}"
+        Width="720" Height="560" MinWidth="520" MinHeight="360"
+        WindowStartupLocation="CenterOwner">
+
+    <!-- Interfaz PROVISIONAL. Lo de confianza alta sale marcado; lo de baja, tras «Ver más». -->
+    <DockPanel Margin="20">
+        <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,12">
+            <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Loc.SimulationNotice}" IsVisible="{Binding IsSimulation}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+            <Button Content="{Binding ShowMoreText}" Command="{Binding ToggleShowLowCommand}" IsVisible="{Binding HasLow}" />
+            <!-- Por seguridad, Enter y Escape cancelan -->
+            <Button x:Name="CancelButton" Content="{Binding Loc.Cancel}" IsDefault="True" IsCancel="True" />
+            <Button x:Name="ConfirmButton" Content="{Binding ConfirmText}" />
+        </StackPanel>
+
+        <ListBox ItemsSource="{Binding Items}">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:LeftoverItemViewModel">
+                    <CheckBox IsChecked="{Binding IsChecked}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Path}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Details}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </CheckBox>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</Window>

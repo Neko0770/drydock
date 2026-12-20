@@ -38,7 +38,8 @@ public partial class MainViewModel : ViewModelBase
         ISettingsStore settings,
         Localizer localizer,
         IDialogService dialogs,
-        UpdatesViewModel updates)
+        UpdatesViewModel updates,
+        QuarantineViewModel quarantine)
     {
         _inventory = inventory;
         _launcher = launcher;
@@ -50,6 +51,8 @@ public partial class MainViewModel : ViewModelBase
         Updates = updates;
         Updates.UpdatesChanged += (_, _) => ApplyUpdates();
         Updates.QueueRunFinished += OnQueueRunFinished;
+        Quarantine = quarantine;
+        Quarantine.StatusChanged += (_, message) => StatusText = message;
 
         SourceChoices =
         [
@@ -79,6 +82,19 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>Actualizaciones: cola, ignoradas, búsqueda y ajuste de segundo plano.</summary>
     public UpdatesViewModel Updates { get; }
+
+    /// <summary>Residuos y cuarentena.</summary>
+    public QuarantineViewModel Quarantine { get; }
+
+    /// <summary>Cuántas apps hay marcadas para desinstalar en lote.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasChecked))]
+    [NotifyPropertyChangedFor(nameof(UninstallCheckedText))]
+    public partial int CheckedCount { get; set; }
+
+    public bool HasChecked => CheckedCount > 0;
+
+    public string UninstallCheckedText => Loc.Format(Loc.UninstallCheckedFormat, CheckedCount);
 
     public IReadOnlyList<SourceChoice> SourceChoices { get; }
 
@@ -169,7 +185,9 @@ public partial class MainViewModel : ViewModelBase
         }
 
         Updates.RefreshTexts();
+        Quarantine.RefreshTexts();
         OnPropertyChanged(nameof(SettingsButtonText));
+        OnPropertyChanged(nameof(UninstallCheckedText));
 
         UpdateStatus();
     }
@@ -180,6 +198,7 @@ public partial class MainViewModel : ViewModelBase
         try
         {
             await LoadAppsAsync();
+            await Quarantine.StartAsync();
             await Updates.StartAsync(() => _allApps);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
@@ -258,6 +277,50 @@ public partial class MainViewModel : ViewModelBase
 
         await LoadAppsAsync(); // La lista ha cambiado: se vuelve a leer
         StatusText = DescribeUninstall(item.Name, result);
+
+        // Si se desinstaló de verdad, se buscan sus residuos
+        if (result.Outcome is UninstallOutcome.Completed or UninstallOutcome.RebootRequired)
+        {
+            await Quarantine.CleanUpAsync([item.App], _allApps);
+        }
+    }
+
+    [RelayCommand]
+    private async Task UninstallCheckedAsync()
+    {
+        var apps = _items.Values.Where(item => item.IsChecked).Select(item => item.App).OrderBy(app => app.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        if (apps.Count == 0)
+        {
+            return;
+        }
+
+        var names = string.Join("\n", apps.Take(15).Select(app => $"• {app.Name}")) + (apps.Count > 15 ? "\n…" : string.Empty);
+        var confirmed = await _dialogs.ConfirmAsync(
+            Loc.ConfirmUninstallTitle,
+            Loc.Format(Loc.ConfirmBatchUninstallMessageFormat, apps.Count, names),
+            Loc.Uninstall,
+            Loc.Cancel);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        IReadOnlyList<BatchUninstallResult> results;
+        try
+        {
+            var progress = new Progress<BatchUninstallProgress>(step => StatusText = Loc.Format(Loc.BatchUninstallingFormat, step.Number, step.Total, step.App.Name));
+            results = await new UninstallBatch(_uninstaller).RunAsync(apps, progress);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
+        await LoadAppsAsync();
+        var uninstalled = UninstallBatch.Uninstalled(results);
+        StatusText = Loc.Format(Loc.BatchDoneFormat, uninstalled.Count, apps.Count);
+        await Quarantine.CleanUpAsync(uninstalled, _allApps);
     }
 
     private bool CanUpdateSelected() => SelectedApp?.Update is not null;
@@ -325,8 +388,9 @@ public partial class MainViewModel : ViewModelBase
             var previous = _items;
             _items = result.Apps.ToDictionary(
                 app => app.Id,
-                app => previous.TryGetValue(app.Id, out var known) && known.App == app ? known : new AppItemViewModel(app, Loc));
+                app => previous.TryGetValue(app.Id, out var known) && known.App == app ? known : CreateItem(app));
             AssignUpdates();
+            CheckedCount = _items.Values.Count(item => item.IsChecked);
         }
         finally
         {
@@ -335,6 +399,20 @@ public partial class MainViewModel : ViewModelBase
 
         ApplyFilter();
         StartSizeCalculation();
+    }
+
+    // Cada app de la lista avisa cuando se marca o desmarca para desinstalar en lote
+    private AppItemViewModel CreateItem(InstalledApp app)
+    {
+        var item = new AppItemViewModel(app, Loc);
+        item.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AppItemViewModel.IsChecked))
+            {
+                CheckedCount = _items.Values.Count(existing => existing.IsChecked);
+            }
+        };
+        return item;
     }
 
     private void ApplyFilter()

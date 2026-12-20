@@ -338,4 +338,143 @@ Al actualizar aceptas los acuerdos de licencia de los paquetes. Cada instalador 
   <data name="NotifyQueueMessageFormat" xml:space="preserve">
     <value>{0} actualizadas, {1} con problemas.</value>
   </data>
+  <data name="LeftoversTitleFormat" xml:space="preserve">
+    <value>Residuos de {0}</value>
+  </data>
+  <data name="LeftoversIntroFormat" xml:space="preserve">
+    <value>Esto es lo que ha dejado {0}. Lo que marques irá a la cuarentena, desde donde lo podrás restaurar durante el tiempo elegido en Ajustes.</value>
+  </data>
+  <data name="LeftoversNoneFormat" xml:space="preserve">
+    <value>{0} no ha dejado residuos.</value>
+  </data>
+  <data name="ShowMoreFormat" xml:space="preserve">
+    <value>Ver más ({0})</value>
+  </data>
+  <data name="ShowLess" xml:space="preserve">
+    <value>Ver menos</value>
+  </data>
+  <data name="MoveToQuarantine" xml:space="preserve">
+    <value>Mover a la cuarentena</value>
+  </data>
+  <data name="Simulate" xml:space="preserve">
+    <value>Simular</value>
+  </data>
+  <data name="SimulationNotice" xml:space="preserve">
+    <value>El modo simulación está activado: no se tocará nada.</value>
+  </data>
+  <data name="ConfidenceHigh" xml:space="preserve">
+    <value>Seguro</value>
+  </data>
+  <data name="ConfidenceMedium" xml:space="preserve">
+    <value>Probable</value>
+  </data>
+  <data name="ConfidenceLow" xml:space="preserve">
+    <value>Quizá</value>
+  </data>
+  <data name="ReasonInstallFolder" xml:space="preserve">
+    <value>Su carpeta de instalación sigue ahí</value>
+  </data>
+  <data name="ReasonUninstallEntry" xml:space="preserve">
+    <value>Su entrada en «Aplicaciones» sigue ahí</value>
+  </data>
+  <data name="ReasonNamedAfterApp" xml:space="preserve">
+    <value>Tiene el nombre de la app</value>
+  </data>
+  <data name="ReasonNamedAfterPublisher" xml:space="preserve">
+    <value>Carpeta del editor con solo esta app dentro</value>
+  </data>
+  <data name="NeedsAdmin" xml:space="preserve">
+    <value>necesita administrador</value>
+  </data>
+  <data name="KindFolder" xml:space="preserve">
+    <value>Carpeta</value>
+  </data>
+  <data name="KindFile" xml:space="preserve">
+    <value>Archivo</value>
+  </data>
+  <data name="KindRegistry" xml:space="preserve">
+    <value>Clave del registro</value>
+  </data>
+  <data name="ScanningLeftovers" xml:space="preserve">
+    <value>Buscando residuos…</value>
+  </data>
+  <data name="StillInstalledFormat" xml:space="preserve">
+    <value>{0} sigue apareciendo como instalada, así que no se buscan sus residuos.</value>
+  </data>
+  <data name="QuarantineDoneFormat" xml:space="preserve">
+    <value>{0} elementos movidos a la cuarentena.</value>
+  </data>
+  <data name="QuarantineFailedFormat" xml:space="preserve">
+    <value>No se pudieron mover {0} elementos: {1}</value>
+  </data>
+  <data name="QuarantineAdminCancelled" xml:space="preserve">
+    <value>No se dio el permiso de administrador: lo que lo necesitaba no se ha tocado.</value>
+  </data>
+  <data name="SimulationDoneFormat" xml:space="preserve">
+    <value>Simulación: se moverían {0} elementos a la cuarentena ({1} necesitan administrador). No se ha tocado nada.</value>
+  </data>
+  <data name="SimulationMode" xml:space="preserve">
+    <value>Modo simulación (enseña qué se quitaría sin tocar nada)</value>
+  </data>
+  <data name="QuarantineTitle" xml:space="preserve">
+    <value>Cuarentena</value>
+  </data>
+  <data name="QuarantineEmpty" xml:space="preserve">
+    <value>La cuarentena está vacía.</value>
+  </data>
+  <data name="QuarantineRetentionLabel" xml:space="preserve">
+    <value>Guardar la cuarentena:</value>
+  </data>
+  <data name="RetentionOneDay" xml:space="preserve">
+    <value>1 día</value>
+  </data>
+  <data name="RetentionDaysFormat" xml:space="preserve">
+    <value>{0} días</value>
+  </data>
+  <data name="RetentionForever" xml:space="preserve">
+    <value>Siempre (no borrar nunca)</value>
+  </data>
+  <data name="QuarantineEntryFormat" xml:space="preserve">
+    <value>{0} elementos · {1}</value>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>Restaurar</value>
+  </data>
+  <data name="DeleteNow" xml:space="preserve">
+    <value>Borrar ya</value>
+  </data>
+  <data name="ConfirmDeleteQuarantineTitle" xml:space="preserve">
+    <value>Borrar para siempre</value>
+  </data>
+  <data name="ConfirmDeleteQuarantineMessageFormat" xml:space="preserve">
+    <value>¿Borrar para siempre la cuarentena de {0}? Después no se podrá restaurar.</value>
+  </data>
+  <data name="RestoreDoneFormat" xml:space="preserve">
+    <value>{0} elementos restaurados.</value>
+  </data>
+  <data name="RestoreFailedFormat" xml:space="preserve">
+    <value>No se pudieron restaurar {0} elementos: {1}</value>
+  </data>
+  <data name="DeleteDoneFormat" xml:space="preserve">
+    <value>{0} elementos borrados para siempre.</value>
+  </data>
+  <data name="QuarantineLoadFailedFormat" xml:space="preserve">
+    <value>No se pudo leer la lista de la cuarentena ({0}).</value>
+  </data>
+  <data name="UninstallCheckedFormat" xml:space="preserve">
+    <value>Desinstalar marcadas ({0})</value>
+  </data>
+  <data name="ConfirmBatchUninstallMessageFormat" xml:space="preserve">
+    <value>¿Quieres desinstalar estas {0} apps?
+
+{1}
+
+Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
+  </data>
+  <data name="BatchUninstallingFormat" xml:space="preserve">
+    <value>Desinstalando {0} de {1}: {2}…</value>
+  </data>
+  <data name="BatchDoneFormat" xml:space="preserve">
+    <value>{0} de {1} apps desinstaladas.</value>
+  </data>
 </root>

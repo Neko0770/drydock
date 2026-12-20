@@ -62,4 +62,15 @@ public sealed class DialogService : IDialogService
         // Cerrar con la X también cuenta como cancelar (devuelve false)
         return await dialog.ShowDialog<bool>(owner);
     }
+
+    public async Task<IReadOnlyList<Drydock.Core.Leftovers.Leftover>?> ChooseLeftoversAsync(ViewModels.LeftoversViewModel leftovers)
+    {
+        if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { } owner })
+        {
+            return null;
+        }
+
+        var window = new Views.LeftoversWindow { DataContext = leftovers };
+        return await window.ShowDialog<bool>(owner) ? leftovers.Selected : null;
+    }
 }

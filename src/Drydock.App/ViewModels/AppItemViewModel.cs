@@ -47,6 +47,10 @@ public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc) : 
         null => loc.Unknown,
     };
 
+    /// <summary>Marcada para desinstalar en lote.</summary>
+    [ObservableProperty]
+    public partial bool IsChecked { get; set; }
+
     /// <summary>La actualización disponible para esta app, si WinGet tiene una.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUpdate))]

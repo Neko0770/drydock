@@ -123,6 +123,51 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(NotifyUpdatesMessageFormat),
         nameof(NotifyQueueTitle),
         nameof(NotifyQueueMessageFormat),
+        nameof(LeftoversTitleFormat),
+        nameof(LeftoversIntroFormat),
+        nameof(LeftoversNoneFormat),
+        nameof(ShowMoreFormat),
+        nameof(ShowLess),
+        nameof(MoveToQuarantine),
+        nameof(Simulate),
+        nameof(SimulationNotice),
+        nameof(ConfidenceHigh),
+        nameof(ConfidenceMedium),
+        nameof(ConfidenceLow),
+        nameof(ReasonInstallFolder),
+        nameof(ReasonUninstallEntry),
+        nameof(ReasonNamedAfterApp),
+        nameof(ReasonNamedAfterPublisher),
+        nameof(NeedsAdmin),
+        nameof(KindFolder),
+        nameof(KindFile),
+        nameof(KindRegistry),
+        nameof(ScanningLeftovers),
+        nameof(StillInstalledFormat),
+        nameof(QuarantineDoneFormat),
+        nameof(QuarantineFailedFormat),
+        nameof(QuarantineAdminCancelled),
+        nameof(SimulationDoneFormat),
+        nameof(SimulationMode),
+        nameof(QuarantineTitle),
+        nameof(QuarantineEmpty),
+        nameof(QuarantineRetentionLabel),
+        nameof(RetentionOneDay),
+        nameof(RetentionDaysFormat),
+        nameof(RetentionForever),
+        nameof(QuarantineEntryFormat),
+        nameof(Restore),
+        nameof(DeleteNow),
+        nameof(ConfirmDeleteQuarantineTitle),
+        nameof(ConfirmDeleteQuarantineMessageFormat),
+        nameof(RestoreDoneFormat),
+        nameof(RestoreFailedFormat),
+        nameof(DeleteDoneFormat),
+        nameof(QuarantineLoadFailedFormat),
+        nameof(UninstallCheckedFormat),
+        nameof(ConfirmBatchUninstallMessageFormat),
+        nameof(BatchUninstallingFormat),
+        nameof(BatchDoneFormat),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -476,4 +521,139 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>{0} actualizadas, {1} con problemas.</summary>
     public string NotifyQueueMessageFormat => Get(nameof(NotifyQueueMessageFormat));
+
+    /// <summary>Residuos de {0}</summary>
+    public string LeftoversTitleFormat => Get(nameof(LeftoversTitleFormat));
+
+    /// <summary>Esto es lo que ha dejado {0}. Lo que marques irá a la cuarentena, desde donde lo podrás restaurar durante el tiempo elegido en Ajustes.</summary>
+    public string LeftoversIntroFormat => Get(nameof(LeftoversIntroFormat));
+
+    /// <summary>{0} no ha dejado residuos.</summary>
+    public string LeftoversNoneFormat => Get(nameof(LeftoversNoneFormat));
+
+    /// <summary>Ver más ({0})</summary>
+    public string ShowMoreFormat => Get(nameof(ShowMoreFormat));
+
+    /// <summary>Ver menos</summary>
+    public string ShowLess => Get(nameof(ShowLess));
+
+    /// <summary>Mover a la cuarentena</summary>
+    public string MoveToQuarantine => Get(nameof(MoveToQuarantine));
+
+    /// <summary>Simular</summary>
+    public string Simulate => Get(nameof(Simulate));
+
+    /// <summary>El modo simulación está activado: no se tocará nada.</summary>
+    public string SimulationNotice => Get(nameof(SimulationNotice));
+
+    /// <summary>Seguro</summary>
+    public string ConfidenceHigh => Get(nameof(ConfidenceHigh));
+
+    /// <summary>Probable</summary>
+    public string ConfidenceMedium => Get(nameof(ConfidenceMedium));
+
+    /// <summary>Quizá</summary>
+    public string ConfidenceLow => Get(nameof(ConfidenceLow));
+
+    /// <summary>Su carpeta de instalación sigue ahí</summary>
+    public string ReasonInstallFolder => Get(nameof(ReasonInstallFolder));
+
+    /// <summary>Su entrada en «Aplicaciones» sigue ahí</summary>
+    public string ReasonUninstallEntry => Get(nameof(ReasonUninstallEntry));
+
+    /// <summary>Tiene el nombre de la app</summary>
+    public string ReasonNamedAfterApp => Get(nameof(ReasonNamedAfterApp));
+
+    /// <summary>Carpeta del editor con solo esta app dentro</summary>
+    public string ReasonNamedAfterPublisher => Get(nameof(ReasonNamedAfterPublisher));
+
+    /// <summary>necesita administrador</summary>
+    public string NeedsAdmin => Get(nameof(NeedsAdmin));
+
+    /// <summary>Carpeta</summary>
+    public string KindFolder => Get(nameof(KindFolder));
+
+    /// <summary>Archivo</summary>
+    public string KindFile => Get(nameof(KindFile));
+
+    /// <summary>Clave del registro</summary>
+    public string KindRegistry => Get(nameof(KindRegistry));
+
+    /// <summary>Buscando residuos…</summary>
+    public string ScanningLeftovers => Get(nameof(ScanningLeftovers));
+
+    /// <summary>{0} sigue apareciendo como instalada, así que no se buscan sus residuos.</summary>
+    public string StillInstalledFormat => Get(nameof(StillInstalledFormat));
+
+    /// <summary>{0} elementos movidos a la cuarentena.</summary>
+    public string QuarantineDoneFormat => Get(nameof(QuarantineDoneFormat));
+
+    /// <summary>No se pudieron mover {0} elementos: {1}</summary>
+    public string QuarantineFailedFormat => Get(nameof(QuarantineFailedFormat));
+
+    /// <summary>No se dio el permiso de administrador: lo que lo necesitaba no se ha tocado.</summary>
+    public string QuarantineAdminCancelled => Get(nameof(QuarantineAdminCancelled));
+
+    /// <summary>Simulación: se moverían {0} elementos a la cuarentena ({1} necesitan administrador). No se ha tocado nada.</summary>
+    public string SimulationDoneFormat => Get(nameof(SimulationDoneFormat));
+
+    /// <summary>Modo simulación (enseña qué se quitaría sin tocar nada)</summary>
+    public string SimulationMode => Get(nameof(SimulationMode));
+
+    /// <summary>Cuarentena</summary>
+    public string QuarantineTitle => Get(nameof(QuarantineTitle));
+
+    /// <summary>La cuarentena está vacía.</summary>
+    public string QuarantineEmpty => Get(nameof(QuarantineEmpty));
+
+    /// <summary>Guardar la cuarentena:</summary>
+    public string QuarantineRetentionLabel => Get(nameof(QuarantineRetentionLabel));
+
+    /// <summary>1 día</summary>
+    public string RetentionOneDay => Get(nameof(RetentionOneDay));
+
+    /// <summary>{0} días</summary>
+    public string RetentionDaysFormat => Get(nameof(RetentionDaysFormat));
+
+    /// <summary>Siempre (no borrar nunca)</summary>
+    public string RetentionForever => Get(nameof(RetentionForever));
+
+    /// <summary>{0} elementos · {1}</summary>
+    public string QuarantineEntryFormat => Get(nameof(QuarantineEntryFormat));
+
+    /// <summary>Restaurar</summary>
+    public string Restore => Get(nameof(Restore));
+
+    /// <summary>Borrar ya</summary>
+    public string DeleteNow => Get(nameof(DeleteNow));
+
+    /// <summary>Borrar para siempre</summary>
+    public string ConfirmDeleteQuarantineTitle => Get(nameof(ConfirmDeleteQuarantineTitle));
+
+    /// <summary>¿Borrar para siempre la cuarentena de {0}? Después no se podrá restaurar.</summary>
+    public string ConfirmDeleteQuarantineMessageFormat => Get(nameof(ConfirmDeleteQuarantineMessageFormat));
+
+    /// <summary>{0} elementos restaurados.</summary>
+    public string RestoreDoneFormat => Get(nameof(RestoreDoneFormat));
+
+    /// <summary>No se pudieron restaurar {0} elementos: {1}</summary>
+    public string RestoreFailedFormat => Get(nameof(RestoreFailedFormat));
+
+    /// <summary>{0} elementos borrados para siempre.</summary>
+    public string DeleteDoneFormat => Get(nameof(DeleteDoneFormat));
+
+    /// <summary>No se pudo leer la lista de la cuarentena ({0}).</summary>
+    public string QuarantineLoadFailedFormat => Get(nameof(QuarantineLoadFailedFormat));
+
+    /// <summary>Desinstalar marcadas ({0})</summary>
+    public string UninstallCheckedFormat => Get(nameof(UninstallCheckedFormat));
+
+    /// <summary>¿Quieres desinstalar estas {0} apps?</summary>
+    public string ConfirmBatchUninstallMessageFormat => Get(nameof(ConfirmBatchUninstallMessageFormat));
+
+    /// <summary>Desinstalando {0} de {1}: {2}…</summary>
+    public string BatchUninstallingFormat => Get(nameof(BatchUninstallingFormat));
+
+    /// <summary>{0} de {1} apps desinstaladas.</summary>
+    public string BatchDoneFormat => Get(nameof(BatchDoneFormat));
 }
