@@ -3,6 +3,9 @@ using Drydock.Core.Leftovers;
 
 namespace Drydock.Core.SafePoints;
 
+/// <summary>Cómo ha ido deshacer: el resultado general, el de volver a instalar y cuánta configuración se devolvió.</summary>
+public sealed record UndoResult(HistoryOutcome Outcome, ReinstallOutcome Reinstall, int Restored, int FailedRestores);
+
 /// <summary>
 /// Crea los puntos seguros, apunta cada acción en el historial y, más adelante, deshace y borra lo caducado.
 /// Las decisiones son de <see cref="SafePointPlanner"/> y <see cref="UndoRules"/>; aquí solo se coordinan las piezas.
@@ -13,6 +16,7 @@ public sealed class SafePointService(
     IInstallerDownloader downloader,
     IActionHistoryStore history,
     SafePointLinks links,
+    IAppReinstaller reinstaller,
     TimeProvider time)
 {
     /// <summary>Cuántas líneas se guardan en el historial como mucho (las más antiguas se van).</summary>
@@ -75,6 +79,45 @@ public sealed class SafePointService(
         var entry = new HistoryEntry(Guid.NewGuid(), time.GetUtcNow(), action, appName, fromVersion, toVersion, outcome, point);
         await ChangeAsync(entries => [entry, .. entries.Take(MaxHistoryEntries - 1)], cancellationToken).ConfigureAwait(false);
         return entry;
+    }
+
+    /// <summary>
+    /// Deshace una desinstalación o una actualización: vuelve a instalar la versión que había (si se puede)
+    /// y después pone encima su configuración. La línea queda marcada como deshecha y se apunta el «deshacer».
+    /// </summary>
+    public async Task<UndoResult> UndoAsync(Guid entryId, int? retentionDays, CancellationToken cancellationToken = default)
+    {
+        var entries = await LoadHistoryAsync(cancellationToken).ConfigureAwait(false);
+        var entry = entries.FirstOrDefault(candidate => candidate.Id == entryId);
+        if (entry?.SafePoint is not { } point || !UndoRules.CanUndo(entry, time.GetUtcNow(), retentionDays))
+        {
+            return new UndoResult(HistoryOutcome.Failed, ReinstallOutcome.NotPossible, 0, 0);
+        }
+
+        var reinstall = UndoRules.NeedsReinstall(point)
+            ? await reinstaller.ReinstallAsync(point, cancellationToken).ConfigureAwait(false)
+            : ReinstallOutcome.NotPossible;
+
+        // Si el usuario canceló el instalador, no se toca la configuración: se queda todo como estaba
+        if (reinstall == ReinstallOutcome.Cancelled)
+        {
+            return new UndoResult(HistoryOutcome.Cancelled, reinstall, 0, 0);
+        }
+
+        var restored = await files.RestoreAsync(point.Items, cancellationToken).ConfigureAwait(false);
+        var succeeded = restored.Count(result => result.Succeeded);
+        var failed = restored.Count - succeeded;
+
+        var outcome = (reinstall, failed) switch
+        {
+            (ReinstallOutcome.Failed, _) when succeeded == 0 => HistoryOutcome.Failed,
+            (ReinstallOutcome.RebootRequired, _) => HistoryOutcome.RebootRequired,
+            _ => HistoryOutcome.Completed,
+        };
+
+        await ChangeAsync(list => list.Select(item => item.Id == entryId ? item with { Undone = true } : item).ToList(), cancellationToken).ConfigureAwait(false);
+        await RecordAsync(HistoryAction.Undo, entry.AppName, entry.ToVersion, point.Version, outcome, null, cancellationToken).ConfigureAwait(false);
+        return new UndoResult(outcome, reinstall, succeeded, failed);
     }
 
     /// <summary>El historial, lo más reciente primero.</summary>

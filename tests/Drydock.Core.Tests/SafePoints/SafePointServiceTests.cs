@@ -17,12 +17,14 @@ public class SafePointServiceTests
     private readonly InMemoryHistoryStore _history = new();
     private readonly FakeDownloader _downloader = new();
     private readonly SafePointLinks _links = new();
+    private readonly FakeReinstaller _reinstaller = new();
+    private readonly ManualTimeProvider _clock = new();
     private readonly SafePointService _service;
 
     public SafePointServiceTests()
     {
         _links.SetApps([Acme]);
-        _service = new SafePointService(new FakeCandidateSource(Config), _files, _downloader, _history, _links, new ManualTimeProvider());
+        _service = new SafePointService(new FakeCandidateSource(Config), _files, _downloader, _history, _links, _reinstaller, _clock);
     }
 
     private void LinkToWinGet(string? installedVersion = "1.2.0") => _links.SetUpdates([new PackageUpdate
@@ -98,5 +100,46 @@ public class SafePointServiceTests
         Assert.Equal("Acme Player", entry.AppName);
         Assert.Equal(("1.2.0", "1.3.0"), (entry.FromVersion, entry.ToVersion));
         Assert.Equal(SafePointReason.Update, entry.SafePoint?.Reason);
+    }
+
+    [Fact]
+    public async Task Undoing_an_uninstall_reinstalls_and_puts_the_configuration_back()
+    {
+        LinkToWinGet();
+        await new SafePointUninstaller(new FakeUninstaller(UninstallOutcome.Completed), _service).UninstallAsync(Acme);
+        var uninstall = Assert.Single(_history.Entries);
+
+        var result = await _service.UndoAsync(uninstall.Id, retentionDays: 7);
+
+        Assert.Equal(HistoryOutcome.Completed, result.Outcome);
+        Assert.Single(_reinstaller.Calls);
+        Assert.Contains(_files.Restored, item => item.Kind == SafePointItemKind.Folder);
+        Assert.Equal(2, _history.Entries.Count);
+        Assert.True(_history.Entries.Single(entry => entry.Id == uninstall.Id).Undone);
+        Assert.Contains(_history.Entries, entry => entry.Action == HistoryAction.Undo);
+    }
+
+    [Fact]
+    public async Task Something_already_undone_cannot_be_undone_again()
+    {
+        await new SafePointUninstaller(new FakeUninstaller(UninstallOutcome.Completed), _service).UninstallAsync(Acme);
+        var uninstall = Assert.Single(_history.Entries);
+        await _service.UndoAsync(uninstall.Id, retentionDays: 7);
+
+        var again = await _service.UndoAsync(uninstall.Id, retentionDays: 7);
+
+        Assert.Equal(ReinstallOutcome.NotPossible, again.Reinstall);
+        Assert.Equal(HistoryOutcome.Failed, again.Outcome);
+    }
+
+    [Fact]
+    public async Task An_expired_safe_point_cannot_be_undone()
+    {
+        await new SafePointUninstaller(new FakeUninstaller(UninstallOutcome.Completed), _service).UninstallAsync(Acme);
+        var uninstall = Assert.Single(_history.Entries);
+        _clock.Advance(TimeSpan.FromDays(8));
+
+        Assert.False(UndoRules.CanUndo(uninstall, _clock.GetUtcNow(), retentionDays: 7));
+        Assert.Equal(HistoryOutcome.Failed, (await _service.UndoAsync(uninstall.Id, retentionDays: 7)).Outcome);
     }
 }

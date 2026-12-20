@@ -38,6 +38,29 @@ public static class UndoRules
         return new UndoAssessment(level, limits);
     }
 
+    /// <summary>
+    /// ¿Se puede deshacer esta línea del historial? Solo las desinstalaciones y actualizaciones que salieron bien,
+    /// que no se han deshecho ya y cuyo punto seguro sigue ahí y sirve para algo.
+    /// </summary>
+    public static bool CanUndo(HistoryEntry entry, DateTimeOffset now, int? retentionDays)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return entry.Action != HistoryAction.Undo
+            && !entry.Undone
+            && entry.Outcome is HistoryOutcome.Completed or HistoryOutcome.RebootRequired
+            && entry.SafePoint is { } point
+            && !IsExpired(point, now, retentionDays)
+            && Assess(point).Level != UndoLevel.None;
+    }
+
+    /// <summary>¿Hace falta volver a instalar para deshacer? Al desinstalar, siempre; al actualizar, para volver a la versión de antes.</summary>
+    public static bool NeedsReinstall(SafePoint point)
+    {
+        ArgumentNullException.ThrowIfNull(point);
+        return !point.IsMsix && !string.IsNullOrWhiteSpace(point.Version)
+            && (point.Items.Any(item => item.Kind == SafePointItemKind.Installer) || !string.IsNullOrWhiteSpace(point.WinGetPackageId));
+    }
+
     /// <summary>Caduca igual que la cuarentena (decisión de Angel: el mismo ajuste para los dos).</summary>
     public static bool IsExpired(SafePoint point, DateTimeOffset now, int? retentionDays)
     {

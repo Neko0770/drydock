@@ -70,3 +70,14 @@ internal sealed class FakeUninstaller(UninstallOutcome outcome) : IAppUninstalle
 
     public Task<UninstallResult> UninstallAsync(InstalledApp app, CancellationToken cancellationToken = default) => Task.FromResult(new UninstallResult(outcome));
 }
+
+internal sealed class FakeReinstaller(ReinstallOutcome outcome = ReinstallOutcome.Completed) : IAppReinstaller
+{
+    public List<SafePoint> Calls { get; } = [];
+
+    public Task<ReinstallOutcome> ReinstallAsync(SafePoint point, CancellationToken cancellationToken = default)
+    {
+        Calls.Add(point);
+        return Task.FromResult(outcome);
+    }
+}
