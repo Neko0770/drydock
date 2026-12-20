@@ -122,10 +122,29 @@ Cambios sobre la propuesta:
 - Al arrancar solo se borra lo caducado que no necesita administrador (para no pedir un UAC al abrir Drydock); lo de la máquina se borra con «Borrar ya».
 - Si una app sigue apareciendo como instalada después de desinstalarla, no se buscan sus residuos.
 
-### F4 — Puntos seguros (estado: pendiente)
-- Punto seguro antes de cada desinstalación o actualización (versión, claves de registro, carpetas de configuración e instalador si cabe).
-- Deshacer desinstalaciones y actualizaciones desde el historial, indicando antes si se podrá deshacer del todo, en parte o no.
-- Punto de restauración de Windows opcional antes de operaciones grandes; retención configurable.
+### F4 — Puntos seguros (estado: en curso)
+Antes de desinstalar o actualizar, Drydock copia lo necesario para volver atrás (configuración, claves del registro, versión e instalador). Nada se mueve: el punto seguro es una copia. Mismo método de aprendizaje que en la F3.
+
+| Paso | Título | Ejecutor | Estado | Criterio de aceptación |
+|------|--------|----------|--------|------------------------|
+| F4-01 | Modelos en Core: `SafePoint`, sus elementos y qué se podrá deshacer (del todo, en parte o nada, con los motivos) | director | hecho | Tests |
+| F4-02 | Reglas en Core: qué guardar de cada app (configuración en AppData, sus claves, versión, instalador) y cuánto ocupa | director | pendiente | Tests |
+| F4-03 | Guardar el punto seguro en disco (copiando, sin mover nada), reutilizando la exportación de claves de la cuarentena | director | pendiente | Tests con carpetas y una clave temporales |
+| F4-04 | Guardar el instalador de la versión actual con WinGet si la app viene de WinGet | director | pendiente | Prueba manual |
+| F4-05 | Punto seguro antes de cada desinstalación y actualización (también en lotes y en la cola) | director | pendiente | Tests con fakes |
+| F4-EXa | Examen a mitad de fase (repasa lo fallado en F3-EX) | Angel | pendiente | 80 % o más |
+| F4-06 | Deshacer: restaurar la configuración y reinstalar la versión guardada | director | pendiente | Prueba manual |
+| F4-07 | Historial de acciones: desde ahí se deshace, avisando antes de si se podrá del todo, en parte o no | director | pendiente | Tests |
+| F4-08 | Punto de restauración de Windows antes de los lotes (ajuste, activado por defecto) | director | pendiente | Prueba manual |
+| F4-09 | Retención de los puntos seguros (la misma que la cuarentena) y espacio ocupado en Ajustes | director | pendiente | Tests |
+| F4-10 | Interfaz: historial y «Deshacer» | director | pendiente | Todo se puede usar con teclado y ratón |
+| F4-99 | Prueba manual de la fase | Angel | pendiente | Desinstalar y actualizar una app de prueba y deshacerlo |
+| F4-EX | Examen final de la fase 4 | Angel | pendiente | 80 % o más |
+
+Decisiones de Angel (2026-12-20):
+1. El instalador se guarda siempre, pero solo durante el tiempo de retención; luego se borra con el resto del punto seguro.
+2. Los puntos seguros se guardan el mismo tiempo que la cuarentena (el mismo ajuste: 7 días por defecto).
+3. El punto de restauración de Windows se crea antes de los lotes (desinstalación por lotes y «Actualizar todo»); se puede desactivar en Ajustes. Drydock no cambia los límites de Windows: los puntos de restauración los borra el propio Windows cuando se llena el espacio que les reserva, y solo deja crear uno cada 24 horas.
 
 ### F5 — Último uso y extras (estado: pendiente)
 - Último uso combinando UserAssist, BAM, Prefetch y el registro propio de Drydock (dato aproximado, con su fuente).
