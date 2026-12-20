@@ -11,7 +11,7 @@ App de escritorio para Windows 10/11 que detecta sola todas las apps instaladas 
   - La interfaz nunca se ejecuta como administrador; las operaciones de admin van por `Drydock.Elevator`.
   - `Drydock.Core` no usa APIs de Windows.
   - Nada se borra directamente: todo pasa por la cuarentena o un punto seguro.
-  - La interfaz la diseña Angel; hasta entonces se usa una interfaz provisional.
+  - La interfaz la diseña Angel. Por ahora, a petición suya, Claude ha hecho una más limpia y con iconos (pasos UI-01 y UI-02).
   - Commits: Claude hace un commit por paso y Angel revisa cada diff. Angel permite a Claude hacer también el push; mientras Claude no tenga permiso de escritura en GitHub, lo hace Angel.
 
 ## Fuera de alcance
@@ -60,7 +60,7 @@ Cambios sobre el plan inicial:
 - Las reglas de qué es una app (registro y MSIX), qué comando lanzar para desinstalar, qué significa cada código de salida y qué ejecutable abrir están en Core con tests; `Drydock.Windows` solo lee datos y lanza procesos.
 - Los pasos F1-10 y F1-11 (Avalonia, toolkit MVVM e inyección de dependencias) no se pudieron compilar en el entorno de Claude; Angel los compiló y los probó en Rider en F1-99, sin errores.
 
-### F2 — WinGet y actualizaciones (estado: implementada; falta la migración, compilar en Windows, el examen a mitad y la prueba manual)
+### F2 — WinGet y actualizaciones (estado: hecha; falta el examen final)
 En esta fase Drydock usa WinGet para saber qué apps tienen una versión nueva y las actualiza en una cola. Quien actualiza es el instalador de cada app, lanzado por WinGet: si pide admin, Windows enseña su UAC (el helper elevado llega en F3). La base de datos SQLite entra aquí, para la cola y las versiones ignoradas.
 
 | Paso | Título | Ejecutor | Estado | Criterio de aceptación |
@@ -78,8 +78,8 @@ En esta fase Drydock usa WinGet para saber qué apps tienen una versión nueva y
 | F2-10 | Notas de versión antes de actualizar (las del manifiesto de WinGet o su enlace), en la confirmación | director | hecho (sin compilar) | Se ven antes de confirmar (prueba manual) |
 | F2-11 | Avisos de actualizaciones nuevas y de cola terminada (según la decisión 1) | director | hecho (sin compilar) | Prueba manual |
 | F2-12 | Interfaz provisional: filtro «Con actualización», versión nueva en la lista y en los detalles, Actualizar y Actualizar todo, panel de la cola | director | hecho (sin compilar) | Todo se puede usar con teclado y ratón |
-| F2-13 | Generar la migración inicial: `dotnet ef migrations add Inicial --project src/Drydock.Data --startup-project src/Drydock.Data --output-dir Database/Migrations` | Angel | pendiente | Drydock arranca y crea `drydock.db` |
-| F2-99 | Prueba manual de la fase | Angel | pendiente | Las actualizaciones coinciden con `winget upgrade`; la cola actualiza, se puede reordenar, pausar, cancelar y reintentar, y sigue ahí después de cerrar Drydock |
+| F2-13 | Generar la migración inicial: `dotnet ef migrations add Inicial --project src/Drydock.Data --startup-project src/Drydock.Data --output-dir Database/Migrations` | Angel | hecho | Drydock arranca y crea `drydock.db` |
+| F2-99 | Prueba manual de la fase | Angel | hecho | Las actualizaciones coinciden con `winget upgrade`; la cola actualiza, se puede reordenar, pausar, cancelar y reintentar, y sigue ahí después de cerrar Drydock |
 | F2-EX | Examen final de la fase 2 | Angel | pendiente | 80 % o más |
 
 Decisiones de Angel (2026-12-20):
@@ -94,7 +94,7 @@ Cambios sobre la propuesta:
 - Si al abrir Drydock quedan actualizaciones pendientes de la vez anterior, la cola empieza en pausa: no se instala nada sin que el usuario lo vea.
 - Los enlaces de las notas de versión solo se abren si son páginas web o la Microsoft Store (`LinkPolicy`).
 
-### F3 — Residuos (estado: implementada; falta la prueba manual y el examen)
+### F3 — Residuos (estado: hecha; falta el examen final)
 Drydock empieza a quitar cosas por su cuenta, así que todo pasa por la cuarentena (se puede restaurar) y por `ProtectedPaths` (lo que nunca se toca). Método nuevo de aprendizaje (decisión de Angel): antes de cada paso, Claude explica la idea con código de Drydock y, al terminarlo, hace dos preguntas sobre ella.
 
 | Paso | Título | Ejecutor | Estado | Criterio de aceptación |
@@ -109,7 +109,7 @@ Drydock empieza a quitar cosas por su cuenta, así que todo pasa por la cuarente
 | F3-08 | Modo simulación: enseña qué se haría sin tocar nada | director | hecho | Tests |
 | F3-09 | Desinstalación por lotes: elegir varias apps, desinstalarlas en cola y buscar residuos al final | director | hecho | Prueba manual |
 | F3-10 | Interfaz: ventana de residuos con casillas por confianza y vista de la cuarentena | director | hecho | Todo se puede usar con teclado y ratón |
-| F3-99 | Prueba manual de la fase | Angel | pendiente | Desinstalar una app de prueba deja limpio el PC y todo se puede restaurar |
+| F3-99 | Prueba manual de la fase | Angel | hecho | Desinstalar una app de prueba deja limpio el PC y todo se puede restaurar |
 | F3-EX | Examen final de la fase 3 (repaso de las preguntas de cada paso) | Angel | pendiente | 80 % o más |
 
 Decisiones de Angel (2026-12-20):
@@ -147,3 +147,4 @@ Cada fase termina con su prueba manual (`F<N>-99`) y su examen (`F<N>-EX`). Las 
 - 2026-12-20: PR de Dependabot aceptados (CI en verde en `main`) y examen F1. Propuesta de pasos de F2 y tres decisiones pendientes. Los pasos se documentan en este plan; `tasks/` es solo para pasos delegados.
 - 2026-12-20: F2 implementada por Claude (un commit por paso; 210 casos de test en Core, de los que pasan todos en el entorno de Claude). WinGet (API COM), EF Core y la App no se pudieron compilar aquí: falta NuGet.
 - 2026-12-20: F3 implementada por Claude (un commit por paso, 294 casos de test). Todo compila en el CI de GitHub, incluidos el helper elevado y la interfaz. Falta la prueba manual F3-99.
+- 2026-12-20: Angel comprueba F2-99 y F3-99: todo bien. A petición suya, interfaz nueva: iconos de las apps (UI-01) y diseño más limpio con tarjetas, ajustes en su vista y acciones solo cuando hacen falta (UI-02).
