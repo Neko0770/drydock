@@ -120,6 +120,31 @@ public sealed class SafePointService(
         return new UndoResult(outcome, reinstall, succeeded, failed);
     }
 
+    /// <summary>
+    /// Borra los puntos seguros caducados (el mismo tiempo que la cuarentena). La línea del historial se queda,
+    /// pero ya sin punto seguro: se ve qué pasó, aunque ya no se pueda deshacer. Devuelve cuántos se han borrado.
+    /// </summary>
+    public async Task<int> PurgeExpiredAsync(int? retentionDays, CancellationToken cancellationToken = default)
+    {
+        var now = time.GetUtcNow();
+        var expired = (await LoadHistoryAsync(cancellationToken).ConfigureAwait(false))
+            .Where(entry => entry.SafePoint is { } point && UndoRules.IsExpired(point, now, retentionDays))
+            .ToList();
+        if (expired.Count == 0)
+        {
+            return 0;
+        }
+
+        foreach (var entry in expired)
+        {
+            await TryDeleteAsync(entry.SafePoint!.Id).ConfigureAwait(false);
+        }
+
+        var ids = expired.Select(entry => entry.Id).ToHashSet();
+        await ChangeAsync(list => list.Select(entry => ids.Contains(entry.Id) ? entry with { SafePoint = null } : entry).ToList(), cancellationToken).ConfigureAwait(false);
+        return expired.Count;
+    }
+
     /// <summary>El historial, lo más reciente primero.</summary>
     public async Task<IReadOnlyList<HistoryEntry>> LoadHistoryAsync(CancellationToken cancellationToken = default)
     {

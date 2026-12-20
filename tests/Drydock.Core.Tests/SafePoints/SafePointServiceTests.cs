@@ -142,4 +142,28 @@ public class SafePointServiceTests
         Assert.False(UndoRules.CanUndo(uninstall, _clock.GetUtcNow(), retentionDays: 7));
         Assert.Equal(HistoryOutcome.Failed, (await _service.UndoAsync(uninstall.Id, retentionDays: 7)).Outcome);
     }
+
+    [Fact]
+    public async Task Expired_safe_points_are_deleted_but_the_history_stays()
+    {
+        await new SafePointUninstaller(new FakeUninstaller(UninstallOutcome.Completed), _service).UninstallAsync(Acme);
+        _clock.Advance(TimeSpan.FromDays(3));
+        Assert.Equal(0, await _service.PurgeExpiredAsync(retentionDays: 7));
+
+        _clock.Advance(TimeSpan.FromDays(5));
+        Assert.Equal(1, await _service.PurgeExpiredAsync(retentionDays: 7));
+
+        var entry = Assert.Single(_history.Entries);
+        Assert.Null(entry.SafePoint);
+        Assert.Single(_files.Deleted);
+    }
+
+    [Fact]
+    public async Task With_forever_nothing_expires()
+    {
+        await new SafePointUninstaller(new FakeUninstaller(UninstallOutcome.Completed), _service).UninstallAsync(Acme);
+        _clock.Advance(TimeSpan.FromDays(400));
+
+        Assert.Equal(0, await _service.PurgeExpiredAsync(retentionDays: null));
+    }
 }
