@@ -174,6 +174,35 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(RestorePointUpdateFormat),
         nameof(RestorePointCancelled),
         nameof(RestorePointFailedFormat),
+        nameof(HistoryTitle),
+        nameof(HistoryEmpty),
+        nameof(RestorePointToggle),
+        nameof(SafePointsSpaceFormat),
+        nameof(HistoryLoadFailedFormat),
+        nameof(HistoryUninstallFormat),
+        nameof(HistoryUpdateFormat),
+        nameof(HistoryUndoFormat),
+        nameof(HistoryFailed),
+        nameof(HistoryCancelled),
+        nameof(HistoryUndone),
+        nameof(HistoryNoSafePoint),
+        nameof(Undo),
+        nameof(ConfirmUndoTitle),
+        nameof(ConfirmUndoMessageFormat),
+        nameof(UndoLevelFull),
+        nameof(UndoLevelPartial),
+        nameof(UndoLimitUnknownVersion),
+        nameof(UndoLimitInstallerNotSaved),
+        nameof(UndoLimitCannotReinstall),
+        nameof(UndoLimitMsix),
+        nameof(UndoLimitNoConfiguration),
+        nameof(UndoLimitMachineConfiguration),
+        nameof(UndoingFormat),
+        nameof(UndoDoneFormat),
+        nameof(UndoPartlyFormat),
+        nameof(UndoRebootFormat),
+        nameof(UndoCancelledFormat),
+        nameof(UndoFailedFormat),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -680,4 +709,91 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>Windows no ha creado el punto de restauración ({0}). Se sigue igual.</summary>
     public string RestorePointFailedFormat => Get(nameof(RestorePointFailedFormat));
+
+    /// <summary>Historial y puntos seguros</summary>
+    public string HistoryTitle => Get(nameof(HistoryTitle));
+
+    /// <summary>Todavía no hay nada en el historial.</summary>
+    public string HistoryEmpty => Get(nameof(HistoryEmpty));
+
+    /// <summary>Crear un punto de restauración de Windows antes de los lotes</summary>
+    public string RestorePointToggle => Get(nameof(RestorePointToggle));
+
+    /// <summary>Los puntos seguros ocupan {0}. Se guardan el mismo tiempo que la cuarentena.</summary>
+    public string SafePointsSpaceFormat => Get(nameof(SafePointsSpaceFormat));
+
+    /// <summary>No se pudo leer el historial: {0}</summary>
+    public string HistoryLoadFailedFormat => Get(nameof(HistoryLoadFailedFormat));
+
+    /// <summary>Desinstalada (versión {0}) · {1}</summary>
+    public string HistoryUninstallFormat => Get(nameof(HistoryUninstallFormat));
+
+    /// <summary>Actualizada de {0} a {1} · {2}</summary>
+    public string HistoryUpdateFormat => Get(nameof(HistoryUpdateFormat));
+
+    /// <summary>Deshecho: vuelta a la versión {0} · {1}</summary>
+    public string HistoryUndoFormat => Get(nameof(HistoryUndoFormat));
+
+    /// <summary>falló</summary>
+    public string HistoryFailed => Get(nameof(HistoryFailed));
+
+    /// <summary>cancelada</summary>
+    public string HistoryCancelled => Get(nameof(HistoryCancelled));
+
+    /// <summary>ya deshecha</summary>
+    public string HistoryUndone => Get(nameof(HistoryUndone));
+
+    /// <summary>sin punto seguro</summary>
+    public string HistoryNoSafePoint => Get(nameof(HistoryNoSafePoint));
+
+    /// <summary>Deshacer</summary>
+    public string Undo => Get(nameof(Undo));
+
+    /// <summary>Deshacer</summary>
+    public string ConfirmUndoTitle => Get(nameof(ConfirmUndoTitle));
+
+    /// <summary>¿Deshacer lo que se hizo con {0}? {1}</summary>
+    public string ConfirmUndoMessageFormat => Get(nameof(ConfirmUndoMessageFormat));
+
+    /// <summary>Se puede deshacer del todo: se volverá a instalar la versión de antes con su configuración.</summary>
+    public string UndoLevelFull => Get(nameof(UndoLevelFull));
+
+    /// <summary>Solo se puede deshacer en parte (mira abajo).</summary>
+    public string UndoLevelPartial => Get(nameof(UndoLevelPartial));
+
+    /// <summary>No se sabe qué versión había.</summary>
+    public string UndoLimitUnknownVersion => Get(nameof(UndoLimitUnknownVersion));
+
+    /// <summary>No se guardó el instalador: WinGet tendrá que descargar esa versión y puede que ya no esté.</summary>
+    public string UndoLimitInstallerNotSaved => Get(nameof(UndoLimitInstallerNotSaved));
+
+    /// <summary>No se puede volver a instalar: la app no viene de WinGet y no hay instalador.</summary>
+    public string UndoLimitCannotReinstall => Get(nameof(UndoLimitCannotReinstall));
+
+    /// <summary>Es una app de la Store: Windows no deja volver a una versión anterior.</summary>
+    public string UndoLimitMsix => Get(nameof(UndoLimitMsix));
+
+    /// <summary>No se guardó configuración (no se encontró ninguna).</summary>
+    public string UndoLimitNoConfiguration => Get(nameof(UndoLimitNoConfiguration));
+
+    /// <summary>La configuración de todo el equipo (ProgramData, HKLM) no se guarda; la vuelve a crear el instalador.</summary>
+    public string UndoLimitMachineConfiguration => Get(nameof(UndoLimitMachineConfiguration));
+
+    /// <summary>Deshaciendo {0}…</summary>
+    public string UndoingFormat => Get(nameof(UndoingFormat));
+
+    /// <summary>{0}: deshecho. Configuración devuelta: {1}.</summary>
+    public string UndoDoneFormat => Get(nameof(UndoDoneFormat));
+
+    /// <summary>{0}: deshecho en parte. Configuración devuelta: {1}; no se pudo: {2}.</summary>
+    public string UndoPartlyFormat => Get(nameof(UndoPartlyFormat));
+
+    /// <summary>{0}: deshecho. Reinicia Windows para terminar.</summary>
+    public string UndoRebootFormat => Get(nameof(UndoRebootFormat));
+
+    /// <summary>{0}: no se ha deshecho (cancelado). No se ha tocado nada.</summary>
+    public string UndoCancelledFormat => Get(nameof(UndoCancelledFormat));
+
+    /// <summary>{0}: no se ha podido deshacer.</summary>
+    public string UndoFailedFormat => Get(nameof(UndoFailedFormat));
 }

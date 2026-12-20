@@ -495,4 +495,93 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
   <data name="RestorePointFailedFormat" xml:space="preserve">
     <value>Windows no ha creat el punt de restauració ({0}). Es continua igualment.</value>
   </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>Historial i punts segurs</value>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>Encara no hi ha res a l'historial.</value>
+  </data>
+  <data name="RestorePointToggle" xml:space="preserve">
+    <value>Crear un punt de restauració de Windows abans dels lots</value>
+  </data>
+  <data name="SafePointsSpaceFormat" xml:space="preserve">
+    <value>Els punts segurs ocupen {0}. Es guarden el mateix temps que la quarantena.</value>
+  </data>
+  <data name="HistoryLoadFailedFormat" xml:space="preserve">
+    <value>No s'ha pogut llegir l'historial: {0}</value>
+  </data>
+  <data name="HistoryUninstallFormat" xml:space="preserve">
+    <value>Desinstal·lada (versió {0}) · {1}</value>
+  </data>
+  <data name="HistoryUpdateFormat" xml:space="preserve">
+    <value>Actualitzada de {0} a {1} · {2}</value>
+  </data>
+  <data name="HistoryUndoFormat" xml:space="preserve">
+    <value>Desfet: tornada a la versió {0} · {1}</value>
+  </data>
+  <data name="HistoryFailed" xml:space="preserve">
+    <value>ha fallat</value>
+  </data>
+  <data name="HistoryCancelled" xml:space="preserve">
+    <value>cancel·lada</value>
+  </data>
+  <data name="HistoryUndone" xml:space="preserve">
+    <value>ja desfeta</value>
+  </data>
+  <data name="HistoryNoSafePoint" xml:space="preserve">
+    <value>sense punt segur</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Desfer</value>
+  </data>
+  <data name="ConfirmUndoTitle" xml:space="preserve">
+    <value>Desfer</value>
+  </data>
+  <data name="ConfirmUndoMessageFormat" xml:space="preserve">
+    <value>Vols desfer el que es va fer amb {0}?
+
+{1}</value>
+  </data>
+  <data name="UndoLevelFull" xml:space="preserve">
+    <value>Es pot desfer del tot: es tornarà a instal·lar la versió d'abans amb la seva configuració.</value>
+  </data>
+  <data name="UndoLevelPartial" xml:space="preserve">
+    <value>Només es pot desfer en part (mira a sota).</value>
+  </data>
+  <data name="UndoLimitUnknownVersion" xml:space="preserve">
+    <value>No se sap quina versió hi havia.</value>
+  </data>
+  <data name="UndoLimitInstallerNotSaved" xml:space="preserve">
+    <value>No es va guardar l'instal·lador: WinGet haurà de baixar aquella versió i potser ja no hi és.</value>
+  </data>
+  <data name="UndoLimitCannotReinstall" xml:space="preserve">
+    <value>No es pot tornar a instal·lar: l'app no ve de WinGet i no hi ha instal·lador.</value>
+  </data>
+  <data name="UndoLimitMsix" xml:space="preserve">
+    <value>És una app de la Store: Windows no deixa tornar a una versió anterior.</value>
+  </data>
+  <data name="UndoLimitNoConfiguration" xml:space="preserve">
+    <value>No es va guardar configuració (no se'n va trobar cap).</value>
+  </data>
+  <data name="UndoLimitMachineConfiguration" xml:space="preserve">
+    <value>La configuració de tot l'equip (ProgramData, HKLM) no es guarda; la torna a crear l'instal·lador.</value>
+  </data>
+  <data name="UndoingFormat" xml:space="preserve">
+    <value>Desfent {0}…</value>
+  </data>
+  <data name="UndoDoneFormat" xml:space="preserve">
+    <value>{0}: desfet. Configuració retornada: {1}.</value>
+  </data>
+  <data name="UndoPartlyFormat" xml:space="preserve">
+    <value>{0}: desfet en part. Configuració retornada: {1}; no s'ha pogut: {2}.</value>
+  </data>
+  <data name="UndoRebootFormat" xml:space="preserve">
+    <value>{0}: desfet. Reinicia Windows per acabar.</value>
+  </data>
+  <data name="UndoCancelledFormat" xml:space="preserve">
+    <value>{0}: no s'ha desfet (cancel·lat). No s'ha tocat res.</value>
+  </data>
+  <data name="UndoFailedFormat" xml:space="preserve">
+    <value>{0}: no s'ha pogut desfer.</value>
+  </data>
 </root>

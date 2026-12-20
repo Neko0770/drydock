@@ -198,6 +198,37 @@
                             </ItemsControl>
                         </StackPanel>
                     </Border>
+
+                    <!-- Historial y puntos seguros: deshacer desinstalaciones y actualizaciones -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconHistory}" Width="18" Height="18" />
+                                <TextBlock Classes="section" Text="{Binding Loc.HistoryTitle}" />
+                            </StackPanel>
+                            <ToggleSwitch Content="{Binding Loc.RestorePointToggle}" IsChecked="{Binding History.RestorePointBeforeBatches}" />
+                            <TextBlock Classes="caption" Text="{Binding History.SpaceText}" TextWrapping="Wrap" />
+                            <TextBlock Classes="caption" Text="{Binding Loc.HistoryEmpty}" IsVisible="{Binding !History.HasEntries}" />
+                            <ItemsControl ItemsSource="{Binding History.Entries}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:HistoryEntryViewModel">
+                                        <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding AppName}" FontWeight="SemiBold" />
+                                                <TextBlock Classes="caption" Text="{Binding Details}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Command="{Binding UndoCommand}" IsVisible="{Binding CanUndo}" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <PathIcon Data="{StaticResource IconRestore}" />
+                                                    <TextBlock Text="{Binding Loc.Undo}" />
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
 

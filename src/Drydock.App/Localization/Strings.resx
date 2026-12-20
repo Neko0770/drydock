@@ -495,4 +495,93 @@ The official uninstaller of each one will open, one after another.</value>
   <data name="RestorePointFailedFormat" xml:space="preserve">
     <value>Windows did not create the restore point ({0}). Carrying on.</value>
   </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>History and safe points</value>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>Nothing in the history yet.</value>
+  </data>
+  <data name="RestorePointToggle" xml:space="preserve">
+    <value>Create a Windows restore point before batches</value>
+  </data>
+  <data name="SafePointsSpaceFormat" xml:space="preserve">
+    <value>Safe points take up {0}. They are kept as long as the quarantine.</value>
+  </data>
+  <data name="HistoryLoadFailedFormat" xml:space="preserve">
+    <value>Could not read the history: {0}</value>
+  </data>
+  <data name="HistoryUninstallFormat" xml:space="preserve">
+    <value>Uninstalled (version {0}) · {1}</value>
+  </data>
+  <data name="HistoryUpdateFormat" xml:space="preserve">
+    <value>Updated from {0} to {1} · {2}</value>
+  </data>
+  <data name="HistoryUndoFormat" xml:space="preserve">
+    <value>Undone: back to version {0} · {1}</value>
+  </data>
+  <data name="HistoryFailed" xml:space="preserve">
+    <value>failed</value>
+  </data>
+  <data name="HistoryCancelled" xml:space="preserve">
+    <value>cancelled</value>
+  </data>
+  <data name="HistoryUndone" xml:space="preserve">
+    <value>already undone</value>
+  </data>
+  <data name="HistoryNoSafePoint" xml:space="preserve">
+    <value>no safe point</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="ConfirmUndoTitle" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="ConfirmUndoMessageFormat" xml:space="preserve">
+    <value>Undo what was done to {0}?
+
+{1}</value>
+  </data>
+  <data name="UndoLevelFull" xml:space="preserve">
+    <value>It can be fully undone: the previous version will be installed again with its settings.</value>
+  </data>
+  <data name="UndoLevelPartial" xml:space="preserve">
+    <value>It can only be partly undone (see below).</value>
+  </data>
+  <data name="UndoLimitUnknownVersion" xml:space="preserve">
+    <value>The previous version is unknown.</value>
+  </data>
+  <data name="UndoLimitInstallerNotSaved" xml:space="preserve">
+    <value>The installer was not saved: WinGet will have to download that version, and it may no longer be available.</value>
+  </data>
+  <data name="UndoLimitCannotReinstall" xml:space="preserve">
+    <value>It cannot be installed again: the app does not come from WinGet and there is no installer.</value>
+  </data>
+  <data name="UndoLimitMsix" xml:space="preserve">
+    <value>It is a Store app: Windows does not allow going back to an older version.</value>
+  </data>
+  <data name="UndoLimitNoConfiguration" xml:space="preserve">
+    <value>No settings were saved (none were found).</value>
+  </data>
+  <data name="UndoLimitMachineConfiguration" xml:space="preserve">
+    <value>Settings for the whole computer (ProgramData, HKLM) are not saved; the installer creates them again.</value>
+  </data>
+  <data name="UndoingFormat" xml:space="preserve">
+    <value>Undoing {0}…</value>
+  </data>
+  <data name="UndoDoneFormat" xml:space="preserve">
+    <value>{0}: undone. Settings put back: {1}.</value>
+  </data>
+  <data name="UndoPartlyFormat" xml:space="preserve">
+    <value>{0}: partly undone. Settings put back: {1}; could not: {2}.</value>
+  </data>
+  <data name="UndoRebootFormat" xml:space="preserve">
+    <value>{0}: undone. Restart Windows to finish.</value>
+  </data>
+  <data name="UndoCancelledFormat" xml:space="preserve">
+    <value>{0}: not undone (cancelled). Nothing was touched.</value>
+  </data>
+  <data name="UndoFailedFormat" xml:space="preserve">
+    <value>{0}: could not be undone.</value>
+  </data>
 </root>

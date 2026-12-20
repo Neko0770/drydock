@@ -49,8 +49,12 @@ public partial class MainViewModel : ViewModelBase
         QuarantineViewModel quarantine,
         IAppIconProvider icons,
         SafePointLinks safePointLinks,
-        RestorePointGuard restorePoints)
+        RestorePointGuard restorePoints,
+        HistoryViewModel history)
     {
+        History = history;
+        History.StatusChanged += (_, message) => StatusText = message;
+        History.Undone += async (_, _) => await LoadAppsAsync();
         _restorePoints = restorePoints;
         _safePointLinks = safePointLinks;
         _icons = icons;
@@ -98,6 +102,8 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>Residuos y cuarentena.</summary>
     public QuarantineViewModel Quarantine { get; }
+
+    public HistoryViewModel History { get; }
 
     /// <summary>Cuántas apps hay marcadas para desinstalar en lote.</summary>
     [ObservableProperty]
@@ -199,6 +205,7 @@ public partial class MainViewModel : ViewModelBase
 
         Updates.RefreshTexts();
         Quarantine.RefreshTexts();
+        History.RefreshTexts();
         OnPropertyChanged(nameof(SettingsButtonText));
         OnPropertyChanged(nameof(UninstallCheckedText));
 
@@ -212,6 +219,7 @@ public partial class MainViewModel : ViewModelBase
         {
             await LoadAppsAsync();
             await Quarantine.StartAsync();
+            await History.StartAsync();
             await Updates.StartAsync(() => _allApps);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
