@@ -1,22 +1,125 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Drydock.App.ViewModels"
+        xmlns:settings="using:Drydock.Core.Settings"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
         x:Class="Drydock.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="Drydock.App">
+        Width="1100" Height="700" MinWidth="820" MinHeight="500"
+        Title="{Binding Loc.AppTitle}">
 
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
+    <!-- Interfaz PROVISIONAL para probar la lógica. El diseño definitivo lo hará Angel. -->
+    <DockPanel Margin="12">
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+        <!-- Barra superior: búsqueda, actualizar e idioma; debajo, filtros y orden -->
+        <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,12">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                <TextBlock Grid.Column="0" Text="{Binding Loc.SearchLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox Grid.Column="1" Text="{Binding SearchText}" />
+                <Button Grid.Column="2" Content="{Binding Loc.Refresh}" Command="{Binding RefreshCommand}" Margin="8,0,0,0" />
+                <TextBlock Grid.Column="3" Text="{Binding Loc.LanguageLabel}" VerticalAlignment="Center" Margin="16,0,8,0" />
+                <ComboBox Grid.Column="4" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" MinWidth="120">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="settings:LanguageOption">
+                            <TextBlock Text="{Binding NativeName}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </Grid>
 
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <ComboBox ItemsSource="{Binding SourceChoices}" SelectedItem="{Binding SelectedSource}" MinWidth="170">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice">
+                            <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="{Binding Loc.SortLabel}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                <ComboBox ItemsSource="{Binding SortChoices}" SelectedItem="{Binding SelectedSort}" MinWidth="170">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice">
+                            <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <CheckBox Content="{Binding Loc.Descending}" IsChecked="{Binding SortDescending}" />
+                <CheckBox Content="{Binding Loc.ShowSystemComponents}" IsChecked="{Binding ShowSystemComponents}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Barra inferior: estado y progreso -->
+        <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,8,0,0">
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Panel de detalles de la app seleccionada -->
+        <Border DockPanel.Dock="Right" Width="340" Margin="12,0,0,0" Padding="16"
+                CornerRadius="8" BorderThickness="1" BorderBrush="#40808080" Background="#0C808080">
+            <Panel>
+                <TextBlock Text="{Binding Loc.NoSelection}" TextWrapping="Wrap" IsVisible="{Binding !HasSelection}" />
+
+                <ScrollViewer IsVisible="{Binding HasSelection}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="{Binding SelectedApp.Name}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Loc.SystemComponentBadge}" IsVisible="{Binding SelectedApp.IsSystemComponent}" Opacity="0.7" />
+
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding Loc.DetailsPublisher}" FontSize="12" Opacity="0.7" />
+                            <TextBlock Text="{Binding SelectedApp.Publisher}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding Loc.DetailsVersion}" FontSize="12" Opacity="0.7" />
+                            <TextBlock Text="{Binding SelectedApp.Version}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding Loc.DetailsSize}" FontSize="12" Opacity="0.7" />
+                            <TextBlock Text="{Binding SelectedApp.SizeText}" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding Loc.DetailsInstallDate}" FontSize="12" Opacity="0.7" />
+                            <TextBlock Text="{Binding SelectedApp.InstallDateText}" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding Loc.DetailsSource}" FontSize="12" Opacity="0.7" />
+                            <TextBlock Text="{Binding SelectedApp.SourceText}" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding Loc.DetailsScope}" FontSize="12" Opacity="0.7" />
+                            <TextBlock Text="{Binding SelectedApp.ScopeText}" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding Loc.DetailsLocation}" FontSize="12" Opacity="0.7" />
+                            <!-- Seleccionable para poder copiar la ruta -->
+                            <SelectableTextBlock Text="{Binding SelectedApp.Location}" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                            <Button Content="{Binding Loc.Open}" Command="{Binding OpenCommand}" />
+                            <Button Content="{Binding Loc.Uninstall}" Command="{Binding UninstallCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Panel>
+        </Border>
+
+        <!-- Lista de apps (ocupa el resto) -->
+        <ListBox ItemsSource="{Binding Apps}" SelectedItem="{Binding SelectedApp}">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:AppItemViewModel">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Publisher}" FontSize="12" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="12,0,0,0" Opacity="0.8" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
 </Window>

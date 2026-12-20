@@ -28,10 +28,11 @@ public partial class App : Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = services.GetRequiredService<MainViewModel>(),
-            };
+            var viewModel = services.GetRequiredService<MainViewModel>();
+            desktop.MainWindow = new MainWindow { DataContext = viewModel };
+
+            // La lista se carga en segundo plano: la ventana se abre al momento
+            viewModel.RefreshCommand.Execute(null);
 
             // Al cerrar la app se liberan los servicios
             desktop.Exit += (_, _) => services.Dispose();

@@ -1,4 +1,5 @@
 using Drydock.App.Localization;
+using Drydock.App.Services;
 using Drydock.App.ViewModels;
 using Drydock.Core.Actions;
 using Drydock.Core.Apps;
@@ -37,6 +38,7 @@ internal static class AppServices
         services.AddSingleton<Localizer>();
 
         // Interfaz
+        services.AddSingleton<IDialogService, DialogService>();
         services.AddTransient<MainViewModel>();
 
         return services.BuildServiceProvider();

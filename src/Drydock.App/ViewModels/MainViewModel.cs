@@ -1,9 +1,368 @@
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Drydock.App.Localization;
+using Drydock.App.Services;
+using Drydock.Core.Apps;
+using Drydock.Core.Inventory;
+using Drydock.Core.Settings;
 
 namespace Drydock.App.ViewModels;
 
+/// <summary>
+/// La ventana principal: lista de apps, búsqueda, filtros, detalles, abrir, desinstalar e idioma.
+/// Toda la lógica de verdad está en Core; aquí solo se conecta con la interfaz.
+/// </summary>
 public partial class MainViewModel : ViewModelBase
 {
+    private readonly InventoryService _inventory;
+    private readonly IAppLauncher _launcher;
+    private readonly IAppUninstaller _uninstaller;
+    private readonly IFolderSizeCalculator _folderSizes;
+    private readonly ISettingsStore _settings;
+    private readonly IDialogService _dialogs;
+    private readonly bool _initialized;
+
+    private IReadOnlyList<InstalledApp> _allApps = [];
+    private IReadOnlyList<SourceFailure> _failures = [];
+    private Dictionary<string, AppItemViewModel> _items = [];
+    private CancellationTokenSource? _sizeCalculation;
+
+    public MainViewModel(
+        InventoryService inventory,
+        IAppLauncher launcher,
+        IAppUninstaller uninstaller,
+        IFolderSizeCalculator folderSizes,
+        ISettingsStore settings,
+        Localizer localizer,
+        IDialogService dialogs)
+    {
+        _inventory = inventory;
+        _launcher = launcher;
+        _uninstaller = uninstaller;
+        _folderSizes = folderSizes;
+        _settings = settings;
+        _dialogs = dialogs;
+        Loc = localizer;
+
+        SourceChoices =
+        [
+            new SourceChoice(null, () => Loc.SourceAll),
+            new SourceChoice(AppSource.Registry, () => Loc.SourceRegistry),
+            new SourceChoice(AppSource.Msix, () => Loc.SourceMsix),
+        ];
+        SortChoices =
+        [
+            new SortChoice(AppSortField.Name, () => Loc.SortName),
+            new SortChoice(AppSortField.Publisher, () => Loc.SortPublisher),
+            new SortChoice(AppSortField.Size, () => Loc.SortSize),
+            new SortChoice(AppSortField.InstallDate, () => Loc.SortInstallDate),
+        ];
+        Languages = SupportedLanguages.All;
+
+        // Valores iniciales (antes de _initialized, así no se filtra ni se guarda nada todavía)
+        SelectedSource = SourceChoices[0];
+        SelectedSort = SortChoices[0];
+        SelectedLanguage = SupportedLanguages.Find(Loc.Culture.TwoLetterISOLanguageName) ?? SupportedLanguages.All[0];
+
+        _initialized = true;
+    }
+
+    /// <summary>Los textos traducidos, para enlazarlos desde la vista (<c>{Binding Loc.SearchLabel}</c>).</summary>
+    public Localizer Loc { get; }
+
+    public IReadOnlyList<SourceChoice> SourceChoices { get; }
+
+    public IReadOnlyList<SortChoice> SortChoices { get; }
+
+    public IReadOnlyList<LanguageOption> Languages { get; }
+
+    /// <summary>Las apps que se ven ahora (ya buscadas, filtradas y ordenadas).</summary>
     [ObservableProperty]
-    public partial string Greeting { get; set; } = "Welcome to Avalonia!";
+    public partial IReadOnlyList<AppItemViewModel> Apps { get; set; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelection))]
+    [NotifyCanExecuteChangedFor(nameof(OpenCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UninstallCommand))]
+    public partial AppItemViewModel? SelectedApp { get; set; }
+
+    public bool HasSelection => SelectedApp is not null;
+
+    [ObservableProperty]
+    public partial string SearchText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool ShowSystemComponents { get; set; }
+
+    [ObservableProperty]
+    public partial SourceChoice? SelectedSource { get; set; }
+
+    [ObservableProperty]
+    public partial SortChoice? SelectedSort { get; set; }
+
+    [ObservableProperty]
+    public partial bool SortDescending { get; set; }
+
+    [ObservableProperty]
+    public partial LanguageOption? SelectedLanguage { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UninstallCommand))]
+    public partial bool IsBusy { get; set; }
+
+    [ObservableProperty]
+    public partial string StatusText { get; set; } = string.Empty;
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter();
+
+    partial void OnSelectedSourceChanged(SourceChoice? value) => ApplyFilter();
+
+    partial void OnSelectedSortChanged(SortChoice? value) => ApplyFilter();
+
+    partial void OnSortDescendingChanged(bool value) => ApplyFilter();
+
+    partial void OnShowSystemComponentsChanged(bool value)
+    {
+        ApplyFilter();
+        StartSizeCalculation(); // Los componentes que ahora se ven también necesitan su tamaño
+    }
+
+    partial void OnSelectedLanguageChanged(LanguageOption? value)
+    {
+        if (!_initialized || value is null)
+        {
+            return;
+        }
+
+        Loc.SetLanguage(value.Code);
+        SaveLanguage(value.Code);
+
+        // Los textos que no salen directamente de Loc hay que pedir que se vuelvan a leer
+        foreach (var item in _items.Values)
+        {
+            item.RefreshTexts();
+        }
+
+        foreach (var choice in SourceChoices.Cast<Choice>().Concat(SortChoices))
+        {
+            choice.RefreshText();
+        }
+
+        UpdateStatus();
+    }
+
+    private bool CanRefresh() => !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanRefresh))]
+    private Task RefreshAsync() => LoadAppsAsync();
+
+    private bool CanOpen() => SelectedApp is { } item && _launcher.CanLaunch(item.App);
+
+    [RelayCommand(CanExecute = nameof(CanOpen))]
+    private void Open()
+    {
+        if (SelectedApp is not { } item)
+        {
+            return;
+        }
+
+        try
+        {
+            _launcher.Launch(item.App);
+        }
+        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or FileNotFoundException)
+        {
+            StatusText = Loc.Format(Loc.OpenFailedFormat, item.Name, exception.Message);
+        }
+    }
+
+    private bool CanUninstall() => !IsBusy && SelectedApp is { } item && _uninstaller.CanUninstall(item.App);
+
+    [RelayCommand(CanExecute = nameof(CanUninstall))]
+    private async Task UninstallAsync()
+    {
+        if (SelectedApp is not { } item)
+        {
+            return;
+        }
+
+        // Acción peligrosa: siempre se pregunta antes
+        var confirmed = await _dialogs.ConfirmAsync(
+            Loc.ConfirmUninstallTitle,
+            Loc.Format(Loc.ConfirmUninstallMessageFormat, item.Name),
+            Loc.Uninstall,
+            Loc.Cancel);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        StatusText = Loc.Format(Loc.UninstallingFormat, item.Name);
+        UninstallResult result;
+        try
+        {
+            result = await _uninstaller.UninstallAsync(item.App);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
+        await LoadAppsAsync(); // La lista ha cambiado: se vuelve a leer
+        StatusText = DescribeUninstall(item.Name, result);
+    }
+
+    private async Task LoadAppsAsync()
+    {
+        IsBusy = true;
+        StatusText = Loc.StatusLoading;
+        try
+        {
+            var result = await _inventory.LoadAsync();
+            _allApps = result.Apps;
+            _failures = result.Failures;
+
+            // Se reaprovechan las apps que no han cambiado, para no perder los tamaños ya calculados
+            var previous = _items;
+            _items = result.Apps.ToDictionary(
+                app => app.Id,
+                app => previous.TryGetValue(app.Id, out var known) && known.App == app ? known : new AppItemViewModel(app, Loc));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
+        ApplyFilter();
+        StartSizeCalculation();
+    }
+
+    private void ApplyFilter()
+    {
+        if (!_initialized)
+        {
+            return;
+        }
+
+        var filter = new AppFilter
+        {
+            SearchText = SearchText,
+            IncludeSystemComponents = ShowSystemComponents,
+            Source = SelectedSource?.Value,
+            SortBy = SelectedSort?.Value ?? AppSortField.Name,
+            Descending = SortDescending,
+        };
+
+        var visible = AppQuery.Apply(
+            _allApps,
+            filter,
+            app => _items.TryGetValue(app.Id, out var item) ? item.SizeBytes : app.EstimatedSizeBytes);
+
+        // Al cambiar la lista, la selección se pierde: se recupera si la app sigue a la vista
+        var selected = SelectedApp;
+        Apps = visible.Select(app => _items[app.Id]).ToList();
+        SelectedApp = selected is not null && Apps.Contains(selected) ? selected : null;
+
+        UpdateStatus();
+    }
+
+    private void StartSizeCalculation()
+    {
+        _sizeCalculation?.Cancel();
+        _sizeCalculation?.Dispose();
+        _sizeCalculation = new CancellationTokenSource();
+        _ = CalculateSizesAsync(_sizeCalculation.Token);
+    }
+
+    // Calcula el tamaño real de cada carpeta en segundo plano, de una en una para no saturar el disco
+    private async Task CalculateSizesAsync(CancellationToken cancellationToken)
+    {
+        var windowsFolder = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        var pending = Apps.Concat(_items.Values) // Primero las que se ven
+            .Distinct()
+            .Where(item => item.RealSizeBytes is null)
+            .Where(item => ShowSystemComponents || !item.IsSystemComponent)
+            .Where(item => SizeMeasurement.IsWorthMeasuring(item.App.InstallLocation, windowsFolder))
+            .ToList();
+
+        foreach (var item in pending)
+        {
+            item.IsCalculatingSize = true;
+        }
+
+        try
+        {
+            foreach (var item in pending)
+            {
+                if (item.App.InstallLocation is { } folder)
+                {
+                    item.RealSizeBytes = await TryCalculateAsync(folder, cancellationToken);
+                }
+
+                item.IsCalculatingSize = false;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return; // Se ha vuelto a cargar la lista: este cálculo ya no sirve
+        }
+        finally
+        {
+            foreach (var item in pending)
+            {
+                item.IsCalculatingSize = false;
+            }
+        }
+
+        if (SelectedSort?.Value == AppSortField.Size)
+        {
+            ApplyFilter(); // Con los tamaños reales, el orden puede cambiar
+        }
+    }
+
+    private async Task<long?> TryCalculateAsync(string folder, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _folderSizes.CalculateAsync(folder, cancellationToken);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return null; // Una carpeta rara no debe parar el resto
+        }
+    }
+
+    private void UpdateStatus()
+    {
+        var status = Loc.Format(Loc.StatusCountFormat, Apps.Count, _allApps.Count);
+        if (_failures.Count > 0)
+        {
+            status += " " + Loc.Format(Loc.StatusSourceFailedFormat, string.Join(", ", _failures.Select(failure => failure.SourceName)));
+        }
+
+        StatusText = status;
+    }
+
+    private void SaveLanguage(string languageCode)
+    {
+        try
+        {
+            _settings.Save(_settings.Load() with { Language = languageCode });
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // No poder guardar el idioma no es grave: se aplica igual, solo que no se recordará
+        }
+    }
+
+    private string DescribeUninstall(string name, UninstallResult result) => result.Outcome switch
+    {
+        UninstallOutcome.Completed => Loc.Format(Loc.UninstallCompletedFormat, name),
+        UninstallOutcome.RebootRequired => Loc.Format(Loc.UninstallRebootFormat, name),
+        UninstallOutcome.Cancelled => Loc.Format(Loc.UninstallCancelledFormat, name),
+        _ => Loc.Format(Loc.UninstallFailedFormat, name, result.ExitCode?.ToString(Loc.Culture) ?? result.ErrorMessage ?? "?"),
+    };
 }
