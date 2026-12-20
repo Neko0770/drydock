@@ -4,7 +4,8 @@ Reglas de código y estructura: ver `AGENTS.md`. Plan y estado: `docs/PLAN.md`.
 
 ## Flujo de trabajo
 - Claude dirige; los pasos marcados `opencode` se delegan (skill `delegar-opencode`) y se validan (skill `validador`).
-- Las tareas viven en `tasks/<FASE>-<NN>.md`; solo se generan las de la fase en curso.
+- Los pasos de cada fase están en `docs/PLAN.md` (tabla de la fase, con su estado). Solo los pasos delegados a OpenCode tienen además un archivo `tasks/<FASE>-<NN>.md` con las instrucciones; los que hace Claude se explican en el mensaje de su commit.
+- Baúl de Angel: el desglose de la fase en curso va en su lista de tareas (`00-Tareas`) y se marca al terminar cada paso. Para mover o borrar notas del baúl se usa Google Drive, nunca el disco del PC.
 - Commits: Claude hace un commit por paso (`<ID>: <resumen>`) y Angel revisa cada diff. Angel permite a Claude hacer también el push; mientras Claude no tenga permiso de escritura en GitHub, lo hace Angel.
 - Exámenes: al cerrar cada fase y a mitad de las fases grandes, 6–10 preguntas sobre el proyecto (aprobado con 80 %). Lo fallado vuelve a salir en el siguiente. Los resultados van a la carpeta `Examenes/` del proyecto en el baúl.
 - La interfaz la diseña Angel: no cambies el diseño de las vistas sin que lo pida.

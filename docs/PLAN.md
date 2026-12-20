@@ -52,7 +52,7 @@ En esta fase Drydock solo lanza el desinstalador oficial de cada app: no borra n
 | F1-10 | Composición de la App con inyección de dependencias (`Microsoft.Extensions.DependencyInjection`, **dependencia nueva**) | director | hecho | La app arranca con los servicios reales |
 | F1-11 | Interfaz provisional: lista, buscador, filtros, panel de detalles, botones Abrir y Desinstalar (con confirmación) y selector de idioma | director | hecho | Todo se puede usar con teclado y ratón |
 | F1-99 | Compilar en Rider, pasar todos los tests y prueba manual de la fase | Angel | hecho | La lista se parece a la de Configuración → Aplicaciones; buscar, filtrar, ver detalles, abrir, desinstalar una app de prueba y cambiar de idioma funcionan |
-| F1-EX | Examen de la fase 1 | Angel | pendiente | 80 % o más |
+| F1-EX | Examen de la fase 1 | Angel | hecho | Resultado en el baúl; lo fallado vuelve a salir en F2-EXa |
 
 Cambios sobre el plan inicial:
 - El proyecto `Drydock.Windows.Tests` se creó en F1-05 (no en F1-07), para probar la lectura del registro con una clave temporal.
@@ -60,10 +60,31 @@ Cambios sobre el plan inicial:
 - Las reglas de qué es una app (registro y MSIX), qué comando lanzar para desinstalar, qué significa cada código de salida y qué ejecutable abrir están en Core con tests; `Drydock.Windows` solo lee datos y lanza procesos.
 - Los pasos F1-10 y F1-11 (Avalonia, toolkit MVVM e inyección de dependencias) no se pudieron compilar en el entorno de Claude; Angel los compiló y los probó en Rider en F1-99, sin errores.
 
-### F2 — WinGet y actualizaciones (estado: pendiente)
-- Cruzar las apps con WinGet por ID y buscar actualizaciones (al arrancar y cada cierto tiempo).
-- Cola de actualizaciones persistente (SQLite), de una en una: reordenar, pausar, cancelar y reintentar.
-- Notificaciones, notas de versión antes de actualizar, e ignorar o fijar versiones.
+### F2 — WinGet y actualizaciones (estado: propuesta, falta el visto bueno de Angel)
+En esta fase Drydock usa WinGet para saber qué apps tienen una versión nueva y las actualiza en una cola. Quien actualiza es el instalador de cada app, lanzado por WinGet: si pide admin, Windows enseña su UAC (el helper elevado llega en F3). La base de datos SQLite entra aquí, para la cola y las versiones ignoradas.
+
+| Paso | Título | Ejecutor | Estado | Criterio de aceptación |
+|------|--------|----------|--------|------------------------|
+| F2-01 | Modelos e interfaces de Core para actualizaciones: `PackageUpdate` (paquete de WinGet, versión instalada y nueva, notas de versión), `IUpdateSource`, `IPackageUpdater` y los estados de la cola | director | pendiente | Compila; Core sigue sin referencias |
+| F2-02 | Cruce en Core: unir cada `InstalledApp` con su paquete de WinGet (código de producto MSI, clave del registro o familia MSIX; si no, nombre y editor) | director | pendiente | Tests con cruces seguros, dudosos y sin cruce pasan |
+| F2-03 | Lectura de WinGet en `Drydock.Windows` con la API COM (`Microsoft.WindowsPackageManager.ComInterop`, **dependencia nueva**): paquetes instalados y si tienen actualización, como datos crudos para Core | director | pendiente | Salen las mismas actualizaciones que en `winget upgrade` (prueba manual) |
+| F2-04 | Sin WinGet o si la API COM falla: aviso claro con enlace a App Installer y, si F2-03 demuestra que hace falta, respaldo con el CLI de `winget` | director | pendiente | El resto de Drydock sigue funcionando sin WinGet |
+| F2-05 | Base de datos en `Drydock.Data` con EF Core + SQLite (**dependencias nuevas**) en `%LocalAppData%\Drydock\drydock.db`, con migraciones | director | pendiente | Tests con SQLite en memoria pasan |
+| F2-06 | Cola de actualizaciones en Core: de una en una; reordenar, pausar, cancelar y reintentar. Se guarda en la base de datos y, al arrancar, lo que se cortó vuelve a pendiente | director | pendiente | Tests con un actualizador falso pasan |
+| F2-07 | Actualizar en `Drydock.Windows` con la API COM: progreso de descarga e instalación, cancelar y resultados (reinicio necesario, UAC cancelado, error del instalador) | director | pendiente | Actualiza una app de prueba (prueba manual) |
+| F2-EXa | Examen a mitad de fase (repasa también lo fallado en F1-EX) | Angel | pendiente | 80 % o más |
+| F2-08 | Versiones ignoradas y fijadas: saltar esta versión, no actualizar nunca y fijar en una versión. Se guardan en la base de datos de Drydock (no se usa `winget pin`) | director | pendiente | Tests pasan |
+| F2-09 | Buscar actualizaciones al arrancar y cada cierto tiempo (ajuste, 6 h por defecto) sin bloquear la interfaz | director | pendiente | Tests con un reloj falso (`TimeProvider`) pasan |
+| F2-10 | Notas de versión antes de actualizar (las del manifiesto de WinGet o su enlace), en la confirmación | director | pendiente | Se ven antes de confirmar (prueba manual) |
+| F2-11 | Avisos de actualizaciones nuevas y de cola terminada (según la decisión 1) | director | pendiente | Prueba manual |
+| F2-12 | Interfaz provisional: filtro «Con actualización», versión nueva en la lista y en los detalles, Actualizar y Actualizar todo, panel de la cola | director | pendiente | Todo se puede usar con teclado y ratón |
+| F2-99 | Prueba manual de la fase | Angel | pendiente | Las actualizaciones coinciden con `winget upgrade`; la cola actualiza, se puede reordenar, pausar, cancelar y reintentar, y sigue ahí después de cerrar Drydock |
+| F2-EX | Examen final de la fase 2 | Angel | pendiente | 80 % o más |
+
+Decisiones pendientes (Angel):
+1. Avisos: ¿Drydock se queda en la bandeja del sistema al cerrar la ventana, para buscar actualizaciones de fondo y avisar con notificaciones de Windows, o solo busca y avisa mientras está abierto?
+2. Admin hasta F3: cada actualización que pida admin enseña su propio UAC (en «Actualizar todo», uno por app). ¿Vale así o se deja «Actualizar todo» para F3?
+3. Apps con versión desconocida (WinGet no sabe qué versión hay instalada): ¿se enseñan como «puede que haya actualización» o se ocultan, como hace `winget upgrade` sin `--include-unknown`?
 
 ### F3 — Residuos (estado: pendiente)
 - Helper elevado (`Drydock.Elevator`) con named pipes y lista cerrada de operaciones.
@@ -92,3 +113,4 @@ Cada fase termina con su prueba manual (`F<N>-99`) y su examen (`F<N>-EX`). Las 
 - 2026-12-20: F0 hecha (falta ver el CI en verde) y examen F0. Desde F1, Claude hace los pasos y los commits y Angel revisa. Propuesta de pasos de F1.
 - 2026-12-20: F1 implementada por Claude (un commit por paso; 160 casos de test en Core, Data y Windows, de los que 157 se comprobaron en el entorno de Claude y los 3 del registro solo se pueden ejecutar en Windows). Falta compilar la App en Windows y la prueba manual F1-99.
 - 2026-12-20: F1-99 superada: compila, pasan los tests y todo funciona (la interfaz provisional se cambiará por el diseño de Angel). CI de F0 en verde. Dependabot abrió dos PR con el CI en verde: actions (checkout v7, setup-dotnet v6) y NuGet (coverlet 10, Microsoft.NET.Test.Sdk 18, xunit.runner.visualstudio 4, que sigue ejecutando los tests de xUnit v2); se aceptan después de subir la F1. Angel permite a Claude hacer también el push.
+- 2026-12-20: PR de Dependabot aceptados (CI en verde en `main`) y examen F1. Propuesta de pasos de F2 y tres decisiones pendientes. Los pasos se documentan en este plan; `tasks/` es solo para pasos delegados.
