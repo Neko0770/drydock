@@ -27,6 +27,7 @@ public class UpdateCheckServiceTests
 
         Assert.Equal(WinGetReadStatus.Ok, result.Status);
         Assert.Equal("A.App", Assert.Single(result.Updates).PackageId);
+        Assert.Equal(2, result.PackagesRead);
     }
 
     [Fact]

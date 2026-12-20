@@ -11,10 +11,26 @@ internal static class WinGetSession
     /// </summary>
     public static async Task<PackageCatalog> ConnectInstalledAsync(PackageManager manager, CancellationToken cancellationToken)
     {
+        // Se prueba cada catálogo por separado: si uno falla (sin red, acuerdos de la Store sin aceptar…),
+        // se sigue con los demás en vez de quedarse sin nada
         var options = WinGetFactory.CreateCompositeCatalogOptions();
+        var failures = new List<string>();
         foreach (var catalog in manager.GetPackageCatalogs().ToArray())
         {
-            options.Catalogs.Add(catalog);
+            var test = await catalog.ConnectAsync().AsTask(cancellationToken);
+            if (test.Status == ConnectResultStatus.Ok)
+            {
+                options.Catalogs.Add(catalog);
+            }
+            else
+            {
+                failures.Add($"{catalog.Info.Name}: {test.Status}");
+            }
+        }
+
+        if (options.Catalogs.Count == 0)
+        {
+            throw new InvalidOperationException($"WinGet: no responde ningún catálogo ({string.Join(", ", failures)}).");
         }
 
         options.CompositeSearchBehavior = CompositeSearchBehavior.LocalCatalogs;

@@ -32,7 +32,15 @@ public sealed class WinGetPackageCatalog : Drydock.Core.Updates.IPackageCatalog 
         try
         {
             var catalog = await WinGetSession.ConnectInstalledAsync(manager, cancellationToken);
-            var result = await catalog.FindPackagesAsync(WinGetFactory.CreateFindPackagesOptions()).AsTask(cancellationToken);
+            // Todos los paquetes instalados: un filtro «el Id empieza por nada» los pide de forma explícita
+            var everything = WinGetFactory.CreatePackageMatchFilter();
+            everything.Field = PackageMatchField.Id;
+            everything.Option = PackageFieldMatchOption.StartsWithCaseInsensitive;
+            everything.Value = string.Empty;
+            var options = WinGetFactory.CreateFindPackagesOptions();
+            options.Filters.Add(everything);
+
+            var result = await catalog.FindPackagesAsync(options).AsTask(cancellationToken);
             if (result.Status != FindPackagesResultStatus.Ok)
             {
                 return WinGetReadResult.Failed($"WinGet: la búsqueda falló ({result.Status}).");
