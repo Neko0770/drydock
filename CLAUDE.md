@@ -5,7 +5,7 @@ Reglas de código y estructura: ver `AGENTS.md`. Plan y estado: `docs/PLAN.md`.
 ## Flujo de trabajo
 - Claude dirige; los pasos marcados `opencode` se delegan (skill `delegar-opencode`) y se validan (skill `validador`).
 - Las tareas viven en `tasks/<FASE>-<NN>.md`; solo se generan las de la fase en curso.
-- Commits: Claude hace un commit por paso (`<ID>: <resumen>`) y Angel revisa cada diff. El push lo hace Angel.
+- Commits: Claude hace un commit por paso (`<ID>: <resumen>`) y Angel revisa cada diff. Angel permite a Claude hacer también el push; mientras Claude no tenga permiso de escritura en GitHub, lo hace Angel.
 - Exámenes: al cerrar cada fase y a mitad de las fases grandes, 6–10 preguntas sobre el proyecto (aprobado con 80 %). Lo fallado vuelve a salir en el siguiente. Los resultados van a la carpeta `Examenes/` del proyecto en el baúl.
 - La interfaz la diseña Angel: no cambies el diseño de las vistas sin que lo pida.
 - Deploy: release de GitHub al crear una etiqueta `vX.Y.Z`, con Velopack (se configura en F6).
