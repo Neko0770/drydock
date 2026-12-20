@@ -5,6 +5,12 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+      <!-- Solo para crear migraciones con dotnet ef: no viaja con la app -->
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\Drydock.Core\Drydock.Core.csproj" />
     </ItemGroup>
 
