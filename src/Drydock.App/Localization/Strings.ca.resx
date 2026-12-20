@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Drydock</value>
+  </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Cerca:</value>
+  </data>
+  <data name="SourceAll" xml:space="preserve">
+    <value>Tots els orígens</value>
+  </data>
+  <data name="SourceRegistry" xml:space="preserve">
+    <value>Programes</value>
+  </data>
+  <data name="SourceMsix" xml:space="preserve">
+    <value>Microsoft Store</value>
+  </data>
+  <data name="ShowSystemComponents" xml:space="preserve">
+    <value>Mostra els components del sistema</value>
+  </data>
+  <data name="SortLabel" xml:space="preserve">
+    <value>Ordena per:</value>
+  </data>
+  <data name="SortName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SortPublisher" xml:space="preserve">
+    <value>Editor</value>
+  </data>
+  <data name="SortSize" xml:space="preserve">
+    <value>Mida</value>
+  </data>
+  <data name="SortInstallDate" xml:space="preserve">
+    <value>Data d'instal·lació</value>
+  </data>
+  <data name="Descending" xml:space="preserve">
+    <value>Descendent</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Actualitza la llista</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>Idioma:</value>
+  </data>
+  <data name="DetailsPublisher" xml:space="preserve">
+    <value>Editor</value>
+  </data>
+  <data name="DetailsVersion" xml:space="preserve">
+    <value>Versió</value>
+  </data>
+  <data name="DetailsInstallDate" xml:space="preserve">
+    <value>Instal·lada el</value>
+  </data>
+  <data name="DetailsLocation" xml:space="preserve">
+    <value>Ubicació</value>
+  </data>
+  <data name="DetailsSize" xml:space="preserve">
+    <value>Mida</value>
+  </data>
+  <data name="DetailsSource" xml:space="preserve">
+    <value>Origen</value>
+  </data>
+  <data name="DetailsScope" xml:space="preserve">
+    <value>Instal·lada per a</value>
+  </data>
+  <data name="ScopeMachine" xml:space="preserve">
+    <value>Tots els usuaris</value>
+  </data>
+  <data name="ScopeUser" xml:space="preserve">
+    <value>Només aquest usuari</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Desconegut</value>
+  </data>
+  <data name="Calculating" xml:space="preserve">
+    <value>Calculant…</value>
+  </data>
+  <data name="SystemComponentBadge" xml:space="preserve">
+    <value>Component del sistema</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Obre</value>
+  </data>
+  <data name="Uninstall" xml:space="preserve">
+    <value>Desinstal·la</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel·la</value>
+  </data>
+  <data name="NoSelection" xml:space="preserve">
+    <value>Selecciona una app per veure'n els detalls.</value>
+  </data>
+  <data name="StatusLoading" xml:space="preserve">
+    <value>Cercant les apps instal·lades…</value>
+  </data>
+  <data name="StatusCountFormat" xml:space="preserve">
+    <value>Es mostren {0} de {1} apps</value>
+  </data>
+  <data name="StatusSourceFailedFormat" xml:space="preserve">
+    <value>No s'han pogut llegir algunes apps ({0}).</value>
+  </data>
+  <data name="ConfirmUninstallTitle" xml:space="preserve">
+    <value>Desinstal·lar l'app</value>
+  </data>
+  <data name="ConfirmUninstallMessageFormat" xml:space="preserve">
+    <value>Vols desinstal·lar {0}?
+
+S'obrirà el seu desinstal·lador oficial: segueix-ne els passos per acabar.</value>
+  </data>
+  <data name="UninstallingFormat" xml:space="preserve">
+    <value>Desinstal·lant {0}…</value>
+  </data>
+  <data name="UninstallCompletedFormat" xml:space="preserve">
+    <value>{0} s'ha desinstal·lat.</value>
+  </data>
+  <data name="UninstallRebootFormat" xml:space="preserve">
+    <value>{0} s'ha desinstal·lat. Reinicia Windows per acabar.</value>
+  </data>
+  <data name="UninstallCancelledFormat" xml:space="preserve">
+    <value>S'ha cancel·lat la desinstal·lació de {0}.</value>
+  </data>
+  <data name="UninstallFailedFormat" xml:space="preserve">
+    <value>El desinstal·lador de {0} ha acabat amb un error ({1}).</value>
+  </data>
+  <data name="OpenFailedFormat" xml:space="preserve">
+    <value>No s'ha pogut obrir {0}: {1}</value>
+  </data>
+</root>
