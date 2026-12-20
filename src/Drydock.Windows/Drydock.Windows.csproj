@@ -7,6 +7,8 @@
     <PropertyGroup>
         <!-- C#/WinRT genera las clases de C# para la API COM de WinGet (solo ese espacio de nombres) -->
         <CsWinRTIncludes>Microsoft.Management.Deployment</CsWinRTIncludes>
+        <!-- Los tipos de Windows que usa (Windows.Foundation…) se leen del propio Windows, sin necesitar el SDK instalado -->
+        <CsWinRTWindowsMetadata>local</CsWinRTWindowsMetadata>
     </PropertyGroup>
 
     <ItemGroup>
