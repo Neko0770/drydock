@@ -33,6 +33,8 @@ internal static class WinGetFactory
 
     public static InstallOptions CreateInstallOptions() => Step("crear opciones de instalación", () => new InstallOptions());
 
+    public static DownloadOptions CreateDownloadOptions() => Step("crear opciones de descarga", () => new DownloadOptions());
+
     public static PackageMatchFilter CreatePackageMatchFilter() => Step("crear filtro", () => new PackageMatchFilter());
 
     /// <summary>El error dice que WinGet (App Installer) no está instalado.</summary>

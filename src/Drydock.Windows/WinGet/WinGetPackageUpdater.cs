@@ -23,7 +23,7 @@ public sealed class WinGetPackageUpdater : IPackageUpdater
         {
             var manager = WinGetFactory.CreatePackageManager();
             var catalog = WinGetSession.ConnectInstalled(manager, cancellationToken);
-            var package = WinGetSession.FindInstalled(catalog, request.PackageId);
+            var package = WinGetSession.FindById(catalog, request.PackageId);
             if (package is null)
             {
                 return new UpdateResult(UpdateOutcome.Failed, $"WinGet ya no encuentra {request.PackageId}.");

@@ -15,7 +15,16 @@ internal static class WinGetSession
     /// las asíncronas devuelven objetos (<c>IAsyncOperation</c>) que tienen que viajar entre procesos y fallaban
     /// con «Interface not registered». Quien llama ya está fuera del hilo de la interfaz.
     /// </remarks>
-    public static PackageCatalog ConnectInstalled(PackageManager manager, CancellationToken cancellationToken)
+    public static PackageCatalog ConnectInstalled(PackageManager manager, CancellationToken cancellationToken) =>
+        Connect(manager, CompositeSearchBehavior.LocalCatalogs, cancellationToken);
+
+    /// <summary>
+    /// Igual, pero buscando también en los catálogos lo que no está instalado (para volver a instalar una app al deshacer).
+    /// </summary>
+    public static PackageCatalog ConnectAll(PackageManager manager, CancellationToken cancellationToken) =>
+        Connect(manager, CompositeSearchBehavior.RemotePackagesFromAllCatalogs, cancellationToken);
+
+    private static PackageCatalog Connect(PackageManager manager, CompositeSearchBehavior behavior, CancellationToken cancellationToken)
     {
         // Se prueba cada catálogo por separado: si uno falla (sin red, acuerdos de la Store sin aceptar…),
         // se sigue con los demás en vez de quedarse sin nada
@@ -45,7 +54,7 @@ internal static class WinGetSession
             throw new InvalidOperationException($"WinGet: no responde ningún catálogo ({string.Join(", ", failures)}).");
         }
 
-        options.CompositeSearchBehavior = CompositeSearchBehavior.LocalCatalogs;
+        options.CompositeSearchBehavior = behavior;
 
         var composite = manager.CreateCompositePackageCatalog(options);
         var connection = composite.Connect();
@@ -57,8 +66,8 @@ internal static class WinGetSession
         return connection.PackageCatalog;
     }
 
-    /// <summary>Busca un paquete instalado por su identificador exacto de WinGet.</summary>
-    public static CatalogPackage? FindInstalled(PackageCatalog catalog, string packageId)
+    /// <summary>Busca un paquete por su identificador exacto de WinGet (en lo que mire el catálogo).</summary>
+    public static CatalogPackage? FindById(PackageCatalog catalog, string packageId)
     {
         var filter = WinGetFactory.CreatePackageMatchFilter();
         filter.Field = PackageMatchField.Id;
@@ -73,6 +82,10 @@ internal static class WinGetSession
             ? result.Matches.ToArray().Select(match => match.CatalogPackage).FirstOrDefault()
             : null;
     }
+
+    /// <summary>La versión exacta entre las que ofrece el catálogo, o <c>null</c> si ya no está.</summary>
+    public static PackageVersionId? FindVersion(CatalogPackage package, string version) =>
+        package.AvailableVersions.ToArray().FirstOrDefault(available => string.Equals(available.Version, version, StringComparison.OrdinalIgnoreCase));
 
     // Las versiones antiguas de WinGet no tienen «Explicit»: si falla, se trata como un catálogo normal
     private static bool IsExplicit(PackageCatalogReference catalog)
