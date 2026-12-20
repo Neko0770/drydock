@@ -13,6 +13,12 @@ namespace Drydock.Windows.SafePoints;
 /// </summary>
 public sealed class SafePointFiles(string root, KnownFolders folders) : ISafePointFiles
 {
+    /// <summary>
+    /// Lo máximo que se copia de una carpeta. Las más grandes suelen ser cachés o datos descargados, no configuración:
+    /// copiarlas haría esperar mucho antes de desinstalar y llenaría el disco. Se saltan.
+    /// </summary>
+    public const long MaxItemBytes = 200L * 1024 * 1024;
+
     public static string DefaultRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Drydock", "SafePoints");
 
     public string FolderFor(Guid pointId) => Path.Combine(root, pointId.ToString("N"));
@@ -35,7 +41,8 @@ public sealed class SafePointFiles(string root, KnownFolders folders) : ISafePoi
                     switch (copy.Kind)
                     {
                         case SafePointItemKind.Folder:
-                            CopyDirectory(copy.Path, stored);
+                            var budget = MaxItemBytes;
+                            CopyDirectory(copy.Path, stored, ref budget);
                             break;
                         case SafePointItemKind.File:
                             File.Copy(copy.Path, stored);
@@ -49,9 +56,10 @@ public sealed class SafePointFiles(string root, KnownFolders folders) : ISafePoi
 
                     items.Add(new SafePointItem(copy.Kind, copy.Path, stored, RequiresAdmin: false, copy.SizeBytes));
                 }
-                catch (Exception exception) when (IsExpected(exception))
+                catch (Exception exception) when (IsExpected(exception) || exception is TooBigException)
                 {
-                    // Si algo no se puede copiar (en uso, sin permiso), el punto seguro sigue con lo demás
+                    // Si algo no se puede copiar (en uso, sin permiso, demasiado grande), el punto seguro sigue con lo demás
+                    TryDelete(stored);
                 }
             }
 
@@ -77,7 +85,8 @@ public sealed class SafePointFiles(string root, KnownFolders folders) : ISafePoi
                     switch (item.Kind)
                     {
                         case SafePointItemKind.Folder:
-                            CopyDirectory(item.StoredPath, item.OriginalPath, overwrite: true);
+                            var budget = long.MaxValue;
+                            CopyDirectory(item.StoredPath, item.OriginalPath, ref budget, overwrite: true);
                             break;
                         case SafePointItemKind.File:
                             File.Copy(item.StoredPath, item.OriginalPath, overwrite: true);
@@ -114,18 +123,47 @@ public sealed class SafePointFiles(string root, KnownFolders folders) : ISafePoi
     private static bool IsExpected(Exception exception) =>
         exception is IOException or UnauthorizedAccessException or SecurityException or InvalidOperationException or Win32Exception;
 
-    // Copia una carpeta entera; los enlaces (reparse points) no se siguen, para no salirse de la carpeta de la app
-    private static void CopyDirectory(string from, string to, bool overwrite = false)
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, recursive: true);
+            }
+            else if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch (Exception exception) when (IsExpected(exception))
+        {
+            // Se borrará con el punto seguro
+        }
+    }
+
+    // Copia una carpeta entera sin pasarse de los bytes que quedan; los enlaces (reparse points) no se siguen
+    private static void CopyDirectory(string from, string to, ref long budget, bool overwrite = false)
     {
         Directory.CreateDirectory(to);
-        foreach (var file in Directory.EnumerateFiles(from))
+        foreach (var file in new DirectoryInfo(from).EnumerateFiles())
         {
-            File.Copy(file, Path.Combine(to, Path.GetFileName(file)), overwrite);
+            budget -= file.Length;
+            if (budget < 0)
+            {
+                throw new TooBigException();
+            }
+
+            file.CopyTo(Path.Combine(to, file.Name), overwrite);
         }
 
         foreach (var folder in Directory.EnumerateDirectories(from, "*", new EnumerationOptions { AttributesToSkip = FileAttributes.ReparsePoint }))
         {
-            CopyDirectory(folder, Path.Combine(to, Path.GetFileName(folder)), overwrite);
+            CopyDirectory(folder, Path.Combine(to, Path.GetFileName(folder)), ref budget, overwrite);
         }
+    }
+
+    private sealed class TooBigException : Exception
+    {
     }
 }

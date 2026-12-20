@@ -203,6 +203,7 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(UndoRebootFormat),
         nameof(UndoCancelledFormat),
         nameof(UndoFailedFormat),
+        nameof(SavingSafePointFormat),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -796,4 +797,7 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>{0}: no se ha podido deshacer.</summary>
     public string UndoFailedFormat => Get(nameof(UndoFailedFormat));
+
+    /// <summary>Guardando un punto seguro de {0}…</summary>
+    public string SavingSafePointFormat => Get(nameof(SavingSafePointFormat));
 }

@@ -76,6 +76,19 @@ public sealed partial class HistoryViewModel : ViewModelBase
         Loc = localizer;
         RestorePointBeforeBatches = settings.Load().CreateRestorePointBeforeBatches;
         _safePoints.HistoryChanged += (_, _) => Dispatcher.UIThread.Post(() => _ = LoadAsync());
+
+        // Que se vea en qué se va el tiempo: primero el punto seguro y después la desinstalación
+        _safePoints.Progress += (_, progress) => Dispatcher.UIThread.Post(() =>
+        {
+            if (progress.Stage == SafePointStage.Saving)
+            {
+                StatusChanged?.Invoke(this, Loc.Format(Loc.SavingSafePointFormat, progress.AppName));
+            }
+            else if (progress.Reason == SafePointReason.Uninstall)
+            {
+                StatusChanged?.Invoke(this, Loc.Format(Loc.UninstallingFormat, progress.AppName));
+            }
+        });
         _initialized = true;
     }
 

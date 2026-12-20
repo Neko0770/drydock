@@ -584,4 +584,7 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
   <data name="UndoFailedFormat" xml:space="preserve">
     <value>{0}: no s'ha pogut desfer.</value>
   </data>
+  <data name="SavingSafePointFormat" xml:space="preserve">
+    <value>S'està guardant un punt segur de {0}…</value>
+  </data>
 </root>

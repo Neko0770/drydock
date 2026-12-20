@@ -14,8 +14,9 @@ public sealed class SafePointUninstaller(IAppUninstaller inner, SafePointService
     public async Task<UninstallResult> UninstallAsync(InstalledApp app, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(app);
-        var point = await safePoints.CreateAsync(app, SafePointReason.Uninstall, cancellationToken).ConfigureAwait(false);
+        var pending = await safePoints.PrepareAsync(app, SafePointReason.Uninstall, cancellationToken).ConfigureAwait(false);
         var result = await inner.UninstallAsync(app, cancellationToken).ConfigureAwait(false);
+        var point = await pending.FinishAsync().ConfigureAwait(false);
         await safePoints.RecordAsync(HistoryAction.Uninstall, app.Name, app.Version, null, OutcomeOf(result.Outcome), point, CancellationToken.None).ConfigureAwait(false);
         return result;
     }
@@ -36,8 +37,9 @@ public sealed class SafePointUpdater(IPackageUpdater inner, SafePointService saf
     {
         ArgumentNullException.ThrowIfNull(request);
         var app = safePoints.Links.AppFor(request.PackageId);
-        var point = app is null ? null : await safePoints.CreateAsync(app, SafePointReason.Update, cancellationToken).ConfigureAwait(false);
+        var pending = app is null ? null : await safePoints.PrepareAsync(app, SafePointReason.Update, cancellationToken).ConfigureAwait(false);
         var result = await inner.UpdateAsync(request, progress, cancellationToken).ConfigureAwait(false);
+        var point = pending is null ? null : await pending.FinishAsync().ConfigureAwait(false);
         var outcome = result.Outcome switch
         {
             UpdateOutcome.Completed => HistoryOutcome.Completed,

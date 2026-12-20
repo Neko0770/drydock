@@ -21,7 +21,7 @@ public sealed class WinGetInstallerDownloader : IInstallerDownloader
         try
         {
             var manager = WinGetFactory.CreatePackageManager();
-            var catalog = WinGetSession.ConnectInstalled(manager, cancellationToken);
+            var catalog = WinGetSession.ConnectAll(manager, cancellationToken); // Se busca en el catálogo: puede que la app ya se esté desinstalando
             if (WinGetSession.FindById(catalog, packageId) is not { } package
                 || WinGetSession.FindVersion(package, version) is not { } versionId)
             {

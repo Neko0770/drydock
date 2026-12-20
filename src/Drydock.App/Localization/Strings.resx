@@ -584,4 +584,7 @@ The official uninstaller of each one will open, one after another.</value>
   <data name="UndoFailedFormat" xml:space="preserve">
     <value>{0}: could not be undone.</value>
   </data>
+  <data name="SavingSafePointFormat" xml:space="preserve">
+    <value>Saving a safe point of {0}…</value>
+  </data>
 </root>

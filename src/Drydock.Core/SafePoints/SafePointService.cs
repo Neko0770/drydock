@@ -3,6 +3,28 @@ using Drydock.Core.Leftovers;
 
 namespace Drydock.Core.SafePoints;
 
+/// <summary>En qué va el punto seguro de una acción.</summary>
+public enum SafePointStage
+{
+    Saving,
+
+    /// <summary>Ya está la configuración: empieza la desinstalación o la actualización (el instalador sigue bajando).</summary>
+    Running,
+}
+
+public sealed record SafePointProgress(string AppName, SafePointReason Reason, SafePointStage Stage);
+
+/// <summary>Un punto seguro con la configuración ya copiada y el instalador quizá todavía descargándose.</summary>
+public sealed class PendingSafePoint(SafePoint? point, Task<SafePointItem?> installer)
+{
+    /// <summary>Espera al instalador y devuelve el punto seguro entero (o <c>null</c> si no se pudo crear).</summary>
+    public async Task<SafePoint?> FinishAsync()
+    {
+        var item = await installer.ConfigureAwait(false);
+        return point is null || item is null ? point : point with { Items = [.. point.Items, item] };
+    }
+}
+
 /// <summary>Cómo ha ido deshacer: el resultado general, el de volver a instalar y cuánta configuración se devolvió.</summary>
 public sealed record UndoResult(HistoryOutcome Outcome, ReinstallOutcome Reinstall, int Restored, int FailedRestores);
 
@@ -30,37 +52,64 @@ public sealed class SafePointService(
     public SafePointLinks Links => links;
 
     /// <summary>
-    /// Copia la configuración de la app y, si viene de WinGet, descarga el instalador de su versión.
-    /// Si algo falla devuelve <c>null</c>: la acción sigue, pero no se podrá deshacer.
+    /// Punto seguro completo de una vez (configuración e instalador). Las acciones usan <see cref="PrepareAsync"/>
+    /// para no esperar a la descarga del instalador.
     /// </summary>
-    public async Task<SafePoint?> CreateAsync(InstalledApp app, SafePointReason reason, CancellationToken cancellationToken = default)
+    public async Task<SafePoint?> CreateAsync(InstalledApp app, SafePointReason reason, CancellationToken cancellationToken = default) =>
+        await (await PrepareAsync(app, reason, cancellationToken).ConfigureAwait(false)).FinishAsync().ConfigureAwait(false);
+
+    /// <summary>
+    /// Copia ya la configuración de la app (es rápido) y empieza a descargar el instalador de su versión en segundo plano:
+    /// la desinstalación o la actualización no tienen que esperar a la descarga, porque WinGet la saca del catálogo,
+    /// no de la app instalada. Si algo falla, el punto seguro queda en <c>null</c>: la acción sigue, pero no se podrá deshacer.
+    /// </summary>
+    public async Task<PendingSafePoint> PrepareAsync(InstalledApp app, SafePointReason reason, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(app);
+        Progress?.Invoke(this, new SafePointProgress(app.Name, reason, SafePointStage.Saving));
         var id = Guid.NewGuid();
         try
         {
             var found = await candidates.ReadAsync(app, cancellationToken).ConfigureAwait(false);
             var installed = links.Apps.Count > 0 ? links.Apps : [app];
             var plan = SafePointPlanner.Plan(app, found, installed, candidates.Folders);
-            var items = (await files.CopyAsync(id, plan.Copies, cancellationToken).ConfigureAwait(false)).ToList();
+            var items = await files.CopyAsync(id, plan.Copies, cancellationToken).ConfigureAwait(false);
 
             // La versión que conoce WinGet es la que sabe descargar (a veces no se escribe igual que en el registro)
             var package = app.Source == AppSource.Msix ? null : links.PackageFor(app);
             var version = package?.InstalledVersion ?? app.Version;
-            if (package is not null && !string.IsNullOrWhiteSpace(version))
-            {
-                var folder = Path.Combine(files.FolderFor(id), "installer");
-                if (await downloader.DownloadAsync(package.PackageId, version, folder, cancellationToken).ConfigureAwait(false) is { } installer)
-                {
-                    items.Add(new SafePointItem(SafePointItemKind.Installer, Path.GetFileName(installer), installer, RequiresAdmin: false));
-                }
-            }
+            var installer = package is not null && !string.IsNullOrWhiteSpace(version)
+                ? DownloadAsync(package.PackageId, version, Path.Combine(files.FolderFor(id), "installer"))
+                : Task.FromResult<SafePointItem?>(null);
 
-            return new SafePoint(id, app.Id, app.Name, version, package?.PackageId, app.Source == AppSource.Msix, reason, time.GetUtcNow(), items, plan.SkippedMachineItems);
+            var point = new SafePoint(id, app.Id, app.Name, version, package?.PackageId, app.Source == AppSource.Msix, reason, time.GetUtcNow(), items, plan.SkippedMachineItems);
+            return new PendingSafePoint(point, installer);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             await TryDeleteAsync(id).ConfigureAwait(false);
+            return new PendingSafePoint(null, Task.FromResult<SafePointItem?>(null));
+        }
+        finally
+        {
+            Progress?.Invoke(this, new SafePointProgress(app.Name, reason, SafePointStage.Running));
+        }
+    }
+
+    /// <summary>En qué va: guardando el punto seguro o ya haciendo la acción.</summary>
+    public event EventHandler<SafePointProgress>? Progress;
+
+    // Nunca lanza: si la descarga falla, simplemente no hay instalador guardado
+    private async Task<SafePointItem?> DownloadAsync(string packageId, string version, string folder)
+    {
+        try
+        {
+            return await downloader.DownloadAsync(packageId, version, folder).ConfigureAwait(false) is { } installer
+                ? new SafePointItem(SafePointItemKind.Installer, Path.GetFileName(installer), installer, RequiresAdmin: false)
+                : null;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
             return null;
         }
     }

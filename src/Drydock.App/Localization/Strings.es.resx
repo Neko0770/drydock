@@ -584,4 +584,7 @@ Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
   <data name="UndoFailedFormat" xml:space="preserve">
     <value>{0}: no se ha podido deshacer.</value>
   </data>
+  <data name="SavingSafePointFormat" xml:space="preserve">
+    <value>Guardando un punto seguro de {0}…</value>
+  </data>
 </root>
