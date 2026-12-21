@@ -109,8 +109,8 @@ public sealed class SafePointService(
     {
         try
         {
-            return await downloader.DownloadAsync(packageId, version, folder, installer).ConfigureAwait(false) is { } installer
-                ? new SafePointItem(SafePointItemKind.Installer, Path.GetFileName(installer), installer, RequiresAdmin: false)
+            return await downloader.DownloadAsync(packageId, version, folder, installer).ConfigureAwait(false) is { } path
+                ? new SafePointItem(SafePointItemKind.Installer, Path.GetFileName(path), path, RequiresAdmin: false)
                 : null;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
