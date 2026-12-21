@@ -122,7 +122,7 @@ Cambios sobre la propuesta:
 - Al arrancar solo se borra lo caducado que no necesita administrador (para no pedir un UAC al abrir Drydock); lo de la máquina se borra con «Borrar ya».
 - Si una app sigue apareciendo como instalada después de desinstalarla, no se buscan sus residuos.
 
-### F4 — Puntos seguros (estado: implementada; falta compilar y probar)
+### F4 — Puntos seguros (estado: hecha; faltan los exámenes)
 Antes de desinstalar o actualizar, Drydock copia lo necesario para volver atrás (configuración, claves del registro, versión e instalador). Nada se mueve: el punto seguro es una copia. Mismo método de aprendizaje que en la F3.
 
 | Paso | Título | Ejecutor | Estado | Criterio de aceptación |
@@ -130,15 +130,15 @@ Antes de desinstalar o actualizar, Drydock copia lo necesario para volver atrás
 | F4-01 | Modelos en Core: `SafePoint`, sus elementos y qué se podrá deshacer (del todo, en parte o nada, con los motivos) | director | hecho | Tests |
 | F4-02 | Reglas en Core: qué guardar de cada app (configuración en AppData, sus claves, versión, instalador) y cuánto ocupa | director | hecho | Tests |
 | F4-03 | Guardar el punto seguro en disco (copiando, sin mover nada), reutilizando la exportación de claves de la cuarentena | director | hecho | Tests con carpetas y una clave temporales |
-| F4-04 | Guardar el instalador de la versión actual con WinGet si la app viene de WinGet | director | hecho (sin probar) | Prueba manual |
+| F4-04 | Guardar el instalador de la versión actual con WinGet si la app viene de WinGet | director | hecho | Prueba manual |
 | F4-05 | Punto seguro antes de cada desinstalación y actualización (también en lotes y en la cola) | director | hecho | Tests con fakes |
 | F4-EXa | Examen a mitad de fase (repasa lo fallado en F3-EX) | Angel | pendiente | 80 % o más |
-| F4-06 | Deshacer: restaurar la configuración y reinstalar la versión guardada | director | hecho (sin probar) | Prueba manual |
+| F4-06 | Deshacer: restaurar la configuración y reinstalar la versión guardada | director | hecho | Prueba manual |
 | F4-07 | Historial de acciones: desde ahí se deshace, avisando antes de si se podrá del todo, en parte o no | director | hecho | Tests |
-| F4-08 | Punto de restauración de Windows antes de los lotes (ajuste, activado por defecto) | director | hecho (sin probar) | Prueba manual |
+| F4-08 | Punto de restauración de Windows antes de los lotes (ajuste, activado por defecto) | director | hecho | Prueba manual |
 | F4-09 | Retención de los puntos seguros (la misma que la cuarentena) y espacio ocupado en Ajustes | director | hecho | Tests |
-| F4-10 | Interfaz: historial y «Deshacer» | director | hecho (sin probar) | Todo se puede usar con teclado y ratón |
-| F4-99 | Prueba manual de la fase | Angel | pendiente | Desinstalar y actualizar una app de prueba y deshacerlo |
+| F4-10 | Interfaz: historial y «Deshacer» | director | hecho | Todo se puede usar con teclado y ratón |
+| F4-99 | Prueba manual de la fase | Angel | hecho | Desinstalar y actualizar una app de prueba y deshacerlo |
 | F4-EX | Examen final de la fase 4 | Angel | pendiente | 80 % o más |
 
 Decisiones de Angel (2026-12-20):
@@ -180,3 +180,4 @@ Cada fase termina con su prueba manual (`F<N>-99`) y su examen (`F<N>-EX`). Las 
 - 2026-12-20: WG-01. Drydock fallaba al conectar con WinGet («Interface not registered»; no era por ser admin ni por la versión 1.30.320), mientras que Microsoft.WinGet.Client en PowerShell sí encuentra unas 36 actualizaciones. Ese módulo solo usa la librería en proceso como SYSTEM: con un usuario normal usa el servidor COM, crea los objetos con `Activator.CreateInstance` + `MarshalInterface<T>.FromAbi` y llama a `Connect()` y `FindPackages()` síncronos. Drydock hace ahora lo mismo; falta probarlo en Windows.
 - 2026-12-20: WG-02 a WG-05. El error real era 0x80073D54 («el proceso no tiene identidad de paquete»): Windows lee el .winmd de WinGet para pasar sus interfaces entre procesos y, sin paquete MSIX, no lo encontraba. Descartado: hilo (falla igual en STA y MTA), IID, permisos del servidor y la identidad como requisito para activar. El módulo de PowerShell lo resuelve con winrtact.dll; Drydock, copiando `Microsoft.Management.Deployment.winmd` y la librería oficial `Microsoft.Management.Deployment.dll` (x64) junto al .exe. Probado: 36 actualizaciones, como el módulo.
 - 2026-12-21: F4 implementada por Claude (un commit por paso, con tests en Core, Data y Windows), sin compilar. Falta compilar en Rider, la prueba manual F4-99 y los exámenes.
+- 2026-12-21: Angel compila y prueba la F4 (F4-99): todo bien tras los arreglos F4-11 a F4-15 (desinstalar sin esperar al instalador, punto de restauración solo en lotes, reinstalar con el mismo instalador y sacar de la cuarentena al deshacer).
