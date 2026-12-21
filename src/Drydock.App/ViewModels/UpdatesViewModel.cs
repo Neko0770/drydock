@@ -141,7 +141,13 @@ public sealed partial class UpdatesViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PauseText))]
+    [NotifyCanExecuteChangedFor(nameof(TogglePauseCommand))]
     public partial bool IsPaused { get; set; }
+
+    /// <summary>Queda algo en la cola por actualizar (si no, «Pausar» no tiene nada que pausar).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(TogglePauseCommand))]
+    public partial bool HasPendingItems { get; set; }
 
     public string PauseText => IsPaused ? Loc.QueueResume : Loc.QueuePause;
 
@@ -303,7 +309,10 @@ public sealed partial class UpdatesViewModel : ViewModelBase
     [RelayCommand]
     private void InstallWinGet() => _links.Open(UpdateCheckService.AppInstallerStoreUri);
 
-    [RelayCommand]
+    // Pausar solo si queda algo por hacer; reanudar siempre que esté en pausa
+    private bool CanTogglePause() => IsPaused || HasPendingItems;
+
+    [RelayCommand(CanExecute = nameof(CanTogglePause))]
     private Task TogglePauseAsync()
     {
         if (!IsPaused)
@@ -461,6 +470,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         QueueItems = items.Select(item => new QueueItemViewModel(item, Loc, this)).ToList();
         IsPaused = _queue.IsPaused;
         IsUpdating = items.Any(item => item.State == UpdateQueueState.Running);
+        HasPendingItems = items.Any(item => item.State is UpdateQueueState.Pending or UpdateQueueState.Running);
         if (!IsUpdating)
         {
             ProgressText = string.Empty;
