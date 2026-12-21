@@ -206,6 +206,8 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(SavingSafePointFormat),
         nameof(UndoNotReinstalledFormat),
         nameof(UndoLatestFormat),
+        nameof(UndoAlsoQuarantine),
+        nameof(HistoryCannotUndoFormat),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -808,4 +810,10 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>{0}: vuelta a instalar en su última versión (la que tenías ya no está).</summary>
     public string UndoLatestFormat => Get(nameof(UndoLatestFormat));
+
+    /// <summary>Lo que fue a la cuarentena al desinstalarla volverá primero a su sitio.</summary>
+    public string UndoAlsoQuarantine => Get(nameof(UndoAlsoQuarantine));
+
+    /// <summary>no se puede deshacer: {0}</summary>
+    public string HistoryCannotUndoFormat => Get(nameof(HistoryCannotUndoFormat));
 }

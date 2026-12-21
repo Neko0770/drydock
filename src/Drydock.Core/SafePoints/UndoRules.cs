@@ -53,6 +53,30 @@ public static class UndoRules
             && Assess(point).Level != UndoLevel.None;
     }
 
+    /// <summary>
+    /// Lo que se mandó a la cuarentena después de esta desinstalación (los residuos de la misma app, como mucho unas horas después).
+    /// Al deshacer la desinstalación se saca de la cuarentena antes de volver a instalar: así todo queda como estaba.
+    /// </summary>
+    public static IReadOnlyList<QuarantineEntry> QuarantineFor(HistoryEntry entry, IReadOnlyList<QuarantineEntry> quarantine)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(quarantine);
+        if (entry.Action != HistoryAction.Uninstall)
+        {
+            return [];
+        }
+
+        return quarantine
+            .Where(item => string.Equals(item.AppName, entry.AppName, StringComparison.OrdinalIgnoreCase)
+                && item.CreatedAt >= entry.At
+                && item.CreatedAt - entry.At <= QuarantineWindow)
+            .OrderBy(item => item.CreatedAt)
+            .ToList();
+    }
+
+    /// <summary>Cuánto después de desinstalar se considera que lo de la cuarentena viene de esa desinstalación.</summary>
+    public static readonly TimeSpan QuarantineWindow = TimeSpan.FromHours(6);
+
     /// <summary>¿Hay con qué volver a instalar la app al deshacer (instalador guardado o paquete de WinGet)?</summary>
     public static bool NeedsReinstall(SafePoint point)
     {

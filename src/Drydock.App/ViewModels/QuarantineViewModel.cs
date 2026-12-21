@@ -5,6 +5,7 @@ using Drydock.App.Services;
 using Drydock.Core.Apps;
 using Drydock.Core.Leftovers;
 using Drydock.Core.Quarantine;
+using Drydock.Core.SafePoints;
 using Drydock.Core.Settings;
 
 namespace Drydock.App.ViewModels;
@@ -138,6 +139,31 @@ public sealed partial class QuarantineViewModel : ViewModelBase
 
             var outcome = await _quarantine.QuarantineAsync(app.Name, selected, SimulationMode);
             StatusChanged?.Invoke(this, Describe(outcome, Loc.QuarantineDoneFormat, Loc.QuarantineFailedFormat));
+        }
+
+        await LoadAsync();
+    }
+
+    /// <summary>Lo de la cuarentena que viene de una desinstalación (para sacarlo al deshacerla).</summary>
+    public async Task<IReadOnlyList<QuarantineEntry>> FindForUndoAsync(HistoryEntry uninstall)
+    {
+        try
+        {
+            return UndoRules.QuarantineFor(uninstall, await _quarantine.LoadAsync());
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>Saca de la cuarentena varias entradas de una vez (al deshacer una desinstalación).</summary>
+    public async Task RestoreForUndoAsync(IReadOnlyList<QuarantineEntry> entries)
+    {
+        foreach (var entry in entries)
+        {
+            var outcome = await _quarantine.RestoreAsync(entry.Id);
+            StatusChanged?.Invoke(this, Describe(outcome, Loc.RestoreDoneFormat, Loc.RestoreFailedFormat));
         }
 
         await LoadAsync();

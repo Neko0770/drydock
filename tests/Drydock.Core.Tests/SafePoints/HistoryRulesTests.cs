@@ -1,3 +1,4 @@
+using Drydock.Core.Quarantine;
 using Drydock.Core.SafePoints;
 
 namespace Drydock.Core.Tests.SafePoints;
@@ -47,4 +48,19 @@ public class HistoryRulesTests
     [Fact]
     public void Updates_are_undone_by_reinstalling_the_old_version() =>
         Assert.True(UndoRules.NeedsReinstall(Point));
+
+    [Fact]
+    public void Undoing_an_uninstall_takes_its_leftovers_out_of_the_quarantine()
+    {
+        var uninstall = Entry(HistoryAction.Uninstall);
+        var mine = new QuarantineEntry(Guid.NewGuid(), "App", Now.AddSeconds(30), []);
+        var otherApp = new QuarantineEntry(Guid.NewGuid(), "Otra", Now.AddSeconds(30), []);
+        var before = new QuarantineEntry(Guid.NewGuid(), "App", Now.AddDays(-1), []);
+        var muchLater = new QuarantineEntry(Guid.NewGuid(), "App", Now.AddDays(2), []);
+
+        var found = UndoRules.QuarantineFor(uninstall, [mine, otherApp, before, muchLater]);
+
+        Assert.Equal(mine.Id, Assert.Single(found).Id);
+        Assert.Empty(UndoRules.QuarantineFor(Entry(HistoryAction.Update), [mine]));
+    }
 }

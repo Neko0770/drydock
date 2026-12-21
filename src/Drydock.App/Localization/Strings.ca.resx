@@ -558,7 +558,7 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
     <value>No es pot tornar a instal·lar: l'app no ve de WinGet i no hi ha instal·lador.</value>
   </data>
   <data name="UndoLimitMsix" xml:space="preserve">
-    <value>És una app de la Store: torna en la seva última versió, mai en una d'anterior.</value>
+    <value>És una app de la Store: no es pot tornar a una versió anterior (si es va desinstal·lar, torna en l'última).</value>
   </data>
   <data name="UndoLimitNoConfiguration" xml:space="preserve">
     <value>No es va guardar configuració (no se'n va trobar cap).</value>
@@ -592,5 +592,11 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
   </data>
   <data name="UndoLatestFormat" xml:space="preserve">
     <value>{0}: tornada a instal·lar en la seva última versió (la que tenies ja no hi és).</value>
+  </data>
+  <data name="UndoAlsoQuarantine" xml:space="preserve">
+    <value>El que va anar a la quarantena en desinstal·lar-la tornarà primer al seu lloc.</value>
+  </data>
+  <data name="HistoryCannotUndoFormat" xml:space="preserve">
+    <value>no es pot desfer: {0}</value>
   </data>
 </root>

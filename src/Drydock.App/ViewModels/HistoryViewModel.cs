@@ -41,6 +41,12 @@ public sealed partial class HistoryEntryViewModel(HistoryEntry entry, bool canUn
             {
                 text += " · " + loc.HistoryUndone;
             }
+            else if (!canUndo && entry.SafePoint is { } point && entry.Outcome is HistoryOutcome.Completed or HistoryOutcome.RebootRequired
+                && UndoRules.Assess(point) is { Level: UndoLevel.None, Limits.Count: > 0 } assessment)
+            {
+                // Que se vea por qué no hay botón «Deshacer» (por ejemplo, una app de la Store actualizada)
+                text += " · " + loc.Format(loc.HistoryCannotUndoFormat, owner.LimitText(MainLimit(assessment.Limits)));
+            }
             else if (entry.Action != HistoryAction.Undo && entry.Outcome is HistoryOutcome.Completed or HistoryOutcome.RebootRequired && entry.SafePoint is null)
             {
                 text += " · " + loc.HistoryNoSafePoint;
@@ -52,6 +58,10 @@ public sealed partial class HistoryEntryViewModel(HistoryEntry entry, bool canUn
 
     [RelayCommand]
     private Task UndoAsync() => owner.UndoAsync(entry);
+
+    // El motivo que más explica por qué no se puede: no poder reinstalar pesa más que no tener configuración
+    private static UndoLimit MainLimit(IReadOnlyList<UndoLimit> limits) =>
+        limits.FirstOrDefault(limit => limit is UndoLimit.MsixNoOldVersions or UndoLimit.CannotReinstall or UndoLimit.UnknownVersion, limits[0]);
 }
 
 /// <summary>
@@ -61,14 +71,16 @@ public sealed partial class HistoryEntryViewModel(HistoryEntry entry, bool canUn
 public sealed partial class HistoryViewModel : ViewModelBase
 {
     private readonly SafePointService _safePoints;
+    private readonly QuarantineViewModel _quarantine;
     private readonly ISettingsStore _settings;
     private readonly IDialogService _dialogs;
     private readonly TimeProvider _time;
     private readonly bool _initialized;
     private long _totalBytes;
 
-    public HistoryViewModel(SafePointService safePoints, ISettingsStore settings, IDialogService dialogs, Localizer localizer, TimeProvider time)
+    public HistoryViewModel(SafePointService safePoints, QuarantineViewModel quarantine, ISettingsStore settings, IDialogService dialogs, Localizer localizer, TimeProvider time)
     {
+        _quarantine = quarantine;
         _safePoints = safePoints;
         _settings = settings;
         _dialogs = dialogs;
@@ -152,7 +164,16 @@ public sealed partial class HistoryViewModel : ViewModelBase
 
         var assessment = UndoRules.Assess(point);
         var level = assessment.Level == UndoLevel.Full ? Loc.UndoLevelFull : Loc.UndoLevelPartial;
-        var limits = string.Join("\n", assessment.Limits.Select(limit => "• " + LimitText(limit)));
+        var lines = assessment.Limits.Select(limit => "• " + LimitText(limit)).ToList();
+
+        // Lo que se mandó a la cuarentena al desinstalar vuelve a su sitio antes de reinstalar: así todo queda como estaba
+        var quarantined = await _quarantine.FindForUndoAsync(entry);
+        if (quarantined.Count > 0)
+        {
+            lines.Add("• " + Loc.UndoAlsoQuarantine);
+        }
+
+        var limits = string.Join("\n", lines);
         var confirmed = await _dialogs.ConfirmAsync(
             Loc.ConfirmUndoTitle,
             Loc.Format(Loc.ConfirmUndoMessageFormat, entry.AppName, level),
@@ -165,6 +186,11 @@ public sealed partial class HistoryViewModel : ViewModelBase
         }
 
         StatusChanged?.Invoke(this, Loc.Format(Loc.UndoingFormat, entry.AppName));
+        if (quarantined.Count > 0)
+        {
+            await _quarantine.RestoreForUndoAsync(quarantined);
+        }
+
         var result = await _safePoints.UndoAsync(entry.Id, Retention);
         StatusChanged?.Invoke(this, result.Outcome switch
         {
@@ -189,7 +215,8 @@ public sealed partial class HistoryViewModel : ViewModelBase
 
     private int? Retention => _settings.Load().QuarantineRetentionDays;
 
-    private string LimitText(UndoLimit limit) => limit switch
+    /// <summary>El motivo de un límite, en el idioma actual.</summary>
+    public string LimitText(UndoLimit limit) => limit switch
     {
         UndoLimit.UnknownVersion => Loc.UndoLimitUnknownVersion,
         UndoLimit.InstallerNotSaved => Loc.UndoLimitInstallerNotSaved,
