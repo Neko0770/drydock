@@ -1,3 +1,5 @@
+using Drydock.Core.Updates;
+
 namespace Drydock.Core.SafePoints;
 
 /// <summary>Qué iba a hacer Drydock cuando guardó el punto seguro.</summary>
@@ -30,6 +32,7 @@ public sealed record SafePointItem(SafePointItemKind Kind, string OriginalPath, 
 /// <param name="Version">La versión que había; sin ella no se sabe a qué volver.</param>
 /// <param name="WinGetPackageId">Su paquete de WinGet, si lo tiene: sirve para volver a descargar esa versión.</param>
 /// <param name="IsMsix">Es un paquete MSIX (Store): Windows no deja instalar versiones anteriores.</param>
+/// <param name="Installer">Con qué instalador estaba instalada: al volver a instalarla se usa el mismo.</param>
 /// <param name="SkippedMachineItems">Configuración de toda la máquina (ProgramData, HKLM) que no se ha copiado: ver <see cref="SafePointPlanner"/>.</param>
 public sealed record SafePoint(
     Guid Id,
@@ -41,7 +44,8 @@ public sealed record SafePoint(
     SafePointReason Reason,
     DateTimeOffset CreatedAt,
     IReadOnlyList<SafePointItem> Items,
-    int SkippedMachineItems = 0);
+    int SkippedMachineItems = 0,
+    InstallerChoice? Installer = null);
 
 /// <summary>Hasta dónde se puede deshacer.</summary>
 public enum UndoLevel

@@ -35,4 +35,10 @@ public sealed record WinGetPackageInfo
     public string? ReleaseNotes { get; init; }
 
     public string? ReleaseNotesUrl { get; init; }
+
+    /// <summary>Con qué tipo de instalador se instaló (<c>exe</c>, <c>msi</c>, <c>nullsoft</c>…), si WinGet lo sabe.</summary>
+    public string? InstallerType { get; init; }
+
+    /// <summary>Para quién se instaló (<c>user</c> o <c>machine</c>), si WinGet lo sabe.</summary>
+    public string? InstalledScope { get; init; }
 }

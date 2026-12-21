@@ -97,8 +97,11 @@ public sealed class WinGetPackageCatalog : Drydock.Core.Updates.IPackageCatalog 
             }
         }
 
+        var (installerType, scope) = WinGetInstallerChoice.Read(installed);
         return new WinGetPackageInfo
         {
+            InstallerType = installerType,
+            InstalledScope = scope,
             Id = package.Id,
             Name = package.Name,
             CatalogName = available.PackageCatalog?.Info?.Name ?? "winget",

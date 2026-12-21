@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Drydock.Core.SafePoints;
+using Drydock.Core.Updates;
 using Microsoft.Management.Deployment;
 
 namespace Drydock.Windows.WinGet;
@@ -13,10 +14,10 @@ public sealed class WinGetInstallerDownloader : IInstallerDownloader
     // Lo que WinGet deja junto al instalador y no es el instalador
     private static readonly string[] NotInstallers = [".yaml", ".yml", ".json", ".txt"];
 
-    public Task<string?> DownloadAsync(string packageId, string version, string folder, CancellationToken cancellationToken = default) =>
-        Task.Run(() => RunAsync(packageId, version, folder, cancellationToken), cancellationToken);
+    public Task<string?> DownloadAsync(string packageId, string version, string folder, InstallerChoice? installer, CancellationToken cancellationToken = default) =>
+        Task.Run(() => RunAsync(packageId, version, folder, installer, cancellationToken), cancellationToken);
 
-    private static async Task<string?> RunAsync(string packageId, string version, string folder, CancellationToken cancellationToken)
+    private static async Task<string?> RunAsync(string packageId, string version, string folder, InstallerChoice? installer, CancellationToken cancellationToken)
     {
         try
         {
@@ -33,6 +34,9 @@ public sealed class WinGetInstallerDownloader : IInstallerDownloader
             options.PackageVersionId = versionId;
             options.DownloadDirectory = folder;
             options.AcceptPackageAgreements = true; // El usuario ya aceptó desinstalar o actualizar esta app
+
+            // El mismo instalador con el que está instalada: con otro, al reinstalar saldría otra app
+            WinGetInstallerChoice.Apply(installer, type => options.InstallerType = type, scope => options.Scope = scope);
 
             var result = await manager.DownloadPackageAsync(package, options).AsTask(cancellationToken);
             if (result.Status != DownloadResultStatus.Ok)

@@ -1,5 +1,6 @@
 using Drydock.Core.Apps;
 using Drydock.Core.Leftovers;
+using Drydock.Core.Updates;
 
 namespace Drydock.Core.SafePoints;
 
@@ -83,10 +84,10 @@ public sealed class SafePointService(
             var package = app.Source == AppSource.Msix ? null : links.PackageFor(app);
             var version = package?.InstalledVersion ?? app.Version;
             var installer = package is not null && !string.IsNullOrWhiteSpace(version)
-                ? DownloadAsync(package.PackageId, version, Path.Combine(files.FolderFor(id), "installer"))
+                ? DownloadAsync(package.PackageId, version, Path.Combine(files.FolderFor(id), "installer"), package.Installer)
                 : Task.FromResult<SafePointItem?>(null);
 
-            var point = new SafePoint(id, app.Id, app.Name, version, package?.PackageId, app.Source == AppSource.Msix, reason, time.GetUtcNow(), items, plan.SkippedMachineItems);
+            var point = new SafePoint(id, app.Id, app.Name, version, package?.PackageId, app.Source == AppSource.Msix, reason, time.GetUtcNow(), items, plan.SkippedMachineItems, package?.Installer);
             return new PendingSafePoint(point, installer);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
@@ -104,11 +105,11 @@ public sealed class SafePointService(
     public event EventHandler<SafePointProgress>? Progress;
 
     // Nunca lanza: si la descarga falla, simplemente no hay instalador guardado
-    private async Task<SafePointItem?> DownloadAsync(string packageId, string version, string folder)
+    private async Task<SafePointItem?> DownloadAsync(string packageId, string version, string folder, InstallerChoice? installer)
     {
         try
         {
-            return await downloader.DownloadAsync(packageId, version, folder).ConfigureAwait(false) is { } installer
+            return await downloader.DownloadAsync(packageId, version, folder, installer).ConfigureAwait(false) is { } installer
                 ? new SafePointItem(SafePointItemKind.Installer, Path.GetFileName(installer), installer, RequiresAdmin: false)
                 : null;
         }

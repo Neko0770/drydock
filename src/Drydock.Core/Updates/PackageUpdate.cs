@@ -13,8 +13,17 @@ public enum PackageMatchKind
     NameAndPublisher,
 }
 
-/// <summary>Qué paquete de WinGet es una app instalada, y qué versión cree WinGet que tiene.</summary>
-public sealed record PackageLink(string AppId, string PackageId, string? InstalledVersion);
+/// <summary>Qué paquete de WinGet es una app instalada, qué versión cree WinGet que tiene y cómo se instaló.</summary>
+/// <param name="Installer">El tipo de instalador y para quién: al volver a instalarla hay que usar el mismo, o sale otra app.</param>
+public sealed record PackageLink(string AppId, string PackageId, string? InstalledVersion, InstallerChoice? Installer = null);
+
+/// <summary>
+/// Qué instalador de un paquete hay que usar. Un paquete de WinGet puede tener varios (por ejemplo, 7-Zip tiene un .exe y un .msi):
+/// cada uno registra la app a su manera, y con otro distinto aparece como una app diferente.
+/// </summary>
+/// <param name="InstallerType">Como lo escribe WinGet: <c>exe</c>, <c>msi</c>, <c>wix</c>, <c>nullsoft</c>, <c>inno</c>, <c>burn</c>…</param>
+/// <param name="Scope"><c>user</c> o <c>machine</c>.</param>
+public sealed record InstallerChoice(string? InstallerType, string? Scope);
 
 /// <summary>Una actualización que se puede ofrecer al usuario.</summary>
 public sealed record PackageUpdate

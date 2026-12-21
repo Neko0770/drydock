@@ -70,7 +70,11 @@ public static class UpdateFinder
             .DistinctBy(package => package.Id, StringComparer.OrdinalIgnoreCase)
             .Select(package => (package, match: matcher.Find(package)))
             .Where(pair => pair.match.App is not null && pair.match.Kind != PackageMatchKind.None)
-            .Select(pair => new PackageLink(pair.match.App!.Id, pair.package.Id, KnownVersion(pair.package.InstalledVersion)))
+            .Select(pair => new PackageLink(
+                pair.match.App!.Id,
+                pair.package.Id,
+                KnownVersion(pair.package.InstalledVersion),
+                pair.package.InstallerType is null && pair.package.InstalledScope is null ? null : new InstallerChoice(pair.package.InstallerType, pair.package.InstalledScope)))
             .ToList();
     }
 

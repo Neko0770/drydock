@@ -2,6 +2,7 @@ using Drydock.Core.Apps;
 using Drydock.Core.Leftovers;
 using Drydock.Core.SafePoints;
 using Drydock.Core.Tests.Quarantine;
+using Drydock.Core.Updates;
 
 namespace Drydock.Core.Tests.Fakes;
 
@@ -44,9 +45,12 @@ internal sealed class FakeDownloader(bool works = true) : IInstallerDownloader
 {
     public List<(string PackageId, string Version)> Calls { get; } = [];
 
-    public Task<string?> DownloadAsync(string packageId, string version, string folder, CancellationToken cancellationToken = default)
+    public List<InstallerChoice?> Installers { get; } = [];
+
+    public Task<string?> DownloadAsync(string packageId, string version, string folder, InstallerChoice? installer, CancellationToken cancellationToken = default)
     {
         Calls.Add((packageId, version));
+        Installers.Add(installer);
         return Task.FromResult(works ? $@"{folder}\setup.exe" : null);
     }
 }

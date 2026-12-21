@@ -189,4 +189,17 @@ public class SafePointServiceTests
         Assert.Equal("Acme.Player", _links.PackageFor(Acme)?.PackageId);
         Assert.Equal("acme", _links.AppFor("acme.player")?.Id);
     }
+
+    [Fact]
+    public async Task The_same_installer_type_is_kept_to_install_it_again()
+    {
+        // 7-Zip tiene un .exe y un .msi: con el otro saldría como una app distinta
+        var exe = new InstallerChoice("exe", "machine");
+        _links.SetLinks([new PackageLink("acme", "Acme.Player", "1.2.0", exe)]);
+
+        var point = await _service.CreateAsync(Acme, SafePointReason.Uninstall);
+
+        Assert.Equal(exe, point?.Installer);
+        Assert.Equal(exe, Assert.Single(_downloader.Installers));
+    }
 }

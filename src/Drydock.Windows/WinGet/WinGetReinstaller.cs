@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Drydock.Core.SafePoints;
+using Drydock.Core.Updates;
 using Microsoft.Management.Deployment;
 
 namespace Drydock.Windows.WinGet;
@@ -28,7 +29,7 @@ public sealed class WinGetReinstaller(string safePointsRoot) : IAppReinstaller
 
         // 1) WinGet con la versión exacta
         if (point.WinGetPackageId is { } packageId && exact is not null
-            && await WithWinGetAsync(packageId, exact, cancellationToken) is { } outcome)
+            && await WithWinGetAsync(packageId, exact, point.Installer, cancellationToken) is { } outcome)
         {
             return outcome;
         }
@@ -41,7 +42,7 @@ public sealed class WinGetReinstaller(string safePointsRoot) : IAppReinstaller
         }
 
         // 3) Al deshacer una desinstalación, la última versión de WinGet: mejor que quedarse sin la app
-        return await WithWinGetAsync(id, version: null, cancellationToken) switch
+        return await WithWinGetAsync(id, version: null, point.Installer, cancellationToken) switch
         {
             ReinstallOutcome.Completed => ReinstallOutcome.CompletedLatest,
             { } other => other,
@@ -51,7 +52,7 @@ public sealed class WinGetReinstaller(string safePointsRoot) : IAppReinstaller
 
     // null = WinGet no tiene esa versión (o no responde): se prueba con el instalador guardado
     // version null = la última del catálogo
-    private static async Task<ReinstallOutcome?> WithWinGetAsync(string packageId, string? version, CancellationToken cancellationToken)
+    private static async Task<ReinstallOutcome?> WithWinGetAsync(string packageId, string? version, InstallerChoice? installer, CancellationToken cancellationToken)
     {
         try
         {
@@ -74,6 +75,8 @@ public sealed class WinGetReinstaller(string safePointsRoot) : IAppReinstaller
                 options.Force = true; // Para volver a una versión anterior a la que hay instalada
             }
 
+            // El mismo instalador con el que estaba instalada (7-Zip tiene .exe y .msi: con el otro sale otra app)
+            WinGetInstallerChoice.Apply(installer, type => options.InstallerType = type, scope => options.PackageInstallScope = scope);
             options.PackageInstallMode = PackageInstallMode.Silent;
             options.AcceptPackageAgreements = true; // El usuario lo acepta al confirmar «Deshacer»
 
