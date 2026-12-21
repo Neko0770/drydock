@@ -149,6 +149,7 @@ Decisiones de Angel (2026-12-20):
 Cambios sobre la propuesta (Claude, 2026-12-21):
 - Solo se copia la configuración del usuario (AppData y `HKCU`). La de toda la máquina (ProgramData, `HKLM`) se cuenta y deja el punto seguro en «en parte»: devolverla necesitaría el helper elevado y guardar la copia en una carpeta solo de administradores; además, la vuelve a crear el instalador.
 - El instalador se guarda de las apps que WinGet conoce (tengan actualización o no; F4-13). Al deshacer una desinstalación, si esa versión ya no está, se instala la última, también en las de la Store. Si no se puede reinstalar, Drydock no lo da por deshecho.
+- Al deshacer una desinstalación, primero se saca de la cuarentena lo que se quitó al desinstalar (F4-15). Se reinstala con el mismo tipo de instalador con el que estaba (F4-14: 7-Zip tiene .exe y .msi y con el otro salía otra app).
 - Si el punto seguro falla, la acción sigue igual y el historial dice «sin punto seguro».
 - Deshacer: primero WinGet con esa versión (`--force`); si ya no está, se abre el instalador guardado con su interfaz normal.
 - El historial se guarda en `history.json` (con los puntos seguros dentro), como la cuarentena, y está en Ajustes.
@@ -157,6 +158,7 @@ Cambios sobre la propuesta (Claude, 2026-12-21):
 ### F5 — Último uso y extras (estado: pendiente)
 - Último uso combinando UserAssist, BAM, Prefetch y el registro propio de Drydock (dato aproximado, con su fuente).
 - Apps olvidadas, gestor de inicio, exportar/importar la lista (compatible con `winget import`) e historial de acciones.
+- Idea de Angel (2026-12-21): al actualizar, si el instalador quita el acceso directo del escritorio (pasa con Blender), volver a crearlo apuntando a la versión nueva y, si se puede, en la misma posición del escritorio.
 
 ### F6 — Distribución (estado: pendiente)
 - Instalador y versión portable con Velopack, publicados como release de GitHub al crear una etiqueta `vX.Y.Z`.
