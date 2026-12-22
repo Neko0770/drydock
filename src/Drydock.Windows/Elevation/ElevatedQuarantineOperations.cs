@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO.Pipes;
 using Drydock.Core.LastUse;
 using Drydock.Core.Quarantine;
+using Drydock.Core.Startup;
 using Drydock.Core.SafePoints;
 
 namespace Drydock.Windows.Elevation;
@@ -14,6 +15,20 @@ namespace Drydock.Windows.Elevation;
 /// </summary>
 public sealed class ElevatedQuarantineOperations : IQuarantineOperations, IRestorePointCreator
 {
+    /// <summary>Activa o desactiva un programa de inicio de toda la máquina (un UAC).</summary>
+    public async Task<StartupChangeResult> ChangeStartupAsync(StartupChange change, CancellationToken cancellationToken = default)
+    {
+        var (response, cancelled, error) = await SendAsync(new ElevationRequest([], StartupChange: change), cancellationToken);
+        if (cancelled)
+        {
+            return new StartupChangeResult(false, Cancelled: true);
+        }
+
+        return response is null
+            ? new StartupChangeResult(false, Error: error ?? "El helper no contestó.")
+            : new StartupChangeResult(response.StartupError is null, Error: response.StartupError);
+    }
+
     /// <summary>Lee como administrador el último uso preciso (Prefetch y BAM). <c>null</c> si el usuario dijo que no al UAC o falló.</summary>
     public async Task<IReadOnlyList<LastUseSignal>?> ReadLastUseAsync(string sid, CancellationToken cancellationToken = default)
     {

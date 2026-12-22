@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Drydock.Core.LastUse;
 using Drydock.Core.Quarantine;
+using Drydock.Core.Startup;
 
 namespace Drydock.Windows.Elevation;
 
@@ -11,10 +12,11 @@ namespace Drydock.Windows.Elevation;
 /// un punto de restauración de Windows. Nada más.
 /// </summary>
 /// <param name="LastUseSid">Si no es null, leer también el último uso preciso (Prefetch y el BAM de este usuario).</param>
-public sealed record ElevationRequest(List<QuarantineOperation> Operations, string? RestorePointDescription = null, string? LastUseSid = null);
+/// <param name="StartupChange">Activar o desactivar un programa de inicio de toda la máquina.</param>
+public sealed record ElevationRequest(List<QuarantineOperation> Operations, string? RestorePointDescription = null, string? LastUseSid = null, StartupChange? StartupChange = null);
 
 /// <summary>Lo que contesta el helper: el resultado de cada operación.</summary>
-public sealed record ElevationResponse(List<QuarantineOperationResult> Results, bool? RestorePointCreated = null, string? RestorePointError = null, List<LastUseSignal>? LastUse = null);
+public sealed record ElevationResponse(List<QuarantineOperationResult> Results, bool? RestorePointCreated = null, string? RestorePointError = null, List<LastUseSignal>? LastUse = null, string? StartupError = null);
 
 /// <summary>
 /// Mensajes por la tubería (named pipe): 4 bytes con la longitud y luego el JSON.

@@ -1,16 +1,19 @@
 using System.IO.Pipes;
 using Drydock.Core.LastUse;
 using Drydock.Core.Quarantine;
+using Drydock.Core.Startup;
 using Drydock.Core.SafePoints;
 using Drydock.Windows.Elevation;
 using Drydock.Windows.LastUse;
 using Drydock.Windows.Leftovers;
 using Drydock.Windows.Quarantine;
+using Drydock.Windows.Startup;
 
 // Drydock.Elevator: el helper que hace, como administrador, lo que la app no puede hacer sin serlo.
 // Solo sabe hacer dos cosas: las operaciones de cuarentena de la lista cerrada (mover, restaurar, borrar),
 // cada una comprobada otra vez aquí con QuarantineRules.Validate antes de tocar nada, y pedir a Windows
-// un punto de restauración (con la descripción limpiada otra vez aquí), y leer el último uso preciso (solo lectura).
+// un punto de restauración (con la descripción limpiada otra vez aquí), leer el último uso preciso (solo lectura)
+// y activar o desactivar un programa de inicio de toda la máquina (con el nombre comprobado otra vez aquí).
 // Lo arranca la app con UAC y le habla por una tubería con un nombre aleatorio; contesta una vez y se cierra.
 
 const int Ok = 0;
@@ -57,7 +60,16 @@ try
         lastUse = [.. PrefetchReader.Read(), .. BamReader.Read(sid)];
     }
 
-    await PipeMessages.WriteResponseAsync(pipe, new ElevationResponse([.. results], restorePointCreated, restorePointError, lastUse), timeout.Token);
+    // Gestor de inicio: solo activar o desactivar, con el nombre comprobado otra vez aquí
+    string? startupError = null;
+    if (request.StartupChange is { } startup)
+    {
+        startupError = StartupRules.IsMachine(startup.Location)
+            ? StartupRegistry.Apply(startup, DateTimeOffset.UtcNow)
+            : "El helper solo cambia lo de toda la máquina.";
+    }
+
+    await PipeMessages.WriteResponseAsync(pipe, new ElevationResponse([.. results], restorePointCreated, restorePointError, lastUse, startupError), timeout.Token);
     return Ok;
 }
 catch (Exception exception) when (exception is IOException or OperationCanceledException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException or System.Text.Json.JsonException)
