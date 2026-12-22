@@ -155,20 +155,20 @@ Cambios sobre la propuesta (Claude, 2026-12-21):
 - El historial se guarda en `history.json` (con los puntos seguros dentro), como la cuarentena, y está en Ajustes.
 - El punto de restauración lo crea el helper elevado con `Checkpoint-Computer` (un UAC más antes del lote), solo para lotes de 2 apps o más: Windows tarda alrededor de un minuto y una sola app ya tiene su punto seguro (Angel, 2026-12-21: con una app tardaba 1 min y medio en desinstalar).
 
-### F5 — Último uso y extras (estado: en curso)
+### F5 — Último uso y extras (estado: implementada; falta compilar y probar)
 Drydock sabe cuándo se usó cada app por última vez (aproximado, con su fuente), enseña las olvidadas, gestiona los programas que arrancan con Windows, exporta e importa la lista de apps y mantiene los accesos directos del escritorio al actualizar.
 
 | Paso | Título | Ejecutor | Estado | Criterio de aceptación |
 |------|--------|----------|--------|------------------------|
-| F5-01 | Último uso en Core: señales (UserAssist, BAM, Prefetch, Drydock), cruce con cada app y la más reciente gana | director | pendiente | Tests |
-| F5-02 | Leer UserAssist y BAM sin administrador, y apuntar cuándo abre Drydock cada app | director | pendiente | Prueba manual |
-| F5-03 | Último uso preciso: Prefetch con el helper elevado, un UAC por sesión (ajuste, desactivado por defecto) | director | pendiente | Prueba manual |
-| F5-04 | Apps olvidadas (sin uso en 90 días, por tamaño) y ordenar por último uso | director | pendiente | Tests |
-| F5-05 | Gestor de inicio: leer lo que arranca con Windows (Run de usuario y de máquina, carpetas de Inicio) y si está activado | director | pendiente | Tests |
-| F5-06 | Gestor de inicio: activar y desactivar como el Administrador de tareas (lo de la máquina, con el helper) | director | pendiente | Prueba manual |
-| F5-07 | Exportar e importar la lista de apps en el formato de `winget export` | director | pendiente | Tests |
-| F5-08 | Acceso directo del escritorio: si al actualizar desaparece, volver a crearlo apuntando a la versión nueva | director | pendiente | Prueba manual |
-| F5-09 | Interfaz: último uso en los detalles, filtro «Olvidadas», inicio de Windows, exportar e importar | director | pendiente | Todo se puede usar con teclado y ratón |
+| F5-01 | Último uso en Core: señales (UserAssist, BAM, Prefetch, Drydock), cruce con cada app y la más reciente gana | director | hecho | Tests |
+| F5-02 | Leer UserAssist y BAM sin administrador, y apuntar cuándo abre Drydock cada app | director | hecho (sin probar) | Prueba manual |
+| F5-03 | Último uso preciso: Prefetch con el helper elevado, un UAC por sesión (ajuste, desactivado por defecto) | director | hecho (sin probar) | Prueba manual |
+| F5-04 | Apps olvidadas (sin uso en 90 días, por tamaño) y ordenar por último uso | director | hecho | Tests |
+| F5-05 | Gestor de inicio: leer lo que arranca con Windows (Run de usuario y de máquina, carpetas de Inicio) y si está activado | director | hecho | Tests |
+| F5-06 | Gestor de inicio: activar y desactivar como el Administrador de tareas (lo de la máquina, con el helper) | director | hecho (sin probar) | Prueba manual |
+| F5-07 | Exportar e importar la lista de apps en el formato de `winget export` | director | hecho | Tests |
+| F5-08 | Acceso directo del escritorio: si al actualizar desaparece, volver a crearlo apuntando a la versión nueva | director | hecho (sin probar) | Prueba manual |
+| F5-09 | Interfaz: último uso en los detalles, filtro «Olvidadas», inicio de Windows, exportar e importar | director | hecho (sin probar) | Todo se puede usar con teclado y ratón |
 | F5-99 | Prueba manual de la fase | Angel | pendiente | El último uso tiene sentido, se puede desactivar un programa de inicio y volver a activarlo, y la lista exportada se importa con `winget import` |
 | F5-EX | Examen de la fase 5 (repasa lo fallado en F4-EX) | Angel | pendiente | 80 % o más |
 
@@ -202,3 +202,4 @@ Cada fase termina con su prueba manual (`F<N>-99`) y su examen (`F<N>-EX`). Las 
 - 2026-12-20: WG-02 a WG-05. El error real era 0x80073D54 («el proceso no tiene identidad de paquete»): Windows lee el .winmd de WinGet para pasar sus interfaces entre procesos y, sin paquete MSIX, no lo encontraba. Descartado: hilo (falla igual en STA y MTA), IID, permisos del servidor y la identidad como requisito para activar. El módulo de PowerShell lo resuelve con winrtact.dll; Drydock, copiando `Microsoft.Management.Deployment.winmd` y la librería oficial `Microsoft.Management.Deployment.dll` (x64) junto al .exe. Probado: 36 actualizaciones, como el módulo.
 - 2026-12-21: F4 implementada por Claude (un commit por paso, con tests en Core, Data y Windows), sin compilar. Falta compilar en Rider, la prueba manual F4-99 y los exámenes.
 - 2026-12-21: Angel compila y prueba la F4 (F4-99): todo bien tras los arreglos F4-11 a F4-15 (desinstalar sin esperar al instalador, punto de restauración solo en lotes, reinstalar con el mismo instalador y sacar de la cuarentena al deshacer).
+- 2026-12-22: examen de la F4 (7/12). F5 implementada por Claude entera, sin compilar: último uso (UserAssist, BAM, Prefetch preciso con un UAC por sesión, lo que abre Drydock), olvidadas, gestor de inicio (solo activar y desactivar), exportar e importar la lista y acceso directo del escritorio tras actualizar.
