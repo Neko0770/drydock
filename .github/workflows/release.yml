@@ -41,12 +41,12 @@ jobs:
           dotnet publish src/Drydock.App/Drydock.App.csproj -c Release -r win-x64 --self-contained -p:Version=${{ env.VERSION }} -o publish
           dotnet publish src/Drydock.Elevator/Drydock.Elevator.csproj -c Release -r win-x64 --self-contained -p:Version=${{ env.VERSION }} -o publish
 
-      # Notas de la versión: docs/releases/X.Y.Z.md si existe. Para que una versión sea obligatoria,
+      # Notas de la versión: docs/notas-version/X.Y.Z.md si existe. Para que una versión sea obligatoria,
       # sus notas llevan la marca <!-- drydock:obligatoria --> (SelfUpdateRules en Core)
       - name: Notas de la versión
         shell: pwsh
         run: |
-          $notes = "docs/releases/${{ env.VERSION }}.md"
+          $notes = "docs/notas-version/${{ env.VERSION }}.md"
           if (-not (Test-Path $notes)) {
             "Drydock ${{ env.VERSION }}. Los cambios están en el plan del proyecto (docs/PLAN.md)." | Out-File -FilePath release-notes.md -Encoding utf8
           } else {

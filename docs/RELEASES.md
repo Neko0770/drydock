@@ -2,7 +2,7 @@
 
 Las versiones se publican solas con el workflow `.github/workflows/release.yml` (Velopack).
 
-1. Escribe las notas en `docs/releases/X.Y.Z.md` (opcional; si no hay, se ponen unas genéricas).
+1. Escribe las notas en `docs/notas-version/X.Y.Z.md` (opcional; si no hay, se ponen unas genéricas).
 2. Si la versión tiene que instalarse sí o sí (por ejemplo, un arreglo de seguridad), añade a las notas esta línea,
    que en GitHub no se ve:
 
