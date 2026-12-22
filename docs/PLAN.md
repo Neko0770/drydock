@@ -122,7 +122,7 @@ Cambios sobre la propuesta:
 - Al arrancar solo se borra lo caducado que no necesita administrador (para no pedir un UAC al abrir Drydock); lo de la máquina se borra con «Borrar ya».
 - Si una app sigue apareciendo como instalada después de desinstalarla, no se buscan sus residuos.
 
-### F4 — Puntos seguros (estado: hecha; faltan los exámenes)
+### F4 — Puntos seguros (estado: hecha)
 Antes de desinstalar o actualizar, Drydock copia lo necesario para volver atrás (configuración, claves del registro, versión e instalador). Nada se mueve: el punto seguro es una copia. Mismo método de aprendizaje que en la F3.
 
 | Paso | Título | Ejecutor | Estado | Criterio de aceptación |
@@ -132,14 +132,14 @@ Antes de desinstalar o actualizar, Drydock copia lo necesario para volver atrás
 | F4-03 | Guardar el punto seguro en disco (copiando, sin mover nada), reutilizando la exportación de claves de la cuarentena | director | hecho | Tests con carpetas y una clave temporales |
 | F4-04 | Guardar el instalador de la versión actual con WinGet si la app viene de WinGet | director | hecho | Prueba manual |
 | F4-05 | Punto seguro antes de cada desinstalación y actualización (también en lotes y en la cola) | director | hecho | Tests con fakes |
-| F4-EXa | Examen a mitad de fase (repasa lo fallado en F3-EX) | Angel | pendiente | 80 % o más |
+| F4-EXa | Examen a mitad de fase (repasa lo fallado en F3-EX) | Angel | hecho | Junto con F4-EX |
 | F4-06 | Deshacer: restaurar la configuración y reinstalar la versión guardada | director | hecho | Prueba manual |
 | F4-07 | Historial de acciones: desde ahí se deshace, avisando antes de si se podrá del todo, en parte o no | director | hecho | Tests |
 | F4-08 | Punto de restauración de Windows antes de los lotes (ajuste, activado por defecto) | director | hecho | Prueba manual |
 | F4-09 | Retención de los puntos seguros (la misma que la cuarentena) y espacio ocupado en Ajustes | director | hecho | Tests |
 | F4-10 | Interfaz: historial y «Deshacer» | director | hecho | Todo se puede usar con teclado y ratón |
 | F4-99 | Prueba manual de la fase | Angel | hecho | Desinstalar y actualizar una app de prueba y deshacerlo |
-| F4-EX | Examen final de la fase 4 | Angel | pendiente | 80 % o más |
+| F4-EX | Examen final de la fase 4 | Angel | hecho | Resultado en el baúl (7/12); lo fallado vuelve a salir en la F5 |
 
 Decisiones de Angel (2026-12-20):
 1. El instalador se guarda siempre, pero solo durante el tiempo de retención; luego se borra con el resto del punto seguro.
