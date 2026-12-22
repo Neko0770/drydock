@@ -2,6 +2,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Drydock.App.Localization;
+using Drydock.App.Services;
 using Drydock.Core.SelfUpdate;
 using Drydock.Core.Settings;
 
@@ -176,6 +177,7 @@ public sealed partial class SelfUpdateViewModel : ViewModelBase, IDisposable
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             StatusText = Loc.Format(Loc.SelfUpdateFailedFormat, exception.Message); // Sin internet, GitHub caído…
+            CrashLog.WriteMessage("Buscar versión nueva de Drydock", exception.ToString());
             return;
         }
         finally
@@ -227,6 +229,7 @@ public sealed partial class SelfUpdateViewModel : ViewModelBase, IDisposable
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             StatusText = Loc.Format(Loc.SelfUpdateFailedFormat, exception.Message);
+            CrashLog.WriteMessage("Descargar la versión nueva de Drydock", exception.ToString());
             return false;
         }
         finally

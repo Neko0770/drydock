@@ -383,6 +383,10 @@ public sealed partial class UpdatesViewModel : ViewModelBase
                 WinGetReadStatus.NotInstalled => Loc.StatusWinGetMissing,
                 _ => Loc.Format(Loc.StatusWinGetFailedFormat, result.ErrorMessage ?? "?"),
             };
+            if (result.Status is not (WinGetReadStatus.Ok or WinGetReadStatus.NotInstalled))
+            {
+                CrashLog.WriteMessage("Buscar actualizaciones con WinGet", result.ErrorMessage ?? "?");
+            }
             UpdatesChanged?.Invoke(this, EventArgs.Empty);
 
             // Solo se avisa de lo nuevo, y solo si el usuario no está mirando la ventana
@@ -401,6 +405,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         catch (Exception exception)
         {
             StatusText = Loc.Format(Loc.StatusWinGetFailedFormat, exception.Message); // Nunca un fallo silencioso
+            CrashLog.WriteMessage("Buscar actualizaciones con WinGet", exception.ToString());
         }
         finally
         {

@@ -1,8 +1,9 @@
 namespace Drydock.App.Services;
 
 /// <summary>
-/// Si Drydock se cierra por un error que nadie esperaba, lo apunta en <c>%LocalAppData%\Drydock\crash.log</c>,
-/// para poder adjuntarlo al avisar de un error. Se queda en el PC: Drydock no lo envía a ningún sitio.
+/// Si Drydock se cierra por un error que nadie esperaba, o falla algo que hay que poder revisar (buscar
+/// actualizaciones, por ejemplo), lo apunta en <c>%LocalAppData%\Drydock\crash.log</c>, para poder adjuntarlo
+/// al avisar de un error. Se queda en el PC: Drydock no lo envía a ningún sitio.
 /// </summary>
 public static class CrashLog
 {
@@ -23,11 +24,15 @@ public static class CrashLog
 
     public static void Write(Exception? exception)
     {
-        if (exception is null)
+        if (exception is not null)
         {
-            return;
+            WriteMessage("Error sin controlar", exception.ToString());
         }
+    }
 
+    /// <summary>Apunta un fallo con lo que se estaba haciendo y el detalle completo.</summary>
+    public static void WriteMessage(string context, string details)
+    {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
@@ -36,7 +41,7 @@ public static class CrashLog
                 File.Delete(FilePath);
             }
 
-            File.AppendAllText(FilePath, $"--- {DateTimeOffset.Now:O} · Drydock {AppInfo.Version} · {AppInfo.WindowsVersion}{Environment.NewLine}{exception}{Environment.NewLine}");
+            File.AppendAllText(FilePath, $"--- {DateTimeOffset.Now:O} · Drydock {AppInfo.Version} · {AppInfo.WindowsVersion} · {context}{Environment.NewLine}{details}{Environment.NewLine}");
         }
         catch (Exception writeError) when (writeError is IOException or UnauthorizedAccessException)
         {
