@@ -133,11 +133,16 @@
                     </Button.Flyout>
                 </Button>
 
-                <!-- Estado: cuántas apps se ven, búsqueda de actualizaciones… -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="14" Margin="12,0,6,0">
-                    <TextBlock Classes="caption" Text="{Binding StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420" ToolTip.Tip="{Binding StatusText}" />
-                    <TextBlock Classes="caption" Text="{Binding Updates.StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="360" ToolTip.Tip="{Binding Updates.StatusText}" />
-                </StackPanel>
+                <!-- Estado: cuántas apps se ven y cómo va la búsqueda de actualizaciones. El de las actualizaciones
+                     siempre se ve entero (es corto); si falla, el motivo sale al pasar el ratón -->
+                <Grid Grid.Column="2" ColumnDefinitions="*,Auto" Margin="12,0,6,0">
+                    <TextBlock Classes="caption" Text="{Binding StatusText}" VerticalAlignment="Center" HorizontalAlignment="Right"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StatusText}" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="14,0,0,0" Background="Transparent" ToolTip.Tip="{Binding Updates.StatusTip}">
+                        <PathIcon Data="{StaticResource IconShield}" Width="12" Height="12" Foreground="{DynamicResource DdDangerBrush}" IsVisible="{Binding Updates.HasStatusError}" VerticalAlignment="Center" />
+                        <TextBlock Classes="caption" Text="{Binding Updates.StatusText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
             </Grid>
         </Border>
     </Grid>

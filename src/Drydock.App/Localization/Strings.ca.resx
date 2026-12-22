@@ -989,4 +989,7 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
   <data name="AboutPrivacy" xml:space="preserve">
     <value>Privadesa</value>
   </data>
+  <data name="StatusWinGetFailedShort" xml:space="preserve">
+    <value>No s'han pogut cercar actualitzacions (passa el ratolí per veure'n el motiu)</value>
+  </data>
 </root>

@@ -989,4 +989,7 @@ The official uninstaller of each one will open, one after another.</value>
   <data name="AboutPrivacy" xml:space="preserve">
     <value>Privacy</value>
   </data>
+  <data name="StatusWinGetFailedShort" xml:space="preserve">
+    <value>Couldn't check for updates (hover for the reason)</value>
+  </data>
 </root>

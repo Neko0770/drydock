@@ -28,7 +28,7 @@ internal static class WinGetSession
     {
         // Se prueba cada catálogo por separado: si uno falla (sin red, acuerdos de la Store sin aceptar…),
         // se sigue con los demás en vez de quedarse sin nada
-        var options = WinGetFactory.CreateCompositeCatalogOptions();
+        var working = new List<PackageCatalogReference>();
         var failures = new List<string>();
         foreach (var catalog in manager.GetPackageCatalogs().ToArray())
         {
@@ -41,29 +41,75 @@ internal static class WinGetSession
             var test = catalog.Connect();
             if (test.Status == ConnectResultStatus.Ok)
             {
-                options.Catalogs.Add(catalog);
+                working.Add(catalog);
             }
             else
             {
-                failures.Add($"{catalog.Info.Name}: {test.Status}");
+                failures.Add($"{catalog.Info.Name}: {Describe(test)}");
             }
         }
 
-        if (options.Catalogs.Count == 0)
+        if (working.Count == 0)
         {
             throw new InvalidOperationException($"WinGet: no responde ningún catálogo ({string.Join(", ", failures)}).");
         }
 
-        options.CompositeSearchBehavior = behavior;
+        // Primero todos juntos (como «winget upgrade»). Si WinGet no puede unirlos (en la 0.1.0 instalada pasaba con
+        // CatalogError), se prueba con cada catálogo solo, empezando por «winget», para no quedarse sin actualizaciones
+        var attempts = new List<IReadOnlyList<PackageCatalogReference>> { working };
+        attempts.AddRange(working
+            .OrderByDescending(catalog => string.Equals(catalog.Info.Name, "winget", StringComparison.OrdinalIgnoreCase))
+            .Where(_ => working.Count > 1)
+            .Select(catalog => new[] { catalog }));
 
-        var composite = manager.CreateCompositePackageCatalog(options);
-        var connection = composite.Connect();
-        if (connection.Status != ConnectResultStatus.Ok)
+        var errors = new List<string>();
+        foreach (var catalogs in attempts)
         {
-            throw new InvalidOperationException($"WinGet: no se pudo conectar con los catálogos ({connection.Status}).");
+            cancellationToken.ThrowIfCancellationRequested();
+            var options = WinGetFactory.CreateCompositeCatalogOptions();
+            foreach (var catalog in catalogs)
+            {
+                options.Catalogs.Add(catalog);
+            }
+
+            options.CompositeSearchBehavior = behavior;
+            var composite = manager.CreateCompositePackageCatalog(options);
+            var connection = composite.Connect();
+
+            // Que el recolector de basura no suelte nada de esto mientras WinGet trabaja con ello (en Release lo hace antes)
+            GC.KeepAlive(options);
+            GC.KeepAlive(catalogs);
+            GC.KeepAlive(manager);
+
+            if (connection.Status == ConnectResultStatus.Ok)
+            {
+                if (errors.Count > 0)
+                {
+                    WinGetErrorLog.Write("unir los catálogos", new InvalidOperationException(string.Join(" | ", errors)));
+                }
+
+                return connection.PackageCatalog;
+            }
+
+            errors.Add($"{string.Join("+", catalogs.Select(catalog => catalog.Info.Name))}: {Describe(connection)}");
         }
 
-        return connection.PackageCatalog;
+        throw new InvalidOperationException($"WinGet: no se pudo conectar con los catálogos ({string.Join("; ", errors)}).");
+    }
+
+    // El estado y, si WinGet lo da, el código de error de verdad (para poder buscarlo)
+    private static string Describe(ConnectResult result)
+    {
+        try
+        {
+            return result.ExtendedErrorCode is { } error
+                ? $"{result.Status}, 0x{error.HResult:X8} {error.Message}"
+                : result.Status.ToString();
+        }
+        catch (Exception exception) when (exception is COMException or InvalidCastException)
+        {
+            return result.Status.ToString(); // Versiones antiguas de WinGet no tienen ExtendedErrorCode
+        }
     }
 
     /// <summary>Busca un paquete por su identificador exacto de WinGet (en lo que mire el catálogo).</summary>

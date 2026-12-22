@@ -338,6 +338,7 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(AboutLicense),
         nameof(AboutThirdParty),
         nameof(AboutPrivacy),
+        nameof(StatusWinGetFailedShort),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -1336,4 +1337,7 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>Privacidad</summary>
     public string AboutPrivacy => Get(nameof(AboutPrivacy));
+
+    /// <summary>No se pudieron buscar actualizaciones (pasa el ratón para ver el motivo)</summary>
+    public string StatusWinGetFailedShort => Get(nameof(StatusWinGetFailedShort));
 }

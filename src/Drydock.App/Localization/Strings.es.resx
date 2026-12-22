@@ -989,4 +989,7 @@ Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
   <data name="AboutPrivacy" xml:space="preserve">
     <value>Privacidad</value>
   </data>
+  <data name="StatusWinGetFailedShort" xml:space="preserve">
+    <value>No se pudieron buscar actualizaciones (pasa el ratón para ver el motivo)</value>
+  </data>
 </root>

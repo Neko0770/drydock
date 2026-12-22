@@ -126,7 +126,18 @@ public sealed partial class UpdatesViewModel : ViewModelBase
     public partial bool IsChecking { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusTip))]
     public partial string StatusText { get; set; } = string.Empty;
+
+    /// <summary>El motivo completo cuando falla la búsqueda (abajo solo cabe un texto corto; esto sale al pasar el ratón).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusTip))]
+    [NotifyPropertyChangedFor(nameof(HasStatusError))]
+    public partial string? StatusDetail { get; set; }
+
+    public bool HasStatusError => StatusDetail is not null;
+
+    public string StatusTip => StatusDetail is { } detail ? $"{StatusText}{Environment.NewLine}{detail}" : StatusText;
 
     [ObservableProperty]
     public partial bool IsWinGetMissing { get; set; }
@@ -370,6 +381,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         try
         {
             IsChecking = true;
+            StatusDetail = null;
             StatusText = Loc.StatusCheckingUpdates;
 
             var result = await _checker.CheckAsync(_apps(), cancellationToken);
@@ -381,11 +393,12 @@ public sealed partial class UpdatesViewModel : ViewModelBase
             {
                 WinGetReadStatus.Ok => Loc.Format(Loc.StatusUpdatesFormat, result.Updates.Count, result.PackagesRead),
                 WinGetReadStatus.NotInstalled => Loc.StatusWinGetMissing,
-                _ => Loc.Format(Loc.StatusWinGetFailedFormat, result.ErrorMessage ?? "?"),
+                _ => Loc.StatusWinGetFailedShort,
             };
             if (result.Status is not (WinGetReadStatus.Ok or WinGetReadStatus.NotInstalled))
             {
-                CrashLog.WriteMessage("Buscar actualizaciones con WinGet", result.ErrorMessage ?? "?");
+                StatusDetail = result.ErrorMessage ?? "?";
+                CrashLog.WriteMessage("Buscar actualizaciones con WinGet", StatusDetail);
             }
             UpdatesChanged?.Invoke(this, EventArgs.Empty);
 
@@ -404,7 +417,8 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         }
         catch (Exception exception)
         {
-            StatusText = Loc.Format(Loc.StatusWinGetFailedFormat, exception.Message); // Nunca un fallo silencioso
+            StatusText = Loc.StatusWinGetFailedShort; // Nunca un fallo silencioso
+            StatusDetail = exception.Message;
             CrashLog.WriteMessage("Buscar actualizaciones con WinGet", exception.ToString());
         }
         finally
