@@ -208,6 +208,47 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(UndoLatestFormat),
         nameof(UndoAlsoQuarantine),
         nameof(HistoryCannotUndoFormat),
+        nameof(SortLastUse),
+        nameof(DetailsLastUse),
+        nameof(OnlyForgotten),
+        nameof(OnlyForgottenTip),
+        nameof(LastUseUnknown),
+        nameof(LastUseToday),
+        nameof(LastUseYesterday),
+        nameof(LastUseDaysFormat),
+        nameof(LastUseFormat),
+        nameof(LastUseSourceDrydock),
+        nameof(LastUseSourceUserAssist),
+        nameof(LastUseSourceBam),
+        nameof(LastUseSourcePrefetch),
+        nameof(StartupTitle),
+        nameof(PreciseLastUse),
+        nameof(PreciseLastUseHelp),
+        nameof(StartupHelp),
+        nameof(StartupEmpty),
+        nameof(StartupDetailsFormat),
+        nameof(StartupUserRun),
+        nameof(StartupMachineRun),
+        nameof(StartupUserFolder),
+        nameof(StartupCommonFolder),
+        nameof(StartupEnabledFormat),
+        nameof(StartupDisabledFormat),
+        nameof(StartupAdminCancelled),
+        nameof(StartupFailedFormat),
+        nameof(ListTitle),
+        nameof(ListHelp),
+        nameof(ExportList),
+        nameof(ImportList),
+        nameof(ExportTitle),
+        nameof(ImportTitle),
+        nameof(ExportNothing),
+        nameof(ExportDoneFormat),
+        nameof(ListFileFailedFormat),
+        nameof(ImportNothing),
+        nameof(ConfirmImportFormat),
+        nameof(ImportInstall),
+        nameof(ImportingFormat),
+        nameof(ImportDoneFormat),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -816,4 +857,127 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>no se puede deshacer: {0}</summary>
     public string HistoryCannotUndoFormat => Get(nameof(HistoryCannotUndoFormat));
+
+    /// <summary>Último uso</summary>
+    public string SortLastUse => Get(nameof(SortLastUse));
+
+    /// <summary>Último uso</summary>
+    public string DetailsLastUse => Get(nameof(DetailsLastUse));
+
+    /// <summary>Olvidadas</summary>
+    public string OnlyForgotten => Get(nameof(OnlyForgotten));
+
+    /// <summary>Sin usar en 90 días o más, las que más ocupan primero</summary>
+    public string OnlyForgottenTip => Get(nameof(OnlyForgottenTip));
+
+    /// <summary>No se sabe</summary>
+    public string LastUseUnknown => Get(nameof(LastUseUnknown));
+
+    /// <summary>hoy</summary>
+    public string LastUseToday => Get(nameof(LastUseToday));
+
+    /// <summary>ayer</summary>
+    public string LastUseYesterday => Get(nameof(LastUseYesterday));
+
+    /// <summary>hace {0} días</summary>
+    public string LastUseDaysFormat => Get(nameof(LastUseDaysFormat));
+
+    /// <summary>{0} (aproximado, según {1})</summary>
+    public string LastUseFormat => Get(nameof(LastUseFormat));
+
+    /// <summary>Drydock</summary>
+    public string LastUseSourceDrydock => Get(nameof(LastUseSourceDrydock));
+
+    /// <summary>el menú Inicio y la barra de tareas</summary>
+    public string LastUseSourceUserAssist => Get(nameof(LastUseSourceUserAssist));
+
+    /// <summary>la actividad de Windows</summary>
+    public string LastUseSourceBam => Get(nameof(LastUseSourceBam));
+
+    /// <summary>Prefetch</summary>
+    public string LastUseSourcePrefetch => Get(nameof(LastUseSourcePrefetch));
+
+    /// <summary>Último uso e inicio de Windows</summary>
+    public string StartupTitle => Get(nameof(StartupTitle));
+
+    /// <summary>Último uso más preciso (pide permiso de administrador una vez por sesión)</summary>
+    public string PreciseLastUse => Get(nameof(PreciseLastUse));
+
+    /// <summary>Sin esto, Drydock solo ve lo que abres desde el menú Inicio, el escritorio o la barra de tareas. Con esto, también lee Prefetch, que lo ve casi todo.</summary>
+    public string PreciseLastUseHelp => Get(nameof(PreciseLastUseHelp));
+
+    /// <summary>Programas que arrancan con Windows. Desactivar uno no lo borra: lo puedes volver a activar cuando quieras, como en el Administrador de tareas.</summary>
+    public string StartupHelp => Get(nameof(StartupHelp));
+
+    /// <summary>No arranca nada con Windows.</summary>
+    public string StartupEmpty => Get(nameof(StartupEmpty));
+
+    /// <summary>{0} · {1}</summary>
+    public string StartupDetailsFormat => Get(nameof(StartupDetailsFormat));
+
+    /// <summary>Solo tú</summary>
+    public string StartupUserRun => Get(nameof(StartupUserRun));
+
+    /// <summary>Todos los usuarios</summary>
+    public string StartupMachineRun => Get(nameof(StartupMachineRun));
+
+    /// <summary>Tu carpeta Inicio</summary>
+    public string StartupUserFolder => Get(nameof(StartupUserFolder));
+
+    /// <summary>Carpeta Inicio de todos</summary>
+    public string StartupCommonFolder => Get(nameof(StartupCommonFolder));
+
+    /// <summary>{0} volverá a arrancar con Windows.</summary>
+    public string StartupEnabledFormat => Get(nameof(StartupEnabledFormat));
+
+    /// <summary>{0} ya no arrancará con Windows.</summary>
+    public string StartupDisabledFormat => Get(nameof(StartupDisabledFormat));
+
+    /// <summary>No se ha cambiado: no se dio permiso de administrador.</summary>
+    public string StartupAdminCancelled => Get(nameof(StartupAdminCancelled));
+
+    /// <summary>No se pudo cambiar {0}: {1}</summary>
+    public string StartupFailedFormat => Get(nameof(StartupFailedFormat));
+
+    /// <summary>Lista de apps</summary>
+    public string ListTitle => Get(nameof(ListTitle));
+
+    /// <summary>Guarda la lista de tus apps de WinGet para instalarlas en otro PC, con Drydock o con «winget import».</summary>
+    public string ListHelp => Get(nameof(ListHelp));
+
+    /// <summary>Exportar…</summary>
+    public string ExportList => Get(nameof(ExportList));
+
+    /// <summary>Importar…</summary>
+    public string ImportList => Get(nameof(ImportList));
+
+    /// <summary>Exportar la lista de apps</summary>
+    public string ExportTitle => Get(nameof(ExportTitle));
+
+    /// <summary>Importar una lista de apps</summary>
+    public string ImportTitle => Get(nameof(ImportTitle));
+
+    /// <summary>Todavía no hay nada que exportar: espera a que Drydock termine de buscar actualizaciones.</summary>
+    public string ExportNothing => Get(nameof(ExportNothing));
+
+    /// <summary>Lista guardada con {0} apps.</summary>
+    public string ExportDoneFormat => Get(nameof(ExportDoneFormat));
+
+    /// <summary>No se pudo usar el archivo: {0}</summary>
+    public string ListFileFailedFormat => Get(nameof(ListFileFailedFormat));
+
+    /// <summary>Ya está instalado todo lo de la lista.</summary>
+    public string ImportNothing => Get(nameof(ImportNothing));
+
+    /// <summary>¿Instalar estas {0} apps con WinGet?</summary>
+    public string ConfirmImportFormat => Get(nameof(ConfirmImportFormat));
+
+    /// <summary>Instalar</summary>
+    public string ImportInstall => Get(nameof(ImportInstall));
+
+    /// <summary>Instalando {0} de {1}: {2}…</summary>
+    public string ImportingFormat => Get(nameof(ImportingFormat));
+
+    /// <summary>Instaladas {0} de {1}.</summary>
+    public string ImportDoneFormat => Get(nameof(ImportDoneFormat));
 }

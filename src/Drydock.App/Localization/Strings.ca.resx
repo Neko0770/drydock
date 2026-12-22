@@ -599,4 +599,127 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
   <data name="HistoryCannotUndoFormat" xml:space="preserve">
     <value>no es pot desfer: {0}</value>
   </data>
+  <data name="SortLastUse" xml:space="preserve">
+    <value>Darrer ús</value>
+  </data>
+  <data name="DetailsLastUse" xml:space="preserve">
+    <value>Darrer ús</value>
+  </data>
+  <data name="OnlyForgotten" xml:space="preserve">
+    <value>Oblidades</value>
+  </data>
+  <data name="OnlyForgottenTip" xml:space="preserve">
+    <value>Sense fer servir en 90 dies o més, les que més ocupen primer</value>
+  </data>
+  <data name="LastUseUnknown" xml:space="preserve">
+    <value>No se sap</value>
+  </data>
+  <data name="LastUseToday" xml:space="preserve">
+    <value>avui</value>
+  </data>
+  <data name="LastUseYesterday" xml:space="preserve">
+    <value>ahir</value>
+  </data>
+  <data name="LastUseDaysFormat" xml:space="preserve">
+    <value>fa {0} dies</value>
+  </data>
+  <data name="LastUseFormat" xml:space="preserve">
+    <value>{0} (aproximat, segons {1})</value>
+  </data>
+  <data name="LastUseSourceDrydock" xml:space="preserve">
+    <value>Drydock</value>
+  </data>
+  <data name="LastUseSourceUserAssist" xml:space="preserve">
+    <value>el menú Inici i la barra de tasques</value>
+  </data>
+  <data name="LastUseSourceBam" xml:space="preserve">
+    <value>l'activitat de Windows</value>
+  </data>
+  <data name="LastUseSourcePrefetch" xml:space="preserve">
+    <value>Prefetch</value>
+  </data>
+  <data name="StartupTitle" xml:space="preserve">
+    <value>Darrer ús i inici de Windows</value>
+  </data>
+  <data name="PreciseLastUse" xml:space="preserve">
+    <value>Darrer ús més precís (demana permís d'administrador un cop per sessió)</value>
+  </data>
+  <data name="PreciseLastUseHelp" xml:space="preserve">
+    <value>Sense això, Drydock només veu el que obres des del menú Inici, l'escriptori o la barra de tasques. Amb això, també llegeix Prefetch, que ho veu gairebé tot.</value>
+  </data>
+  <data name="StartupHelp" xml:space="preserve">
+    <value>Programes que s'engeguen amb Windows. Desactivar-ne un no l'esborra: el pots tornar a activar quan vulguis, com a l'Administrador de tasques.</value>
+  </data>
+  <data name="StartupEmpty" xml:space="preserve">
+    <value>No s'engega res amb Windows.</value>
+  </data>
+  <data name="StartupDetailsFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="StartupUserRun" xml:space="preserve">
+    <value>Només tu</value>
+  </data>
+  <data name="StartupMachineRun" xml:space="preserve">
+    <value>Tots els usuaris</value>
+  </data>
+  <data name="StartupUserFolder" xml:space="preserve">
+    <value>La teva carpeta Inici</value>
+  </data>
+  <data name="StartupCommonFolder" xml:space="preserve">
+    <value>Carpeta Inici de tothom</value>
+  </data>
+  <data name="StartupEnabledFormat" xml:space="preserve">
+    <value>{0} tornarà a engegar-se amb Windows.</value>
+  </data>
+  <data name="StartupDisabledFormat" xml:space="preserve">
+    <value>{0} ja no s'engegarà amb Windows.</value>
+  </data>
+  <data name="StartupAdminCancelled" xml:space="preserve">
+    <value>No s'ha canviat: no s'ha donat permís d'administrador.</value>
+  </data>
+  <data name="StartupFailedFormat" xml:space="preserve">
+    <value>No s'ha pogut canviar {0}: {1}</value>
+  </data>
+  <data name="ListTitle" xml:space="preserve">
+    <value>Llista d'apps</value>
+  </data>
+  <data name="ListHelp" xml:space="preserve">
+    <value>Desa la llista de les teves apps de WinGet per instal·lar-les en un altre PC, amb Drydock o amb «winget import».</value>
+  </data>
+  <data name="ExportList" xml:space="preserve">
+    <value>Exportar…</value>
+  </data>
+  <data name="ImportList" xml:space="preserve">
+    <value>Importar…</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Exportar la llista d'apps</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Importar una llista d'apps</value>
+  </data>
+  <data name="ExportNothing" xml:space="preserve">
+    <value>Encara no hi ha res per exportar: espera que Drydock acabi de cercar actualitzacions.</value>
+  </data>
+  <data name="ExportDoneFormat" xml:space="preserve">
+    <value>Llista desada amb {0} apps.</value>
+  </data>
+  <data name="ListFileFailedFormat" xml:space="preserve">
+    <value>No s'ha pogut fer servir el fitxer: {0}</value>
+  </data>
+  <data name="ImportNothing" xml:space="preserve">
+    <value>Ja està instal·lat tot el de la llista.</value>
+  </data>
+  <data name="ConfirmImportFormat" xml:space="preserve">
+    <value>Vols instal·lar aquestes {0} apps amb WinGet?</value>
+  </data>
+  <data name="ImportInstall" xml:space="preserve">
+    <value>Instal·lar</value>
+  </data>
+  <data name="ImportingFormat" xml:space="preserve">
+    <value>Instal·lant {0} de {1}: {2}…</value>
+  </data>
+  <data name="ImportDoneFormat" xml:space="preserve">
+    <value>Instal·lades {0} de {1}.</value>
+  </data>
 </root>

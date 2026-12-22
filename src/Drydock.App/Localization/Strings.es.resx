@@ -599,4 +599,127 @@ Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
   <data name="HistoryCannotUndoFormat" xml:space="preserve">
     <value>no se puede deshacer: {0}</value>
   </data>
+  <data name="SortLastUse" xml:space="preserve">
+    <value>Último uso</value>
+  </data>
+  <data name="DetailsLastUse" xml:space="preserve">
+    <value>Último uso</value>
+  </data>
+  <data name="OnlyForgotten" xml:space="preserve">
+    <value>Olvidadas</value>
+  </data>
+  <data name="OnlyForgottenTip" xml:space="preserve">
+    <value>Sin usar en 90 días o más, las que más ocupan primero</value>
+  </data>
+  <data name="LastUseUnknown" xml:space="preserve">
+    <value>No se sabe</value>
+  </data>
+  <data name="LastUseToday" xml:space="preserve">
+    <value>hoy</value>
+  </data>
+  <data name="LastUseYesterday" xml:space="preserve">
+    <value>ayer</value>
+  </data>
+  <data name="LastUseDaysFormat" xml:space="preserve">
+    <value>hace {0} días</value>
+  </data>
+  <data name="LastUseFormat" xml:space="preserve">
+    <value>{0} (aproximado, según {1})</value>
+  </data>
+  <data name="LastUseSourceDrydock" xml:space="preserve">
+    <value>Drydock</value>
+  </data>
+  <data name="LastUseSourceUserAssist" xml:space="preserve">
+    <value>el menú Inicio y la barra de tareas</value>
+  </data>
+  <data name="LastUseSourceBam" xml:space="preserve">
+    <value>la actividad de Windows</value>
+  </data>
+  <data name="LastUseSourcePrefetch" xml:space="preserve">
+    <value>Prefetch</value>
+  </data>
+  <data name="StartupTitle" xml:space="preserve">
+    <value>Último uso e inicio de Windows</value>
+  </data>
+  <data name="PreciseLastUse" xml:space="preserve">
+    <value>Último uso más preciso (pide permiso de administrador una vez por sesión)</value>
+  </data>
+  <data name="PreciseLastUseHelp" xml:space="preserve">
+    <value>Sin esto, Drydock solo ve lo que abres desde el menú Inicio, el escritorio o la barra de tareas. Con esto, también lee Prefetch, que lo ve casi todo.</value>
+  </data>
+  <data name="StartupHelp" xml:space="preserve">
+    <value>Programas que arrancan con Windows. Desactivar uno no lo borra: lo puedes volver a activar cuando quieras, como en el Administrador de tareas.</value>
+  </data>
+  <data name="StartupEmpty" xml:space="preserve">
+    <value>No arranca nada con Windows.</value>
+  </data>
+  <data name="StartupDetailsFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="StartupUserRun" xml:space="preserve">
+    <value>Solo tú</value>
+  </data>
+  <data name="StartupMachineRun" xml:space="preserve">
+    <value>Todos los usuarios</value>
+  </data>
+  <data name="StartupUserFolder" xml:space="preserve">
+    <value>Tu carpeta Inicio</value>
+  </data>
+  <data name="StartupCommonFolder" xml:space="preserve">
+    <value>Carpeta Inicio de todos</value>
+  </data>
+  <data name="StartupEnabledFormat" xml:space="preserve">
+    <value>{0} volverá a arrancar con Windows.</value>
+  </data>
+  <data name="StartupDisabledFormat" xml:space="preserve">
+    <value>{0} ya no arrancará con Windows.</value>
+  </data>
+  <data name="StartupAdminCancelled" xml:space="preserve">
+    <value>No se ha cambiado: no se dio permiso de administrador.</value>
+  </data>
+  <data name="StartupFailedFormat" xml:space="preserve">
+    <value>No se pudo cambiar {0}: {1}</value>
+  </data>
+  <data name="ListTitle" xml:space="preserve">
+    <value>Lista de apps</value>
+  </data>
+  <data name="ListHelp" xml:space="preserve">
+    <value>Guarda la lista de tus apps de WinGet para instalarlas en otro PC, con Drydock o con «winget import».</value>
+  </data>
+  <data name="ExportList" xml:space="preserve">
+    <value>Exportar…</value>
+  </data>
+  <data name="ImportList" xml:space="preserve">
+    <value>Importar…</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Exportar la lista de apps</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Importar una lista de apps</value>
+  </data>
+  <data name="ExportNothing" xml:space="preserve">
+    <value>Todavía no hay nada que exportar: espera a que Drydock termine de buscar actualizaciones.</value>
+  </data>
+  <data name="ExportDoneFormat" xml:space="preserve">
+    <value>Lista guardada con {0} apps.</value>
+  </data>
+  <data name="ListFileFailedFormat" xml:space="preserve">
+    <value>No se pudo usar el archivo: {0}</value>
+  </data>
+  <data name="ImportNothing" xml:space="preserve">
+    <value>Ya está instalado todo lo de la lista.</value>
+  </data>
+  <data name="ConfirmImportFormat" xml:space="preserve">
+    <value>¿Instalar estas {0} apps con WinGet?</value>
+  </data>
+  <data name="ImportInstall" xml:space="preserve">
+    <value>Instalar</value>
+  </data>
+  <data name="ImportingFormat" xml:space="preserve">
+    <value>Instalando {0} de {1}: {2}…</value>
+  </data>
+  <data name="ImportDoneFormat" xml:space="preserve">
+    <value>Instaladas {0} de {1}.</value>
+  </data>
 </root>

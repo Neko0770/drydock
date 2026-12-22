@@ -7,6 +7,8 @@ using Drydock.App.Services;
 using Drydock.Core.Apps;
 using Drydock.Core.Icons;
 using Drydock.Core.Inventory;
+using Drydock.Core.LastUse;
+using Drydock.Core.Leftovers;
 using Drydock.Core.SafePoints;
 using Drydock.Core.Settings;
 using Drydock.Core.Updates;
@@ -29,6 +31,11 @@ public partial class MainViewModel : ViewModelBase
     private readonly IAppIconProvider _icons;
     private readonly SafePointLinks _safePointLinks;
     private readonly RestorePointGuard _restorePoints;
+    private readonly ILastUseSource _lastUseSource;
+    private readonly IAppExecutables _executables;
+    private readonly KnownFolders _folders;
+    private readonly TimeProvider _time;
+    private IReadOnlyDictionary<string, LastUseInfo> _lastUse = new Dictionary<string, LastUseInfo>();
     private readonly bool _initialized;
 
     private IReadOnlyList<InstalledApp> _allApps = [];
@@ -50,8 +57,21 @@ public partial class MainViewModel : ViewModelBase
         IAppIconProvider icons,
         SafePointLinks safePointLinks,
         RestorePointGuard restorePoints,
-        HistoryViewModel history)
+        HistoryViewModel history,
+        ExtrasViewModel extras,
+        ILastUseSource lastUseSource,
+        IAppExecutables executables,
+        KnownFolders folders,
+        TimeProvider time)
     {
+        _lastUseSource = lastUseSource;
+        _executables = executables;
+        _folders = folders;
+        _time = time;
+        Extras = extras;
+        Extras.StatusChanged += (_, message) => StatusText = message;
+        Extras.PreciseLastUseChanged += (_, _) => _ = LoadLastUseAsync();
+        Extras.Imported += async (_, _) => await LoadAppsAsync();
         History = history;
         History.StatusChanged += (_, message) => StatusText = message;
         History.Undone += async (_, _) => await LoadAppsAsync();
@@ -83,6 +103,7 @@ public partial class MainViewModel : ViewModelBase
             new SortChoice(AppSortField.Publisher, () => Loc.SortPublisher),
             new SortChoice(AppSortField.Size, () => Loc.SortSize),
             new SortChoice(AppSortField.InstallDate, () => Loc.SortInstallDate),
+            new SortChoice(AppSortField.LastUse, () => Loc.SortLastUse),
         ];
         Languages = SupportedLanguages.All;
 
@@ -104,6 +125,8 @@ public partial class MainViewModel : ViewModelBase
     public QuarantineViewModel Quarantine { get; }
 
     public HistoryViewModel History { get; }
+
+    public ExtrasViewModel Extras { get; }
 
     /// <summary>Cuántas apps hay marcadas para desinstalar en lote.</summary>
     [ObservableProperty]
@@ -146,6 +169,10 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool OnlyWithUpdates { get; set; }
 
+    /// <summary>Ver solo las olvidadas (sin usar en 90 días), las que más ocupan primero.</summary>
+    [ObservableProperty]
+    public partial bool OnlyForgotten { get; set; }
+
     [ObservableProperty]
     public partial SourceChoice? SelectedSource { get; set; }
 
@@ -175,6 +202,8 @@ public partial class MainViewModel : ViewModelBase
     partial void OnSortDescendingChanged(bool value) => ApplyFilter();
 
     partial void OnOnlyWithUpdatesChanged(bool value) => ApplyFilter();
+
+    partial void OnOnlyForgottenChanged(bool value) => ApplyFilter();
 
     partial void OnShowSystemComponentsChanged(bool value)
     {
@@ -206,6 +235,7 @@ public partial class MainViewModel : ViewModelBase
         Updates.RefreshTexts();
         Quarantine.RefreshTexts();
         History.RefreshTexts();
+        Extras.RefreshTexts();
         OnPropertyChanged(nameof(SettingsButtonText));
         OnPropertyChanged(nameof(UninstallCheckedText));
 
@@ -220,6 +250,7 @@ public partial class MainViewModel : ViewModelBase
             await LoadAppsAsync();
             await Quarantine.StartAsync();
             await History.StartAsync();
+            await Extras.StartAsync();
             await Updates.StartAsync(() => _allApps);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
@@ -429,6 +460,32 @@ public partial class MainViewModel : ViewModelBase
         ApplyFilter();
         StartSizeCalculation();
         StartIconLoading();
+        _ = LoadLastUseAsync();
+    }
+
+    // El último uso se lee aparte, sin hacer esperar a la lista (en modo preciso puede salir un UAC la primera vez)
+    private async Task LoadLastUseAsync()
+    {
+        try
+        {
+            var apps = _allApps;
+            var signals = await _lastUseSource.ReadAsync(_settings.Load().PreciseLastUse);
+            var lastUse = await Task.Run(() => LastUseResolver.Resolve(apps, signals, _executables.NamesOf, _folders));
+            _lastUse = lastUse;
+            foreach (var item in _items.Values)
+            {
+                item.LastUse = lastUse.GetValueOrDefault(item.App.Id);
+            }
+
+            if (OnlyForgotten || SelectedSort?.Value == AppSortField.LastUse)
+            {
+                ApplyFilter();
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Sin último uso: la lista funciona igual
+        }
     }
 
     private void StartIconLoading()
@@ -494,12 +551,15 @@ public partial class MainViewModel : ViewModelBase
             Source = SelectedSource?.Value,
             SortBy = SelectedSort?.Value ?? AppSortField.Name,
             Descending = SortDescending,
+            OnlyForgotten = OnlyForgotten,
         };
 
         var visible = AppQuery.Apply(
             _allApps,
             filter,
-            app => _items.TryGetValue(app.Id, out var item) ? item.SizeBytes : app.EstimatedSizeBytes);
+            app => _items.TryGetValue(app.Id, out var item) ? item.SizeBytes : app.EstimatedSizeBytes,
+            app => _lastUse.GetValueOrDefault(app.Id),
+            _time.GetUtcNow());
 
         if (OnlyWithUpdates)
         {

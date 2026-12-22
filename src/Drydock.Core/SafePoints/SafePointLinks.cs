@@ -53,6 +53,18 @@ public sealed class SafePointLinks
         SetLinks(updates.Where(update => update.AppId is not null).Select(update => new PackageLink(update.AppId!, update.PackageId, update.InstalledVersion)));
     }
 
+    /// <summary>Todos los paquetes que se conocen (para exportar la lista e importar sin repetir).</summary>
+    public IReadOnlyList<PackageLink> All
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _byApp.Values.ToList();
+            }
+        }
+    }
+
     /// <summary>El paquete de WinGet de una app y la versión que WinGet cree que está instalada.</summary>
     public PackageLink? PackageFor(InstalledApp app)
     {

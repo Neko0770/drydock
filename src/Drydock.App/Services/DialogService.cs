@@ -73,4 +73,39 @@ public sealed class DialogService : IDialogService
         var window = new Views.LeftoversWindow { DataContext = leftovers };
         return await window.ShowDialog<bool>(owner) ? leftovers.Selected : null;
     }
+
+    public async Task<string?> PickSaveFileAsync(string title, string suggestedName)
+    {
+        if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { } owner })
+        {
+            return null;
+        }
+
+        var file = await owner.StorageProvider.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggestedName,
+            DefaultExtension = "json",
+            FileTypeChoices = [JsonFiles],
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    public async Task<string?> PickOpenFileAsync(string title)
+    {
+        if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { } owner })
+        {
+            return null;
+        }
+
+        var files = await owner.StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions
+        {
+            Title = title,
+            AllowMultiple = false,
+            FileTypeFilter = [JsonFiles],
+        });
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+    }
+
+    private static readonly Avalonia.Platform.Storage.FilePickerFileType JsonFiles = new("JSON") { Patterns = ["*.json"] };
 }

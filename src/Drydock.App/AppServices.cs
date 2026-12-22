@@ -6,13 +6,17 @@ using Drydock.Core.Apps;
 using Drydock.Core.Icons;
 using Drydock.Core.Inventory;
 using Drydock.Core.Leftovers;
+using Drydock.Core.LastUse;
 using Drydock.Core.Notifications;
 using Drydock.Core.Quarantine;
+using Drydock.Core.PackageList;
 using Drydock.Core.SafePoints;
+using Drydock.Core.Startup;
 using Drydock.Core.Shortcuts;
 using Drydock.Core.Settings;
 using Drydock.Core.Updates;
 using Drydock.Data.Database;
+using Drydock.Data.LastUse;
 using Drydock.Data.Quarantine;
 using Drydock.Data.SafePoints;
 using Drydock.Data.Settings;
@@ -21,11 +25,13 @@ using Drydock.Windows.Apps;
 using Drydock.Windows.Elevation;
 using Drydock.Windows.Icons;
 using Drydock.Windows.Inventory;
+using Drydock.Windows.LastUse;
 using Drydock.Windows.Leftovers;
 using Drydock.Windows.Notifications;
 using Drydock.Windows.Quarantine;
 using Drydock.Windows.SafePoints;
 using Drydock.Windows.Shortcuts;
+using Drydock.Windows.Startup;
 using Drydock.Windows.WinGet;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -48,7 +54,11 @@ internal static class AppServices
 
         // Acciones sobre las apps
         services.AddSingleton<IFileProbe, FileProbe>();
-        services.AddSingleton<IAppLauncher, AppLauncher>();
+        services.AddSingleton<ILaunchLog>(_ => JsonLaunchLog.CreateDefault());
+        services.AddSingleton<IAppLauncher>(provider => new LoggingLauncher(
+            new AppLauncher(provider.GetRequiredService<IFileProbe>()),
+            provider.GetRequiredService<ILaunchLog>(),
+            provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<IFolderSizeCalculator, FolderSizeCalculator>();
         services.AddSingleton<ILinkOpener, ShellLinkOpener>();
         services.AddSingleton<IAppIconProvider, AppIconProvider>();
@@ -87,13 +97,20 @@ internal static class AppServices
         services.AddSingleton<IActionHistoryStore>(_ => JsonHistoryStore.CreateDefault());
         services.AddSingleton<IAppReinstaller>(_ => new WinGetReinstaller(SafePointFiles.DefaultRoot));
         services.AddSingleton<SafePointService>();
-        services.AddSingleton<IRestorePointCreator, ElevatedQuarantineOperations>();
+        services.AddSingleton<ElevatedQuarantineOperations>();
+        services.AddSingleton<IRestorePointCreator>(provider => provider.GetRequiredService<ElevatedQuarantineOperations>());
         services.AddSingleton<RestorePointGuard>();
         services.AddSingleton<IAppUninstaller>(provider => new SafePointUninstaller(new AppUninstaller(), provider.GetRequiredService<SafePointService>()));
         services.AddSingleton<IDesktopShortcuts, DesktopShortcuts>();
         services.AddSingleton<IPackageUpdater>(provider => new SafePointUpdater(
             new ShortcutKeepingUpdater(new WinGetPackageUpdater(), provider.GetRequiredService<IDesktopShortcuts>(), provider.GetRequiredService<SafePointLinks>()),
             provider.GetRequiredService<SafePointService>()));
+
+        // Último uso, inicio de Windows y lista de apps (F5)
+        services.AddSingleton<ILastUseSource>(provider => new WindowsLastUseSource(provider.GetRequiredService<ILaunchLog>(), provider.GetRequiredService<ElevatedQuarantineOperations>()));
+        services.AddSingleton<IAppExecutables, AppExecutables>();
+        services.AddSingleton<IStartupManager, StartupManager>();
+        services.AddSingleton<IPackageInstaller, WinGetPackageInstaller>();
 
         // Ajustes e idioma
         services.AddSingleton<ISettingsStore>(_ => JsonSettingsStore.CreateDefault());
@@ -104,6 +121,7 @@ internal static class AppServices
         services.AddSingleton<UpdatesViewModel>();
         services.AddSingleton<QuarantineViewModel>();
         services.AddSingleton<HistoryViewModel>();
+        services.AddSingleton<ExtrasViewModel>();
         services.AddTransient<MainViewModel>();
 
         return services.BuildServiceProvider();

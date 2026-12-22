@@ -3,6 +3,7 @@ using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Drydock.App.Localization;
 using Drydock.Core.Apps;
+using Drydock.Core.LastUse;
 using Drydock.Core.Text;
 using Drydock.Core.Updates;
 
@@ -59,6 +60,38 @@ public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc) : 
 
     public string InstallDateText => App.InstallDate?.ToString("d", loc.Culture) ?? loc.Unknown;
 
+    /// <summary>Último uso conocido (aproximado) y de qué fuente sale.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LastUseText))]
+    public partial LastUseInfo? LastUse { get; set; }
+
+    public string LastUseText
+    {
+        get
+        {
+            if (LastUse is not { } use)
+            {
+                return loc.LastUseUnknown;
+            }
+
+            var days = (int)Math.Floor((DateTimeOffset.UtcNow - use.When).TotalDays);
+            var when = days switch
+            {
+                <= 0 => loc.LastUseToday,
+                1 => loc.LastUseYesterday,
+                _ => loc.Format(loc.LastUseDaysFormat, days),
+            };
+            var source = use.Source switch
+            {
+                LastUseSource.Drydock => loc.LastUseSourceDrydock,
+                LastUseSource.UserAssist => loc.LastUseSourceUserAssist,
+                LastUseSource.Bam => loc.LastUseSourceBam,
+                _ => loc.LastUseSourcePrefetch,
+            };
+            return loc.Format(loc.LastUseFormat, when, source);
+        }
+    }
+
     public string Location => App.InstallLocation ?? loc.Unknown;
 
     public string SourceText => App.Source == AppSource.Msix ? loc.SourceMsix : loc.SourceRegistry;
@@ -113,6 +146,7 @@ public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc) : 
         OnPropertyChanged(nameof(Subtitle));
         OnPropertyChanged(nameof(Version));
         OnPropertyChanged(nameof(InstallDateText));
+        OnPropertyChanged(nameof(LastUseText));
         OnPropertyChanged(nameof(Location));
         OnPropertyChanged(nameof(SourceText));
         OnPropertyChanged(nameof(ScopeText));

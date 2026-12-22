@@ -23,4 +23,7 @@ public sealed record AppSettings
 
     /// <summary>Pedir a Windows un punto de restauración antes de los lotes (desinstalar varias y «Actualizar todo»). Sí por defecto (decisión de Angel).</summary>
     public bool CreateRestorePointBeforeBatches { get; init; } = true;
+
+    /// <summary>Último uso preciso: lee también Prefetch, que pide un UAC una vez por sesión. No por defecto (decisión de Angel: lo elige el usuario).</summary>
+    public bool PreciseLastUse { get; init; }
 }
