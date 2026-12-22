@@ -155,10 +155,31 @@ Cambios sobre la propuesta (Claude, 2026-12-21):
 - El historial se guarda en `history.json` (con los puntos seguros dentro), como la cuarentena, y está en Ajustes.
 - El punto de restauración lo crea el helper elevado con `Checkpoint-Computer` (un UAC más antes del lote), solo para lotes de 2 apps o más: Windows tarda alrededor de un minuto y una sola app ya tiene su punto seguro (Angel, 2026-12-21: con una app tardaba 1 min y medio en desinstalar).
 
-### F5 — Último uso y extras (estado: pendiente)
-- Último uso combinando UserAssist, BAM, Prefetch y el registro propio de Drydock (dato aproximado, con su fuente).
-- Apps olvidadas, gestor de inicio, exportar/importar la lista (compatible con `winget import`) e historial de acciones.
-- Idea de Angel (2026-12-21): al actualizar, si el instalador quita el acceso directo del escritorio (pasa con Blender), volver a crearlo apuntando a la versión nueva y, si se puede, en la misma posición del escritorio.
+### F5 — Último uso y extras (estado: en curso)
+Drydock sabe cuándo se usó cada app por última vez (aproximado, con su fuente), enseña las olvidadas, gestiona los programas que arrancan con Windows, exporta e importa la lista de apps y mantiene los accesos directos del escritorio al actualizar.
+
+| Paso | Título | Ejecutor | Estado | Criterio de aceptación |
+|------|--------|----------|--------|------------------------|
+| F5-01 | Último uso en Core: señales (UserAssist, BAM, Prefetch, Drydock), cruce con cada app y la más reciente gana | director | pendiente | Tests |
+| F5-02 | Leer UserAssist y BAM sin administrador, y apuntar cuándo abre Drydock cada app | director | pendiente | Prueba manual |
+| F5-03 | Último uso preciso: Prefetch con el helper elevado, un UAC por sesión (ajuste, desactivado por defecto) | director | pendiente | Prueba manual |
+| F5-04 | Apps olvidadas (sin uso en 90 días, por tamaño) y ordenar por último uso | director | pendiente | Tests |
+| F5-05 | Gestor de inicio: leer lo que arranca con Windows (Run de usuario y de máquina, carpetas de Inicio) y si está activado | director | pendiente | Tests |
+| F5-06 | Gestor de inicio: activar y desactivar como el Administrador de tareas (lo de la máquina, con el helper) | director | pendiente | Prueba manual |
+| F5-07 | Exportar e importar la lista de apps en el formato de `winget export` | director | pendiente | Tests |
+| F5-08 | Acceso directo del escritorio: si al actualizar desaparece, volver a crearlo apuntando a la versión nueva | director | pendiente | Prueba manual |
+| F5-09 | Interfaz: último uso en los detalles, filtro «Olvidadas», inicio de Windows, exportar e importar | director | pendiente | Todo se puede usar con teclado y ratón |
+| F5-99 | Prueba manual de la fase | Angel | pendiente | El último uso tiene sentido, se puede desactivar un programa de inicio y volver a activarlo, y la lista exportada se importa con `winget import` |
+| F5-EX | Examen de la fase 5 (repasa lo fallado en F4-EX) | Angel | pendiente | 80 % o más |
+
+Decisiones de Angel (2026-12-22):
+1. Último uso preciso: el usuario elige en Ajustes. Sin administrador (UserAssist, BAM si se puede, lo que apunta Drydock) o preciso con Prefetch, que pide un solo UAC por sesión.
+2. Gestor de inicio: solo activar y desactivar (como el Administrador de tareas), nunca borrar.
+3. Claude hace toda la fase seguida; el examen, al final.
+
+Cambios sobre la propuesta (Claude):
+- El historial de acciones ya se hizo en la F4.
+- El acceso directo vuelve a crearse, pero Windows decide su posición en el escritorio (moverlo de forma fiable no es posible sin tocar cómo guarda el Explorador las posiciones).
 
 ### F6 — Distribución (estado: pendiente)
 - Instalador y versión portable con Velopack, publicados como release de GitHub al crear una etiqueta `vX.Y.Z`.
