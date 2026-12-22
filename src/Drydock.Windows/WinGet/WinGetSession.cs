@@ -6,6 +6,13 @@ namespace Drydock.Windows.WinGet;
 /// <summary>Conecta con el catálogo de WinGet que une lo instalado con los catálogos (winget, msstore…).</summary>
 internal static class WinGetSession
 {
+    // ERROR_KEY_DELETED: el servidor de WinGet (WindowsPackageManagerServer) usa una clave del registro que Windows
+    // ya ha cerrado. No es cosa de Drydock: pasa también con el módulo de PowerShell y se arregla reiniciando ese servidor
+    private const string KeyDeletedCode = "0x800703FA";
+
+    private const string KeyDeletedHint =
+        " WinGet se ha quedado en mal estado: reinicia el PC o, en PowerShell, ejecuta «Stop-Process -Name WindowsPackageManagerServer» y vuelve a buscar.";
+
     /// <summary>
     /// Catálogo «compuesto»: busca entre lo instalado y, para cada paquete, mira si algún catálogo lo tiene
     /// (así se sabe si hay versión nueva). Es lo mismo que hace <c>winget upgrade</c>.
@@ -51,7 +58,7 @@ internal static class WinGetSession
 
         if (working.Count == 0)
         {
-            throw new InvalidOperationException($"WinGet: no responde ningún catálogo ({string.Join(", ", failures)}).");
+            throw new InvalidOperationException($"WinGet: no responde ningún catálogo ({string.Join(", ", failures)})." + HintFor(failures));
         }
 
         // Primero todos juntos (como «winget upgrade»). Si WinGet no puede unirlos (en la 0.1.0 instalada pasaba con
@@ -94,8 +101,12 @@ internal static class WinGetSession
             errors.Add($"{string.Join("+", catalogs.Select(catalog => catalog.Info.Name))}: {Describe(connection)}");
         }
 
-        throw new InvalidOperationException($"WinGet: no se pudo conectar con los catálogos ({string.Join("; ", errors)}).");
+        var all = failures.Concat(errors).ToList();
+        throw new InvalidOperationException($"WinGet: no se pudo conectar con los catálogos ({string.Join("; ", all)})." + HintFor(all));
     }
+
+    private static string HintFor(IEnumerable<string> messages) =>
+        messages.Any(message => message.Contains(KeyDeletedCode, StringComparison.OrdinalIgnoreCase)) ? KeyDeletedHint : string.Empty;
 
     // El estado y, si WinGet lo da, el código de error de verdad (para poder buscarlo)
     private static string Describe(ConnectResult result)
