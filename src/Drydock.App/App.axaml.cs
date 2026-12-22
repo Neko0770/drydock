@@ -38,7 +38,45 @@ public partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    private static void ApplySavedTheme()
+    // Si se abre Drydock otra vez, el segundo se cierra y avisa: aquí se trae la ventana delante
+    private static void ListenForSecondInstance(Window window)
+    {
+        if (Program.ShowSignal is not { } signal)
+        {
+            return;
+        }
+
+        var listener = new Thread(() =>
+        {
+            try
+            {
+                while (signal.WaitOne())
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        window.Show();
+                        if (window.WindowState == WindowState.Minimized)
+                        {
+                            window.WindowState = WindowState.Normal;
+                        }
+
+                        window.Activate();
+                    });
+                }
+            }
+            catch (ObjectDisposedException)
+            {
+                // Drydock se está cerrando
+            }
+        })
+        {
+            IsBackground = true,
+            Name = "Drydock: segunda instancia",
+        };
+        listener.Start();
+    }
+
+        private static void ApplySavedTheme()
     {
         try
         {
@@ -78,6 +116,7 @@ public partial class App : Application
         window.Deactivated += (_, _) => viewModel.Updates.IsWindowActive = false;
 
         SetUpTray(desktop, window, viewModel.Updates, localizer);
+        ListenForSecondInstance(window);
 
         // La lista y las actualizaciones se cargan en segundo plano
         _ = viewModel.StartAsync();

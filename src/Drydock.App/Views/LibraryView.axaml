@@ -6,7 +6,7 @@
 
     <DockPanel Margin="28,20,28,0">
         <!-- Pestañas: todas, con actualización y olvidadas -->
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="26" Margin="0,0,0,16">
+        <StackPanel x:Name="LibraryTabs" DockPanel.Dock="Top" Orientation="Horizontal" Spacing="26" Margin="0,0,0,16">
             <RadioButton Classes="tab" GroupName="LibraryTabs" Content="{Binding Loc.TabAll}" IsChecked="{Binding IsAllTab}" />
             <RadioButton Classes="tab" GroupName="LibraryTabs" IsChecked="{Binding OnlyWithUpdates}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -20,7 +20,7 @@
         </StackPanel>
 
         <!-- Barra: buscador, recargar, tarjetas o lista y filtros -->
-        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+        <Grid x:Name="LibraryToolbar" DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,18">
             <TextBox Classes="search" Text="{Binding SearchText}" PlaceholderText="{Binding Loc.SearchPlaceholder}">
                 <TextBox.InnerLeftContent>
                     <PathIcon Data="{StaticResource IconSearch}" Width="16" Height="16" Margin="12,0,2,0" Opacity="0.6" />
@@ -80,7 +80,7 @@
             </StackPanel>
         </Grid>
 
-        <Panel>
+        <Panel x:Name="LibraryContent">
             <!-- Sin resultados -->
             <StackPanel IsVisible="{Binding HasNoApps}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Margin="0,0,0,60">
                 <Image Source="/Assets/logo.png" Width="96" Height="96" Opacity="0.5" RenderOptions.BitmapInterpolationMode="HighQuality" />

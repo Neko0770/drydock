@@ -887,4 +887,106 @@ The official uninstaller of each one will open, one after another.</value>
   <data name="SelfUpdateWaitQueue" xml:space="preserve">
     <value>Wait for the update queue to finish before restarting.</value>
   </data>
+  <data name="TutorialWelcomeTitle" xml:space="preserve">
+    <value>Welcome to Drydock</value>
+  </data>
+  <data name="TutorialWelcomeText" xml:space="preserve">
+    <value>Drydock shows every app on your PC and helps you update, uninstall and clean them. This quick tour takes a minute. A note: Drydock removes programs and files, so check what you select. Quarantine and safe points let you undo, but Drydock is provided as is, without warranty.</value>
+  </data>
+  <data name="TutorialTabsTitle" xml:space="preserve">
+    <value>Your apps, by group</value>
+  </data>
+  <data name="TutorialTabsText" xml:space="preserve">
+    <value>All of them, only the ones with an update, or the forgotten ones (not used in 90 days, biggest first).</value>
+  </data>
+  <data name="TutorialToolbarTitle" xml:space="preserve">
+    <value>Search, view and filters</value>
+  </data>
+  <data name="TutorialToolbarText" xml:space="preserve">
+    <value>Type to search. Switch between cards and list, and use «Filter and sort» to order by size or last use, or to show system components.</value>
+  </data>
+  <data name="TutorialAppsTitle" xml:space="preserve">
+    <value>Each app</value>
+  </data>
+  <data name="TutorialAppsText" xml:space="preserve">
+    <value>Click an app to see its page. Hover over a card to open it, mark it (to uninstall several at once) or open «…»: folder, website, update or uninstall.</value>
+  </data>
+  <data name="TutorialActionsTitle" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="TutorialActionsText" xml:space="preserve">
+    <value>Update everything, uninstall the marked apps, check for updates, settings and feedback. The arrow at the top folds this panel.</value>
+  </data>
+  <data name="TutorialActivityTitle" xml:space="preserve">
+    <value>Downloads and disks</value>
+  </data>
+  <data name="TutorialActivityText" xml:space="preserve">
+    <value>While Drydock updates apps you'll see the download speed here, and below, how much space each disk has left.</value>
+  </data>
+  <data name="TutorialBottomTitle" xml:space="preserve">
+    <value>Recent and Downloads</value>
+  </data>
+  <data name="TutorialBottomText" xml:space="preserve">
+    <value>«Recent» is the history: undo an uninstall or an update from there. «Downloads» is the update queue: pause it, reorder it or retry.</value>
+  </data>
+  <data name="TutorialSettingsTitle" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="TutorialSettingsText" xml:space="preserve">
+    <value>Language, theme, simulation mode (shows what it would remove without touching anything), quarantine, Windows startup, Drydock updates, and this tour again.</value>
+  </data>
+  <data name="TutorialDoneTitle" xml:space="preserve">
+    <value>That's it!</value>
+  </data>
+  <data name="TutorialDoneText" xml:space="preserve">
+    <value>If something fails or you have an idea, use «Feedback» in the panel. Enjoy Drydock!</value>
+  </data>
+  <data name="TutorialNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="TutorialBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="TutorialFinish" xml:space="preserve">
+    <value>Finish</value>
+  </data>
+  <data name="TutorialClose" xml:space="preserve">
+    <value>Close the tour</value>
+  </data>
+  <data name="TutorialShow" xml:space="preserve">
+    <value>Show the tour</value>
+  </data>
+  <data name="WhatsNewTitle" xml:space="preserve">
+    <value>What's new</value>
+  </data>
+  <data name="WhatsNewEmpty" xml:space="preserve">
+    <value>There are no release notes yet.</value>
+  </data>
+  <data name="FeedbackTitle" xml:space="preserve">
+    <value>Feedback</value>
+  </data>
+  <data name="FeedbackBug" xml:space="preserve">
+    <value>Report a problem</value>
+  </data>
+  <data name="FeedbackIdea" xml:space="preserve">
+    <value>Suggest an idea</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>About Drydock</value>
+  </data>
+  <data name="AboutText" xml:space="preserve">
+    <value>Free software under the GPL-3.0 license, made by Neko0770. Provided as is, without warranty. Not affiliated with Microsoft. Feedback opens GitHub (you need an account there): Drydock fills in only its version and the Windows version.</value>
+  </data>
+  <data name="AboutRepository" xml:space="preserve">
+    <value>Source code</value>
+  </data>
+  <data name="AboutLicense" xml:space="preserve">
+    <value>License</value>
+  </data>
+  <data name="AboutThirdParty" xml:space="preserve">
+    <value>Third-party licenses</value>
+  </data>
+  <data name="AboutPrivacy" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
 </root>

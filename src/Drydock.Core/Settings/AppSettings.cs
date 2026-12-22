@@ -41,6 +41,12 @@ public sealed record AppSettings
     /// Las actualizaciones obligatorias se instalan siempre (decisión de Angel, F6). No por defecto.
     /// </summary>
     public bool AutoUpdateDrydock { get; init; }
+
+    /// <summary>Ya se enseñó el tutorial (sale solo la primera vez; se puede volver a ver en Ajustes).</summary>
+    public bool TutorialSeen { get; init; }
+
+    /// <summary>La versión de Drydock de la última vez que se abrió: si ahora es más nueva, salen las «Novedades».</summary>
+    public string? LastSeenVersion { get; init; }
 }
 
 /// <summary>Tema de la ventana: el de Windows, claro (con los colores del pato) u oscuro.</summary>

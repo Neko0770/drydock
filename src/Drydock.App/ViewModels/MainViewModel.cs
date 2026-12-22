@@ -69,8 +69,20 @@ public partial class MainViewModel : ViewModelBase, IAppItemActions
         IFolderOpener folderOpener,
         ILinkOpener linkOpener,
         ActivityViewModel activity,
-        SelfUpdateViewModel selfUpdate)
+        SelfUpdateViewModel selfUpdate,
+        AboutViewModel about,
+        TutorialViewModel tutorial)
     {
+        About = about;
+        Tutorial = tutorial;
+        Tutorial.Starting += (_, _) =>
+        {
+            // El tutorial explica la biblioteca y el panel: que se vean
+            IsSettingsOpen = false;
+            IsDetailsOpen = false;
+            IsSidePanelOpen = true;
+            About.IsWhatsNewOpen = false;
+        };
         SelfUpdate = selfUpdate;
         _folderOpener = folderOpener;
         _linkOpener = linkOpener;
@@ -150,6 +162,12 @@ public partial class MainViewModel : ViewModelBase, IAppItemActions
     public HistoryViewModel History { get; }
 
     public ExtrasViewModel Extras { get; }
+
+    /// <summary>Versión, Novedades, comentarios y enlaces legales.</summary>
+    public AboutViewModel About { get; }
+
+    /// <summary>El mini tutorial (sale la primera vez y desde Ajustes).</summary>
+    public TutorialViewModel Tutorial { get; }
 
     /// <summary>Las actualizaciones del propio Drydock.</summary>
     public SelfUpdateViewModel SelfUpdate { get; }
@@ -445,6 +463,8 @@ public partial class MainViewModel : ViewModelBase, IAppItemActions
         Updates.RefreshTexts();
         Activity.RefreshTexts();
         SelfUpdate.RefreshTexts();
+        About.RefreshTexts();
+        Tutorial.RefreshTexts();
         foreach (var choice in ThemeChoices)
         {
             choice.RefreshText();
@@ -465,6 +485,15 @@ public partial class MainViewModel : ViewModelBase, IAppItemActions
         try
         {
             await LoadAppsAsync();
+
+            // La primera vez, el tutorial; si Drydock se acaba de actualizar, las Novedades
+            Tutorial.StartIfFirstTime();
+            About.CheckAfterUpdate(); // También apunta la versión actual para la próxima vez
+            if (Tutorial.IsOpen)
+            {
+                About.IsWhatsNewOpen = false; // Primero el tutorial
+            }
+
             await Quarantine.StartAsync();
             await History.StartAsync();
             await Extras.StartAsync();

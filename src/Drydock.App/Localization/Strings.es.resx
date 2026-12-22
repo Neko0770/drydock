@@ -887,4 +887,106 @@ Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
   <data name="SelfUpdateWaitQueue" xml:space="preserve">
     <value>Espera a que termine la cola de actualizaciones para reiniciar.</value>
   </data>
+  <data name="TutorialWelcomeTitle" xml:space="preserve">
+    <value>Bienvenido a Drydock</value>
+  </data>
+  <data name="TutorialWelcomeText" xml:space="preserve">
+    <value>Drydock enseña todas las apps de tu PC y te ayuda a actualizarlas, desinstalarlas y limpiar lo que dejan. Este recorrido dura un minuto. Un aviso: Drydock quita programas y archivos, así que mira bien lo que marcas. La cuarentena y los puntos seguros permiten deshacer, pero Drydock se ofrece tal cual, sin garantías.</value>
+  </data>
+  <data name="TutorialTabsTitle" xml:space="preserve">
+    <value>Tus apps, por grupos</value>
+  </data>
+  <data name="TutorialTabsText" xml:space="preserve">
+    <value>Todas, solo las que tienen actualización o las olvidadas (sin usar en 90 días, las que más ocupan primero).</value>
+  </data>
+  <data name="TutorialToolbarTitle" xml:space="preserve">
+    <value>Buscar, vista y filtros</value>
+  </data>
+  <data name="TutorialToolbarText" xml:space="preserve">
+    <value>Escribe para buscar. Cambia entre tarjetas y lista, y usa «Filtrar y ordenar» para ordenar por tamaño o último uso, o enseñar los componentes del sistema.</value>
+  </data>
+  <data name="TutorialAppsTitle" xml:space="preserve">
+    <value>Cada app</value>
+  </data>
+  <data name="TutorialAppsText" xml:space="preserve">
+    <value>Haz clic en una app para ver su página. Pasa el ratón por una tarjeta para abrirla, marcarla (para desinstalar varias a la vez) o abrir «…»: carpeta, web, actualizar o desinstalar.</value>
+  </data>
+  <data name="TutorialActionsTitle" xml:space="preserve">
+    <value>Acciones</value>
+  </data>
+  <data name="TutorialActionsText" xml:space="preserve">
+    <value>Actualizar todo, desinstalar las marcadas, buscar actualizaciones, ajustes y comentarios. La flecha de arriba pliega este panel.</value>
+  </data>
+  <data name="TutorialActivityTitle" xml:space="preserve">
+    <value>Descargas y discos</value>
+  </data>
+  <data name="TutorialActivityText" xml:space="preserve">
+    <value>Mientras Drydock actualiza apps, aquí verás la velocidad de descarga, y debajo, cuánto espacio le queda a cada disco.</value>
+  </data>
+  <data name="TutorialBottomTitle" xml:space="preserve">
+    <value>Recientes y Descargas</value>
+  </data>
+  <data name="TutorialBottomText" xml:space="preserve">
+    <value>«Recientes» es el historial: desde ahí puedes deshacer una desinstalación o una actualización. «Descargas» es la cola de actualizaciones: pausarla, reordenarla o reintentar.</value>
+  </data>
+  <data name="TutorialSettingsTitle" xml:space="preserve">
+    <value>Ajustes</value>
+  </data>
+  <data name="TutorialSettingsText" xml:space="preserve">
+    <value>Idioma, tema, modo simulación (enseña lo que quitaría sin tocar nada), cuarentena, inicio de Windows, actualizaciones de Drydock y este recorrido otra vez.</value>
+  </data>
+  <data name="TutorialDoneTitle" xml:space="preserve">
+    <value>¡Listo!</value>
+  </data>
+  <data name="TutorialDoneText" xml:space="preserve">
+    <value>Si algo falla o tienes una idea, usa «Comentarios» en el panel. ¡Que disfrutes de Drydock!</value>
+  </data>
+  <data name="TutorialNext" xml:space="preserve">
+    <value>Siguiente</value>
+  </data>
+  <data name="TutorialBack" xml:space="preserve">
+    <value>Atrás</value>
+  </data>
+  <data name="TutorialFinish" xml:space="preserve">
+    <value>Terminar</value>
+  </data>
+  <data name="TutorialClose" xml:space="preserve">
+    <value>Cerrar el tutorial</value>
+  </data>
+  <data name="TutorialShow" xml:space="preserve">
+    <value>Ver el tutorial</value>
+  </data>
+  <data name="WhatsNewTitle" xml:space="preserve">
+    <value>Novedades</value>
+  </data>
+  <data name="WhatsNewEmpty" xml:space="preserve">
+    <value>Todavía no hay notas de versión.</value>
+  </data>
+  <data name="FeedbackTitle" xml:space="preserve">
+    <value>Comentarios</value>
+  </data>
+  <data name="FeedbackBug" xml:space="preserve">
+    <value>Avisar de un error</value>
+  </data>
+  <data name="FeedbackIdea" xml:space="preserve">
+    <value>Proponer una idea</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>Acerca de Drydock</value>
+  </data>
+  <data name="AboutText" xml:space="preserve">
+    <value>Software libre con licencia GPL-3.0, hecho por Neko0770. Se ofrece tal cual, sin garantías. No tiene relación con Microsoft. Los comentarios abren GitHub (hace falta una cuenta allí): Drydock solo rellena su versión y la de Windows.</value>
+  </data>
+  <data name="AboutRepository" xml:space="preserve">
+    <value>Código fuente</value>
+  </data>
+  <data name="AboutLicense" xml:space="preserve">
+    <value>Licencia</value>
+  </data>
+  <data name="AboutThirdParty" xml:space="preserve">
+    <value>Licencias de terceros</value>
+  </data>
+  <data name="AboutPrivacy" xml:space="preserve">
+    <value>Privacidad</value>
+  </data>
 </root>

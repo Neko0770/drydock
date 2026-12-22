@@ -304,6 +304,40 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(SelfUpdateInstallNow),
         nameof(SelfUpdateRestartNow),
         nameof(SelfUpdateWaitQueue),
+        nameof(TutorialWelcomeTitle),
+        nameof(TutorialWelcomeText),
+        nameof(TutorialTabsTitle),
+        nameof(TutorialTabsText),
+        nameof(TutorialToolbarTitle),
+        nameof(TutorialToolbarText),
+        nameof(TutorialAppsTitle),
+        nameof(TutorialAppsText),
+        nameof(TutorialActionsTitle),
+        nameof(TutorialActionsText),
+        nameof(TutorialActivityTitle),
+        nameof(TutorialActivityText),
+        nameof(TutorialBottomTitle),
+        nameof(TutorialBottomText),
+        nameof(TutorialSettingsTitle),
+        nameof(TutorialSettingsText),
+        nameof(TutorialDoneTitle),
+        nameof(TutorialDoneText),
+        nameof(TutorialNext),
+        nameof(TutorialBack),
+        nameof(TutorialFinish),
+        nameof(TutorialClose),
+        nameof(TutorialShow),
+        nameof(WhatsNewTitle),
+        nameof(WhatsNewEmpty),
+        nameof(FeedbackTitle),
+        nameof(FeedbackBug),
+        nameof(FeedbackIdea),
+        nameof(AboutTitle),
+        nameof(AboutText),
+        nameof(AboutRepository),
+        nameof(AboutLicense),
+        nameof(AboutThirdParty),
+        nameof(AboutPrivacy),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -1200,4 +1234,106 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>Espera a que termine la cola de actualizaciones para reiniciar.</summary>
     public string SelfUpdateWaitQueue => Get(nameof(SelfUpdateWaitQueue));
+
+    /// <summary>Bienvenido a Drydock</summary>
+    public string TutorialWelcomeTitle => Get(nameof(TutorialWelcomeTitle));
+
+    /// <summary>Drydock enseña todas las apps de tu PC y te ayuda a actualizarlas, desinstalarlas y limpiar lo que dejan. Este recorrido dura un minuto. Un aviso: Drydock quita programas y archivos, así que mira bien lo que marcas. La cuarentena y los puntos seguros permiten deshacer, pero Drydock se ofrece tal cual, sin garantías.</summary>
+    public string TutorialWelcomeText => Get(nameof(TutorialWelcomeText));
+
+    /// <summary>Tus apps, por grupos</summary>
+    public string TutorialTabsTitle => Get(nameof(TutorialTabsTitle));
+
+    /// <summary>Todas, solo las que tienen actualización o las olvidadas (sin usar en 90 días, las que más ocupan primero).</summary>
+    public string TutorialTabsText => Get(nameof(TutorialTabsText));
+
+    /// <summary>Buscar, vista y filtros</summary>
+    public string TutorialToolbarTitle => Get(nameof(TutorialToolbarTitle));
+
+    /// <summary>Escribe para buscar. Cambia entre tarjetas y lista, y usa «Filtrar y ordenar» para ordenar por tamaño o último uso, o enseñar los componentes del sistema.</summary>
+    public string TutorialToolbarText => Get(nameof(TutorialToolbarText));
+
+    /// <summary>Cada app</summary>
+    public string TutorialAppsTitle => Get(nameof(TutorialAppsTitle));
+
+    /// <summary>Haz clic en una app para ver su página. Pasa el ratón por una tarjeta para abrirla, marcarla (para desinstalar varias a la vez) o abrir «…»: carpeta, web, actualizar o desinstalar.</summary>
+    public string TutorialAppsText => Get(nameof(TutorialAppsText));
+
+    /// <summary>Acciones</summary>
+    public string TutorialActionsTitle => Get(nameof(TutorialActionsTitle));
+
+    /// <summary>Actualizar todo, desinstalar las marcadas, buscar actualizaciones, ajustes y comentarios. La flecha de arriba pliega este panel.</summary>
+    public string TutorialActionsText => Get(nameof(TutorialActionsText));
+
+    /// <summary>Descargas y discos</summary>
+    public string TutorialActivityTitle => Get(nameof(TutorialActivityTitle));
+
+    /// <summary>Mientras Drydock actualiza apps, aquí verás la velocidad de descarga, y debajo, cuánto espacio le queda a cada disco.</summary>
+    public string TutorialActivityText => Get(nameof(TutorialActivityText));
+
+    /// <summary>Recientes y Descargas</summary>
+    public string TutorialBottomTitle => Get(nameof(TutorialBottomTitle));
+
+    /// <summary>«Recientes» es el historial: desde ahí puedes deshacer una desinstalación o una actualización. «Descargas» es la cola de actualizaciones: pausarla, reordenarla o reintentar.</summary>
+    public string TutorialBottomText => Get(nameof(TutorialBottomText));
+
+    /// <summary>Ajustes</summary>
+    public string TutorialSettingsTitle => Get(nameof(TutorialSettingsTitle));
+
+    /// <summary>Idioma, tema, modo simulación (enseña lo que quitaría sin tocar nada), cuarentena, inicio de Windows, actualizaciones de Drydock y este recorrido otra vez.</summary>
+    public string TutorialSettingsText => Get(nameof(TutorialSettingsText));
+
+    /// <summary>¡Listo!</summary>
+    public string TutorialDoneTitle => Get(nameof(TutorialDoneTitle));
+
+    /// <summary>Si algo falla o tienes una idea, usa «Comentarios» en el panel. ¡Que disfrutes de Drydock!</summary>
+    public string TutorialDoneText => Get(nameof(TutorialDoneText));
+
+    /// <summary>Siguiente</summary>
+    public string TutorialNext => Get(nameof(TutorialNext));
+
+    /// <summary>Atrás</summary>
+    public string TutorialBack => Get(nameof(TutorialBack));
+
+    /// <summary>Terminar</summary>
+    public string TutorialFinish => Get(nameof(TutorialFinish));
+
+    /// <summary>Cerrar el tutorial</summary>
+    public string TutorialClose => Get(nameof(TutorialClose));
+
+    /// <summary>Ver el tutorial</summary>
+    public string TutorialShow => Get(nameof(TutorialShow));
+
+    /// <summary>Novedades</summary>
+    public string WhatsNewTitle => Get(nameof(WhatsNewTitle));
+
+    /// <summary>Todavía no hay notas de versión.</summary>
+    public string WhatsNewEmpty => Get(nameof(WhatsNewEmpty));
+
+    /// <summary>Comentarios</summary>
+    public string FeedbackTitle => Get(nameof(FeedbackTitle));
+
+    /// <summary>Avisar de un error</summary>
+    public string FeedbackBug => Get(nameof(FeedbackBug));
+
+    /// <summary>Proponer una idea</summary>
+    public string FeedbackIdea => Get(nameof(FeedbackIdea));
+
+    /// <summary>Acerca de Drydock</summary>
+    public string AboutTitle => Get(nameof(AboutTitle));
+
+    /// <summary>Software libre con licencia GPL-3.0, hecho por Neko0770. Se ofrece tal cual, sin garantías. No tiene relación con Microsoft. Los comentarios abren GitHub (hace falta una cuenta allí): Drydock solo rellena su versión y la de Windows.</summary>
+    public string AboutText => Get(nameof(AboutText));
+
+    /// <summary>Código fuente</summary>
+    public string AboutRepository => Get(nameof(AboutRepository));
+
+    /// <summary>Licencia</summary>
+    public string AboutLicense => Get(nameof(AboutLicense));
+
+    /// <summary>Licencias de terceros</summary>
+    public string AboutThirdParty => Get(nameof(AboutThirdParty));
+
+    /// <summary>Privacidad</summary>
+    public string AboutPrivacy => Get(nameof(AboutPrivacy));
 }

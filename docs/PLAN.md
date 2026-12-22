@@ -204,6 +204,9 @@ Drydock se instala, se usa sin instalar y se actualiza solo desde las releases d
 | F6-02 | Velopack (**dependencia nueva**) en `Drydock.Windows` (`VelopackSelfUpdater`, releases de GitHub) y `VelopackApp` al empezar `Main` | director | hecho (sin compilar) | Compila |
 | F6-03 | Interfaz: versión y «Actualizar Drydock automáticamente» en Ajustes; aviso en el panel con «Actualizar y reiniciar» o «Reiniciar ahora» (no con la cola en marcha); instalar al cerrar | director | hecho (sin compilar) | Prueba manual |
 | F6-04 | Workflow `release.yml`: al subir una etiqueta `vX.Y.Z`, tests, publicar app y helper autocontenidos (x64) y crear la release con instalador, portable y paquetes de actualización | director | hecho (sin probar) | La release aparece en GitHub con sus archivos |
+| F6-06 | Antes de la 0.1.0 (petición de Angel): versión visible (panel y Ajustes), tutorial con resalte y desenfoque (la primera vez y desde Ajustes), «Novedades» con las notas de cada versión (salen solas tras actualizar), comentarios (formularios de issues de GitHub), «Acerca de», un solo Drydock a la vez y `crash.log` | director | hecho (sin compilar) | Prueba manual |
+| F6-07 | Legal y documentación: README nuevo, `PRIVACY.md`, `SECURITY.md`, `THIRD-PARTY-NOTICES.md`, avisos «sin garantías» y «sin relación con Microsoft» | director | hecho | Revisado por Angel |
+| F6-08 | Activar en GitHub el aviso privado de vulnerabilidades (Settings → Security → Private vulnerability reporting) y confirmar de dónde sale el pato | Angel | pendiente | Hecho |
 | F6-05 | Primera release: `git tag v0.1.0` y `git push origin v0.1.0` | Angel | pendiente | Release 0.1.0 en GitHub |
 | F6-99 | Prueba manual: instalar con el Setup, abrir la portable, publicar una 0.1.1 de prueba y ver que se actualiza (automático y preguntando) | Angel | pendiente | Las dos versiones se actualizan y la cuarentena sigue ahí |
 | F6-EX | Examen de la fase 6 (repasa lo fallado en F5-EX) | Angel | pendiente | 80 % o más |
@@ -239,3 +242,4 @@ Cada fase termina con su prueba manual (`F<N>-99`) y su examen (`F<N>-EX`). Las 
 - 2026-12-22: Angel prueba la F5 (F5-99): todo bien. Rediseño UI-03 al estilo de los launchers (tarjetas, detalles, panel de acciones plegable, temas claro y oscuro, Recientes y Descargas abajo), sin compilar.
 - 2026-12-22: Angel compila y prueba el rediseño UI-03: todo bien. Examen de la F5 (8/12).
 - 2026-12-22: F6 implementada por Claude, sin compilar: actualizaciones de Drydock con Velopack (automáticas si se marca, obligatorias siempre, instalación al cerrar) y workflow de release con instalador y portable para x64.
+- 2026-12-22: F6-06 y F6-07: versión visible, tutorial, Novedades, comentarios, instancia única, crash.log y documentos legales (PRIVACY, SECURITY, THIRD-PARTY-NOTICES). Sin compilar.

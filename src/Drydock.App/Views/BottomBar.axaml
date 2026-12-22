@@ -14,7 +14,7 @@
                          IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
         </Panel>
 
-        <Border Grid.Row="1" Background="{DynamicResource DdPanelBrush}" BorderBrush="{DynamicResource DdBorderBrush}" BorderThickness="0,1,0,0" Padding="10,4">
+        <Border x:Name="BottomBarRoot" Grid.Row="1" Background="{DynamicResource DdPanelBrush}" BorderBrush="{DynamicResource DdBorderBrush}" BorderThickness="0,1,0,0" Padding="10,4">
             <Grid ColumnDefinitions="*,Auto,*">
 
                 <!-- Recientes -->

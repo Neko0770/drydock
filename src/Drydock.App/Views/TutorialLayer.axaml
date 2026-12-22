@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drydock.App.ViewModels"
+             xmlns:controls="using:Drydock.App.Controls"
+             x:Class="Drydock.App.Views.TutorialLayer"
+             x:DataType="vm:MainViewModel">
+
+    <!--
+        Capa del tutorial, encima de toda la ventana: el resto se ve desenfocado (MainWindow) y oscuro;
+        lo que se explica se ve nítido dentro del hueco. La posición del hueco y del cuadro la calcula el código.
+    -->
+    <Panel Background="Transparent">
+        <controls:SpotlightOverlay x:Name="Shade" Ring="{DynamicResource DdAccentBrush}" />
+        <Canvas>
+            <!-- Copia nítida de lo que se explica (el original está desenfocado debajo) -->
+            <Rectangle x:Name="TargetCopy" IsHitTestVisible="False" />
+
+            <Border x:Name="Card" Classes="card" Width="360" Padding="20,18" BoxShadow="0 12 40 0 #66000000">
+                <StackPanel Spacing="10">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding Tutorial.CloseCommand}" ToolTip.Tip="{Binding Loc.TutorialClose}" Margin="0,-6,-8,0">
+                            <PathIcon Data="{StaticResource IconClose}" />
+                        </Button>
+                        <TextBlock Classes="caption" Text="{Binding Tutorial.StepText}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding Tutorial.Title}" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Tutorial.Text}" TextWrapping="Wrap" LineHeight="20" />
+                    <DockPanel Margin="0,6,0,0">
+                        <Button DockPanel.Dock="Right" Classes="primary" Content="{Binding Tutorial.NextText}" Command="{Binding Tutorial.NextCommand}" />
+                        <Button Classes="soft" Content="{Binding Loc.TutorialBack}" Command="{Binding Tutorial.BackCommand}" IsVisible="{Binding !Tutorial.IsFirst}" HorizontalAlignment="Left" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </Canvas>
+    </Panel>
+</UserControl>

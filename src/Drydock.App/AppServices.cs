@@ -128,6 +128,8 @@ internal static class AppServices
         services.AddSingleton<ExtrasViewModel>();
         services.AddSingleton<ActivityViewModel>();
         services.AddSingleton<SelfUpdateViewModel>();
+        services.AddSingleton<AboutViewModel>();
+        services.AddSingleton<TutorialViewModel>();
         services.AddTransient<MainViewModel>();
 
         return services.BuildServiceProvider();

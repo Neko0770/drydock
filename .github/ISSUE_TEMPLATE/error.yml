@@ -1,0 +1,27 @@
+name: Report a problem / Avisar de un error
+description: Something does not work as it should. / Algo no funciona como debería.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / ¿Qué ha pasado?
+      description: What you did, what you expected and what happened instead. / Qué hiciste, qué esperabas y qué pasó.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Drydock version / Versión de Drydock
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version / Versión de Windows
+  - type: textarea
+    id: log
+    attributes:
+      label: crash.log (optional / opcional)
+      description: If Drydock closed by itself, paste %LocalAppData%\Drydock\crash.log. Check it first, it can contain folder names. / Si Drydock se cerró solo, pega crash.log. Revísalo antes, puede tener nombres de carpetas.
+      render: text

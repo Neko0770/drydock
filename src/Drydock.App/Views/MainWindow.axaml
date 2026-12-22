@@ -17,15 +17,66 @@
         y abajo «Recientes» y «Descargas». Cada parte está en su archivo (SidePanel, LibraryView, AppDetailsView, SettingsView, BottomBar).
         Colores y estilos en App.axaml y Styles/Drydock.axaml.
     -->
-    <Grid RowDefinitions="*,Auto" ColumnDefinitions="Auto,*">
-        <views:SidePanel />
+    <Panel>
+        <!-- La ventana (se desenfoca mientras está el tutorial) -->
+        <Grid RowDefinitions="*,Auto" ColumnDefinitions="Auto,*" Classes.blurred="{Binding Tutorial.IsOpen}">
+            <views:SidePanel />
 
-        <Panel Grid.Column="1">
-            <views:LibraryView IsVisible="{Binding IsLibraryVisible}" />
-            <views:AppDetailsView IsVisible="{Binding IsDetailsVisible}" />
-            <views:SettingsView IsVisible="{Binding IsSettingsOpen}" />
+            <Panel Grid.Column="1">
+                <views:LibraryView IsVisible="{Binding IsLibraryVisible}" />
+                <views:AppDetailsView IsVisible="{Binding IsDetailsVisible}" />
+                <views:SettingsView IsVisible="{Binding IsSettingsOpen}" />
+            </Panel>
+
+            <views:BottomBar Grid.Row="1" Grid.ColumnSpan="2" />
+        </Grid>
+
+        <!-- Novedades: las notas de cada versión (salen solas después de actualizar y desde Ajustes) -->
+        <Panel IsVisible="{Binding About.IsWhatsNewOpen}" Background="#99000000">
+            <Border Classes="card" Width="560" MaxHeight="620" Padding="24,20" HorizontalAlignment="Center" VerticalAlignment="Center" BoxShadow="0 12 40 0 #66000000">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding About.CloseWhatsNewCommand}" ToolTip.Tip="{Binding Loc.Close}">
+                            <PathIcon Data="{StaticResource IconClose}" />
+                        </Button>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Image Source="/Assets/logo.png" Width="32" Height="32" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                            <TextBlock Classes="title" Text="{Binding Loc.WhatsNewTitle}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Classes="caption" Text="{Binding Loc.WhatsNewEmpty}" IsVisible="{Binding !About.HasReleases}" />
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding About.Releases}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ReleaseNotesViewModel">
+                                    <StackPanel Spacing="6" Margin="0,0,0,18">
+                                        <Border Classes="pill" HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding Version, StringFormat='v{0}'}" FontSize="13" />
+                                        </Border>
+                                        <ItemsControl ItemsSource="{Binding Blocks}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:NoteBlockViewModel">
+                                                    <Panel Margin="0,3">
+                                                        <TextBlock Text="{Binding Text}" IsVisible="{Binding IsHeading}" FontWeight="Bold" FontSize="15" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                                        <TextBlock Text="{Binding Text}" IsVisible="{Binding IsParagraph}" TextWrapping="Wrap" />
+                                                        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding IsBullet}">
+                                                            <TextBlock Text="•" Foreground="{DynamicResource DdAccentBrush}" FontWeight="Bold" Margin="4,0,10,0" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                                                        </Grid>
+                                                    </Panel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
         </Panel>
 
-        <views:BottomBar Grid.Row="1" Grid.ColumnSpan="2" />
-    </Grid>
+        <!-- Tutorial, encima de todo -->
+        <views:TutorialLayer IsVisible="{Binding Tutorial.IsOpen}" />
+    </Panel>
 </Window>

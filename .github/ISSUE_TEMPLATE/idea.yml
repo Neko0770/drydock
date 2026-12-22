@@ -1,0 +1,18 @@
+name: Suggest an idea / Proponer una idea
+description: Something Drydock could do or do better. / Algo que Drydock podría hacer o hacer mejor.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea / Tu idea
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Drydock version / Versión de Drydock
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version / Versión de Windows

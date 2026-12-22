@@ -887,4 +887,106 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
   <data name="SelfUpdateWaitQueue" xml:space="preserve">
     <value>Espera que acabi la cua d'actualitzacions per reiniciar.</value>
   </data>
+  <data name="TutorialWelcomeTitle" xml:space="preserve">
+    <value>Benvingut a Drydock</value>
+  </data>
+  <data name="TutorialWelcomeText" xml:space="preserve">
+    <value>Drydock mostra totes les apps del teu PC i t'ajuda a actualitzar-les, desinstal·lar-les i netejar el que deixen. Aquest recorregut dura un minut. Un avís: Drydock treu programes i fitxers, així que mira bé el que marques. La quarantena i els punts segurs permeten desfer, però Drydock s'ofereix tal com és, sense garanties.</value>
+  </data>
+  <data name="TutorialTabsTitle" xml:space="preserve">
+    <value>Les teves apps, per grups</value>
+  </data>
+  <data name="TutorialTabsText" xml:space="preserve">
+    <value>Totes, només les que tenen actualització o les oblidades (sense fer servir en 90 dies, les que ocupen més primer).</value>
+  </data>
+  <data name="TutorialToolbarTitle" xml:space="preserve">
+    <value>Cercar, vista i filtres</value>
+  </data>
+  <data name="TutorialToolbarText" xml:space="preserve">
+    <value>Escriu per cercar. Canvia entre targetes i llista, i fes servir «Filtra i ordena» per ordenar per mida o darrer ús, o mostrar els components del sistema.</value>
+  </data>
+  <data name="TutorialAppsTitle" xml:space="preserve">
+    <value>Cada app</value>
+  </data>
+  <data name="TutorialAppsText" xml:space="preserve">
+    <value>Fes clic en una app per veure'n la pàgina. Passa el ratolí per una targeta per obrir-la, marcar-la (per desinstal·lar-ne diverses alhora) o obrir «…»: carpeta, web, actualitzar o desinstal·lar.</value>
+  </data>
+  <data name="TutorialActionsTitle" xml:space="preserve">
+    <value>Accions</value>
+  </data>
+  <data name="TutorialActionsText" xml:space="preserve">
+    <value>Actualitzar-ho tot, desinstal·lar les marcades, cercar actualitzacions, configuració i comentaris. La fletxa de dalt plega aquest tauler.</value>
+  </data>
+  <data name="TutorialActivityTitle" xml:space="preserve">
+    <value>Baixades i discos</value>
+  </data>
+  <data name="TutorialActivityText" xml:space="preserve">
+    <value>Mentre Drydock actualitza apps, aquí veuràs la velocitat de baixada, i a sota, quant d'espai li queda a cada disc.</value>
+  </data>
+  <data name="TutorialBottomTitle" xml:space="preserve">
+    <value>Recents i Baixades</value>
+  </data>
+  <data name="TutorialBottomText" xml:space="preserve">
+    <value>«Recents» és l'historial: des d'aquí pots desfer una desinstal·lació o una actualització. «Baixades» és la cua d'actualitzacions: posar-la en pausa, reordenar-la o tornar-ho a provar.</value>
+  </data>
+  <data name="TutorialSettingsTitle" xml:space="preserve">
+    <value>Configuració</value>
+  </data>
+  <data name="TutorialSettingsText" xml:space="preserve">
+    <value>Idioma, tema, mode simulació (mostra el que trauria sense tocar res), quarantena, inici de Windows, actualitzacions de Drydock i aquest recorregut un altre cop.</value>
+  </data>
+  <data name="TutorialDoneTitle" xml:space="preserve">
+    <value>Fet!</value>
+  </data>
+  <data name="TutorialDoneText" xml:space="preserve">
+    <value>Si alguna cosa falla o tens una idea, fes servir «Comentaris» al tauler. Que gaudeixis de Drydock!</value>
+  </data>
+  <data name="TutorialNext" xml:space="preserve">
+    <value>Següent</value>
+  </data>
+  <data name="TutorialBack" xml:space="preserve">
+    <value>Enrere</value>
+  </data>
+  <data name="TutorialFinish" xml:space="preserve">
+    <value>Acaba</value>
+  </data>
+  <data name="TutorialClose" xml:space="preserve">
+    <value>Tanca el tutorial</value>
+  </data>
+  <data name="TutorialShow" xml:space="preserve">
+    <value>Mostra el tutorial</value>
+  </data>
+  <data name="WhatsNewTitle" xml:space="preserve">
+    <value>Novetats</value>
+  </data>
+  <data name="WhatsNewEmpty" xml:space="preserve">
+    <value>Encara no hi ha notes de versió.</value>
+  </data>
+  <data name="FeedbackTitle" xml:space="preserve">
+    <value>Comentaris</value>
+  </data>
+  <data name="FeedbackBug" xml:space="preserve">
+    <value>Avisa d'un error</value>
+  </data>
+  <data name="FeedbackIdea" xml:space="preserve">
+    <value>Proposa una idea</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>Quant a Drydock</value>
+  </data>
+  <data name="AboutText" xml:space="preserve">
+    <value>Programari lliure amb llicència GPL-3.0, fet per Neko0770. S'ofereix tal com és, sense garanties. No té relació amb Microsoft. Els comentaris obren GitHub (cal un compte allà): Drydock només omple la seva versió i la de Windows.</value>
+  </data>
+  <data name="AboutRepository" xml:space="preserve">
+    <value>Codi font</value>
+  </data>
+  <data name="AboutLicense" xml:space="preserve">
+    <value>Llicència</value>
+  </data>
+  <data name="AboutThirdParty" xml:space="preserve">
+    <value>Llicències de tercers</value>
+  </data>
+  <data name="AboutPrivacy" xml:space="preserve">
+    <value>Privadesa</value>
+  </data>
 </root>

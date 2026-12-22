@@ -337,6 +337,11 @@
         <Setter Property="MaxWidth" Value="520" />
     </Style>
 
+    <!-- Mientras está el tutorial, la ventana se ve desenfocada (lo que se explica se ve nítido encima) -->
+    <Style Selector="Grid.blurred">
+        <Setter Property="Effect" Value="blur(6)" />
+    </Style>
+
     <!-- Barra de abajo -->
     <Style Selector="Button.bar">
         <Setter Property="Background" Value="Transparent" />

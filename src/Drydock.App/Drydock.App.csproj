@@ -11,6 +11,11 @@
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
 
+  <!-- Las notas de cada versión van dentro del .exe para la vista «Novedades» (se leen con GetManifestResourceStream) -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\docs\notas-version\*.md" LogicalName="ReleaseNotes.%(Filename).md" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
