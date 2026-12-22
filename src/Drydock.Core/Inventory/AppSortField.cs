@@ -7,4 +7,7 @@ public enum AppSortField
     Publisher,
     Size,
     InstallDate,
+
+    /// <summary>Último uso (aproximado): lo que no se sabe va al final.</summary>
+    LastUse,
 }

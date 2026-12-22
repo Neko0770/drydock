@@ -1,4 +1,5 @@
 using Drydock.Core.Apps;
+using Drydock.Core.LastUse;
 using Drydock.Core.Text;
 
 namespace Drydock.Core.Inventory;
@@ -15,12 +16,20 @@ public static class AppQuery
     /// Cómo saber el tamaño de cada app para ordenar. Por defecto, el que declara la app;
     /// la interfaz pasa el tamaño real cuando ya lo ha calculado.
     /// </param>
-    public static IReadOnlyList<InstalledApp> Apply(IEnumerable<InstalledApp> apps, AppFilter filter, Func<InstalledApp, long?>? sizeOf = null)
+    /// <param name="lastUseOf">El último uso de cada app, si se sabe (para ordenar y para las olvidadas).</param>
+    /// <param name="now">Para saber qué apps están olvidadas.</param>
+    public static IReadOnlyList<InstalledApp> Apply(
+        IEnumerable<InstalledApp> apps,
+        AppFilter filter,
+        Func<InstalledApp, long?>? sizeOf = null,
+        Func<InstalledApp, LastUseInfo?>? lastUseOf = null,
+        DateTimeOffset? now = null)
     {
         ArgumentNullException.ThrowIfNull(apps);
         ArgumentNullException.ThrowIfNull(filter);
 
         var size = sizeOf ?? (app => app.EstimatedSizeBytes);
+        var lastUse = lastUseOf ?? (_ => null);
         var terms = TextNormalizer.Normalize(filter.SearchText).Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
         var visible = apps
@@ -29,7 +38,14 @@ public static class AppQuery
             .Where(app => filter.Scope is null || app.Scope == filter.Scope)
             .Where(app => MatchesAll(app, terms));
 
-        return Sort(visible, filter, size).ToList();
+        // Olvidadas: lo que más espacio liberaría primero (decisión del plan), sin mirar el orden elegido
+        if (filter.OnlyForgotten)
+        {
+            var today = now ?? DateTimeOffset.UtcNow;
+            return ByValue(visible.Where(app => LastUseResolver.IsForgotten(lastUse(app), today)), size, descending: true).ToList();
+        }
+
+        return Sort(visible, filter, size, lastUse).ToList();
     }
 
     // "micro visual" encuentra "Microsoft Visual C++": cada palabra tiene que aparecer en el nombre o el editor
@@ -44,12 +60,13 @@ public static class AppQuery
         return terms.All(term => text.Contains(term, StringComparison.Ordinal));
     }
 
-    private static IOrderedEnumerable<InstalledApp> Sort(IEnumerable<InstalledApp> apps, AppFilter filter, Func<InstalledApp, long?> size) => filter.SortBy switch
+    private static IOrderedEnumerable<InstalledApp> Sort(IEnumerable<InstalledApp> apps, AppFilter filter, Func<InstalledApp, long?> size, Func<InstalledApp, LastUseInfo?> lastUse) => filter.SortBy switch
     {
         AppSortField.Name => ByName(apps, filter.Descending),
         AppSortField.Publisher => ByText(apps, app => app.Publisher, filter.Descending),
         AppSortField.Size => ByValue(apps, size, filter.Descending),
         AppSortField.InstallDate => ByValue(apps, app => app.InstallDate, filter.Descending),
+        AppSortField.LastUse => ByValue(apps, app => lastUse(app)?.When, filter.Descending),
         _ => throw new ArgumentOutOfRangeException(nameof(filter), filter.SortBy, null),
     };
 

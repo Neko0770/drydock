@@ -20,4 +20,7 @@ public sealed record AppFilter
     public AppSortField SortBy { get; init; } = AppSortField.Name;
 
     public bool Descending { get; init; }
+
+    /// <summary>Solo las apps olvidadas (sin usar en 90 días o más); se ordenan por lo que ocupan, de más a menos.</summary>
+    public bool OnlyForgotten { get; init; }
 }
