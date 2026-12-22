@@ -9,6 +9,7 @@ using Drydock.Core.Leftovers;
 using Drydock.Core.Notifications;
 using Drydock.Core.Quarantine;
 using Drydock.Core.SafePoints;
+using Drydock.Core.Shortcuts;
 using Drydock.Core.Settings;
 using Drydock.Core.Updates;
 using Drydock.Data.Database;
@@ -24,6 +25,7 @@ using Drydock.Windows.Leftovers;
 using Drydock.Windows.Notifications;
 using Drydock.Windows.Quarantine;
 using Drydock.Windows.SafePoints;
+using Drydock.Windows.Shortcuts;
 using Drydock.Windows.WinGet;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -88,7 +90,10 @@ internal static class AppServices
         services.AddSingleton<IRestorePointCreator, ElevatedQuarantineOperations>();
         services.AddSingleton<RestorePointGuard>();
         services.AddSingleton<IAppUninstaller>(provider => new SafePointUninstaller(new AppUninstaller(), provider.GetRequiredService<SafePointService>()));
-        services.AddSingleton<IPackageUpdater>(provider => new SafePointUpdater(new WinGetPackageUpdater(), provider.GetRequiredService<SafePointService>()));
+        services.AddSingleton<IDesktopShortcuts, DesktopShortcuts>();
+        services.AddSingleton<IPackageUpdater>(provider => new SafePointUpdater(
+            new ShortcutKeepingUpdater(new WinGetPackageUpdater(), provider.GetRequiredService<IDesktopShortcuts>(), provider.GetRequiredService<SafePointLinks>()),
+            provider.GetRequiredService<SafePointService>()));
 
         // Ajustes e idioma
         services.AddSingleton<ISettingsStore>(_ => JsonSettingsStore.CreateDefault());
