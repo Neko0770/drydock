@@ -12,6 +12,7 @@ using Drydock.Core.Leftovers;
 using Drydock.Core.SafePoints;
 using Drydock.Core.Settings;
 using Drydock.Core.Updates;
+using Drydock.Windows.Icons;
 
 namespace Drydock.App.ViewModels;
 
@@ -20,8 +21,10 @@ namespace Drydock.App.ViewModels;
 /// Lo de las actualizaciones (cola, ignoradas, búsqueda periódica) está en <see cref="UpdatesViewModel"/>.
 /// Toda la lógica de verdad está en Core; aquí solo se conecta con la interfaz.
 /// </summary>
-public partial class MainViewModel : ViewModelBase
+public partial class MainViewModel : ViewModelBase, IAppItemActions
 {
+    private readonly IFolderOpener _folderOpener;
+    private readonly ILinkOpener _linkOpener;
     private readonly InventoryService _inventory;
     private readonly IAppLauncher _launcher;
     private readonly IAppUninstaller _uninstaller;
@@ -62,8 +65,14 @@ public partial class MainViewModel : ViewModelBase
         ILastUseSource lastUseSource,
         IAppExecutables executables,
         KnownFolders folders,
-        TimeProvider time)
+        TimeProvider time,
+        IFolderOpener folderOpener,
+        ILinkOpener linkOpener,
+        ActivityViewModel activity)
     {
+        _folderOpener = folderOpener;
+        _linkOpener = linkOpener;
+        Activity = activity;
         _lastUseSource = lastUseSource;
         _executables = executables;
         _folders = folders;
@@ -106,6 +115,18 @@ public partial class MainViewModel : ViewModelBase
             new SortChoice(AppSortField.LastUse, () => Loc.SortLastUse),
         ];
         Languages = SupportedLanguages.All;
+        ThemeChoices =
+        [
+            new ThemeChoice(AppTheme.System, () => Loc.ThemeSystem),
+            new ThemeChoice(AppTheme.Light, () => Loc.ThemeLight),
+            new ThemeChoice(AppTheme.Dark, () => Loc.ThemeDark),
+        ];
+
+        // Cómo se dejó la ventana la última vez: tarjetas o lista, panel abierto o plegado, tema
+        var saved = settings.Load();
+        IsCardView = !saved.UseListView;
+        IsSidePanelOpen = !saved.SidePanelCollapsed;
+        SelectedTheme = ThemeChoices.FirstOrDefault(choice => choice.Value == saved.Theme) ?? ThemeChoices[0];
 
         // Valores iniciales (antes de _initialized, así no se filtra ni se guarda nada todavía)
         SelectedSource = SourceChoices[0];
@@ -128,6 +149,57 @@ public partial class MainViewModel : ViewModelBase
 
     public ExtrasViewModel Extras { get; }
 
+    /// <summary>Velocidad de descarga y discos (panel de la izquierda).</summary>
+    public ActivityViewModel Activity { get; }
+
+    public IReadOnlyList<ThemeChoice> ThemeChoices { get; }
+
+    [ObservableProperty]
+    public partial ThemeChoice? SelectedTheme { get; set; }
+
+    /// <summary>Las apps se ven en tarjetas (lo predeterminado); si no, en lista.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsListView))]
+    public partial bool IsCardView { get; set; }
+
+    public bool IsListView => !IsCardView;
+
+    /// <summary>El panel de acciones de la izquierda está desplegado.</summary>
+    [ObservableProperty]
+    public partial bool IsSidePanelOpen { get; set; }
+
+    /// <summary>Se ve la página de detalles de <see cref="SelectedApp"/> en lugar de la biblioteca.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLibraryVisible))]
+    [NotifyPropertyChangedFor(nameof(IsDetailsVisible))]
+    public partial bool IsDetailsOpen { get; set; }
+
+    public bool IsLibraryVisible => !IsSettingsOpen && !IsDetailsOpen;
+
+    public bool IsDetailsVisible => !IsSettingsOpen && IsDetailsOpen && SelectedApp is not null;
+
+    /// <summary>Pestaña «Todas» (ni solo actualizaciones ni solo olvidadas).</summary>
+    public bool IsAllTab
+    {
+        get => !OnlyWithUpdates && !OnlyForgotten;
+        set
+        {
+            if (value)
+            {
+                OnlyWithUpdates = false;
+                OnlyForgotten = false;
+            }
+        }
+    }
+
+    /// <summary>Cuántos filtros del menú «Filtrar y ordenar» no están como vienen (sale en un circulito).</summary>
+    public int ActiveFilterCount => (SelectedSource?.Value is null ? 0 : 1) + (ShowSystemComponents ? 1 : 0);
+
+    public bool HasActiveFilters => ActiveFilterCount > 0;
+
+    /// <summary>No hay ninguna app que enseñar (búsqueda sin resultados, por ejemplo).</summary>
+    public bool HasNoApps => Apps.Count == 0 && !IsBusy;
+
     /// <summary>Cuántas apps hay marcadas para desinstalar en lote.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasChecked))]
@@ -146,10 +218,12 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>Las apps que se ven ahora (ya buscadas, filtradas y ordenadas).</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoApps))]
     public partial IReadOnlyList<AppItemViewModel> Apps { get; set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
+    [NotifyPropertyChangedFor(nameof(IsDetailsVisible))]
     [NotifyCanExecuteChangedFor(nameof(OpenCommand))]
     [NotifyCanExecuteChangedFor(nameof(UninstallCommand))]
     [NotifyCanExecuteChangedFor(nameof(UpdateSelectedCommand))]
@@ -163,17 +237,23 @@ public partial class MainViewModel : ViewModelBase
     public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ActiveFilterCount))]
+    [NotifyPropertyChangedFor(nameof(HasActiveFilters))]
     public partial bool ShowSystemComponents { get; set; }
 
     /// <summary>Ver solo las apps que tienen actualización.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAllTab))]
     public partial bool OnlyWithUpdates { get; set; }
 
     /// <summary>Ver solo las olvidadas (sin usar en 90 días), las que más ocupan primero.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAllTab))]
     public partial bool OnlyForgotten { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ActiveFilterCount))]
+    [NotifyPropertyChangedFor(nameof(HasActiveFilters))]
     public partial SourceChoice? SelectedSource { get; set; }
 
     [ObservableProperty]
@@ -188,6 +268,7 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
     [NotifyCanExecuteChangedFor(nameof(UninstallCommand))]
+    [NotifyPropertyChangedFor(nameof(HasNoApps))]
     public partial bool IsBusy { get; set; }
 
     [ObservableProperty]
@@ -201,9 +282,133 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnSortDescendingChanged(bool value) => ApplyFilter();
 
-    partial void OnOnlyWithUpdatesChanged(bool value) => ApplyFilter();
+    // Las pestañas de arriba: «Actualizaciones» y «Olvidadas» no van juntas
+    partial void OnOnlyWithUpdatesChanged(bool value)
+    {
+        if (value)
+        {
+            OnlyForgotten = false;
+        }
 
-    partial void OnOnlyForgottenChanged(bool value) => ApplyFilter();
+        ApplyFilter();
+    }
+
+    partial void OnOnlyForgottenChanged(bool value)
+    {
+        if (value)
+        {
+            OnlyWithUpdates = false;
+        }
+
+        ApplyFilter();
+    }
+
+    partial void OnSelectedAppChanged(AppItemViewModel? value)
+    {
+        if (value is null)
+        {
+            IsDetailsOpen = false; // La app ya no está (por ejemplo, se acaba de desinstalar)
+        }
+    }
+
+    partial void OnSelectedThemeChanged(ThemeChoice? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        ThemeService.Apply(value.Value);
+        if (_initialized)
+        {
+            SaveSettings(settings => settings with { Theme = value.Value });
+        }
+    }
+
+    partial void OnIsCardViewChanged(bool value)
+    {
+        if (_initialized)
+        {
+            SaveSettings(settings => settings with { UseListView = !value });
+        }
+    }
+
+    partial void OnIsSidePanelOpenChanged(bool value)
+    {
+        if (_initialized)
+        {
+            SaveSettings(settings => settings with { SidePanelCollapsed = !value });
+        }
+    }
+
+    [RelayCommand]
+    private void ShowCards() => IsCardView = true;
+
+    [RelayCommand]
+    private void ShowList() => IsCardView = false;
+
+    [RelayCommand]
+    private void ToggleSidePanel() => IsSidePanelOpen = !IsSidePanelOpen;
+
+    [RelayCommand]
+    private void CloseDetails() => IsDetailsOpen = false;
+
+    [RelayCommand]
+    private void ClearChecked()
+    {
+        foreach (var item in _items.Values)
+        {
+            item.IsChecked = false;
+        }
+    }
+
+    /// <summary>Abre los ajustes y se coloca en el historial (desde «Recientes» → «Ver todo»).</summary>
+    [RelayCommand]
+    private void OpenSettings() => IsSettingsOpen = true;
+
+    // --- Lo que piden las tarjetas, las filas y la página de detalles (IAppItemActions) ---
+
+    public bool CanLaunch(InstalledApp app) => _launcher.CanLaunch(app);
+
+    public void OpenDetails(AppItemViewModel item)
+    {
+        SelectedApp = item;
+        IsSettingsOpen = false;
+        IsDetailsOpen = true;
+    }
+
+    public void Launch(AppItemViewModel item)
+    {
+        try
+        {
+            _launcher.Launch(item.App);
+        }
+        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or FileNotFoundException)
+        {
+            StatusText = Loc.Format(Loc.OpenFailedFormat, item.Name, exception.Message);
+        }
+    }
+
+    public void OpenFolder(AppItemViewModel item)
+    {
+        if (item.App.InstallLocation is not { } folder || !_folderOpener.OpenFolder(folder))
+        {
+            StatusText = Loc.Format(Loc.OpenFolderFailedFormat, item.Name);
+        }
+    }
+
+    public void OpenWebsite(AppItemViewModel item)
+    {
+        if (!_linkOpener.Open(AppLinks.DownloadPage(item.App)))
+        {
+            StatusText = Loc.Format(Loc.OpenWebsiteFailedFormat, item.Name);
+        }
+    }
+
+    public Task UninstallAsync(AppItemViewModel item) => UninstallAppAsync(item);
+
+    public Task UpdateAsync(AppItemViewModel item) =>
+        item.Update is { } update ? Updates.RequestUpdateAsync(update) : Task.CompletedTask;
 
     partial void OnShowSystemComponentsChanged(bool value)
     {
@@ -233,6 +438,12 @@ public partial class MainViewModel : ViewModelBase
         }
 
         Updates.RefreshTexts();
+        Activity.RefreshTexts();
+        foreach (var choice in ThemeChoices)
+        {
+            choice.RefreshText();
+        }
+
         Quarantine.RefreshTexts();
         History.RefreshTexts();
         Extras.RefreshTexts();
@@ -262,6 +473,8 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>La vista de ajustes está abierta (en lugar de la lista).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SettingsButtonText))]
+    [NotifyPropertyChangedFor(nameof(IsLibraryVisible))]
+    [NotifyPropertyChangedFor(nameof(IsDetailsVisible))]
     public partial bool IsSettingsOpen { get; set; }
 
     public string SettingsButtonText => IsSettingsOpen ? Loc.Back : Loc.Settings;
@@ -279,27 +492,20 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanOpen))]
     private void Open()
     {
-        if (SelectedApp is not { } item)
+        if (SelectedApp is { } item)
         {
-            return;
-        }
-
-        try
-        {
-            _launcher.Launch(item.App);
-        }
-        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or FileNotFoundException)
-        {
-            StatusText = Loc.Format(Loc.OpenFailedFormat, item.Name, exception.Message);
+            Launch(item);
         }
     }
 
     private bool CanUninstall() => !IsBusy && SelectedApp is { } item && _uninstaller.CanUninstall(item.App);
 
     [RelayCommand(CanExecute = nameof(CanUninstall))]
-    private async Task UninstallAsync()
+    private Task UninstallAsync() => SelectedApp is { } item ? UninstallAppAsync(item) : Task.CompletedTask;
+
+    private async Task UninstallAppAsync(AppItemViewModel item)
     {
-        if (SelectedApp is not { } item)
+        if (IsBusy || !_uninstaller.CanUninstall(item.App))
         {
             return;
         }
@@ -328,6 +534,7 @@ public partial class MainViewModel : ViewModelBase
         }
 
         await LoadAppsAsync(); // La lista ha cambiado: se vuelve a leer
+        Activity.RefreshDisks();
         StatusText = DescribeUninstall(item.Name, result);
 
         // Si se desinstaló de verdad, se buscan sus residuos
@@ -377,6 +584,7 @@ public partial class MainViewModel : ViewModelBase
         }
 
         await LoadAppsAsync();
+        Activity.RefreshDisks();
         var uninstalled = UninstallBatch.Uninstalled(results);
         StatusText = Loc.Format(Loc.BatchDoneFormat, uninstalled.Count, apps.Count);
         await Quarantine.CleanUpAsync(uninstalled, _allApps);
@@ -402,6 +610,7 @@ public partial class MainViewModel : ViewModelBase
         try
         {
             await LoadAppsAsync();
+            Activity.RefreshDisks();
             await Updates.CheckNowAsync();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
@@ -488,6 +697,8 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
+    private const int IconSize = 96;
+
     private void StartIconLoading()
     {
         _iconLoading?.Cancel();
@@ -510,10 +721,12 @@ public partial class MainViewModel : ViewModelBase
             item.IconRequested = true;
             try
             {
-                if (await _icons.GetIconPngAsync(item.App, 32, cancellationToken) is { Length: > 0 } png)
+                // 96 px: en las tarjetas se ve grande y tiene que verse nítido
+                if (await _icons.GetIconPngAsync(item.App, IconSize, cancellationToken) is { Length: > 0 } png)
                 {
                     using var stream = new MemoryStream(png);
                     item.Icon = new Bitmap(stream);
+                    item.SetIconColor(await Task.Run(() => IconColors.FromPng(png), cancellationToken));
                 }
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
@@ -526,7 +739,8 @@ public partial class MainViewModel : ViewModelBase
     // Cada app de la lista avisa cuando se marca o desmarca para desinstalar en lote
     private AppItemViewModel CreateItem(InstalledApp app)
     {
-        var item = new AppItemViewModel(app, Loc);
+        var item = new AppItemViewModel(app, Loc, this);
+        item.SetIconColor(null); // El color de la inicial, hasta que se lea el icono
         item.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(AppItemViewModel.IsChecked))
@@ -651,15 +865,17 @@ public partial class MainViewModel : ViewModelBase
         StatusText = status;
     }
 
-    private void SaveLanguage(string languageCode)
+    private void SaveLanguage(string languageCode) => SaveSettings(settings => settings with { Language = languageCode });
+
+    private void SaveSettings(Func<AppSettings, AppSettings> change)
     {
         try
         {
-            _settings.Save(_settings.Load() with { Language = languageCode });
+            _settings.Save(change(_settings.Load()));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            // No poder guardar el idioma no es grave: se aplica igual, solo que no se recordará
+            // No poder guardar un ajuste no es grave: se aplica igual, solo que no se recordará
         }
     }
 

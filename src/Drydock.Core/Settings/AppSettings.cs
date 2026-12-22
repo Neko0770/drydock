@@ -26,4 +26,21 @@ public sealed record AppSettings
 
     /// <summary>Último uso preciso: lee también Prefetch, que pide un UAC una vez por sesión. No por defecto (decisión de Angel: lo elige el usuario).</summary>
     public bool PreciseLastUse { get; init; }
+
+    /// <summary>Tema de la ventana. Por defecto, el de Windows (decisión de Angel).</summary>
+    public AppTheme Theme { get; init; } = AppTheme.System;
+
+    /// <summary>Ver las apps en lista en vez de en tarjetas (las tarjetas son lo predeterminado, decisión de Angel).</summary>
+    public bool UseListView { get; init; }
+
+    /// <summary>El panel de acciones de la izquierda está plegado.</summary>
+    public bool SidePanelCollapsed { get; init; }
+}
+
+/// <summary>Tema de la ventana: el de Windows, claro (con los colores del pato) u oscuro.</summary>
+public enum AppTheme
+{
+    System,
+    Light,
+    Dark,
 }

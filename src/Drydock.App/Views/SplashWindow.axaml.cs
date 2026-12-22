@@ -12,12 +12,12 @@ namespace Drydock.App.Views;
 public partial class SplashWindow : Window
 {
     private const int FrameCount = 6;
-    private const double StepPixels = 7; // Lo que avanza el pato en cada fotograma
+    private const double StepPixels = 6; // Lo que avanza el pato en cada fotograma
 
     private readonly Bitmap[] _frames;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(110) };
     private int _frame;
-    private double _x = -90;
+    private double _x;
 
     public SplashWindow()
     {
@@ -27,6 +27,7 @@ public partial class SplashWindow : Window
             .Select(index => new Bitmap(AssetLoader.Open(new Uri($"avares://Drydock.App/Assets/Splash/duck-walk-{index}.png"))))
             .ToArray();
         Duck.Source = _frames[0];
+        _x = -Duck.Width; // Empieza fuera de la franja, por la izquierda
         Canvas.SetTop(Duck, 0);
         Canvas.SetLeft(Duck, _x);
 

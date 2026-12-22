@@ -1,0 +1,196 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drydock.App.ViewModels"
+             xmlns:settings="using:Drydock.Core.Settings"
+             xmlns:sys="using:System"
+             x:Class="Drydock.App.Views.SettingsView"
+             x:DataType="vm:MainViewModel">
+
+    <!-- Ajustes -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="16" MaxWidth="780" HorizontalAlignment="Left" Margin="28,20,28,28">
+            <Button Classes="icon" Command="{Binding ToggleSettingsCommand}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconBack}" />
+                    <TextBlock Text="{Binding Loc.Back}" />
+                </StackPanel>
+            </Button>
+            <TextBlock Classes="title" Text="{Binding Loc.Settings}" />
+
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="section" Text="{Binding Loc.SettingsGeneral}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Text="{Binding Loc.LanguageLabel}" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" MinWidth="180">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="settings:LanguageOption">
+                                    <TextBlock Text="{Binding NativeName}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Text="{Binding Loc.ThemeLabel}" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding ThemeChoices}" SelectedItem="{Binding SelectedTheme}" MinWidth="180">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:Choice">
+                                    <TextBlock Text="{Binding Label}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <ToggleSwitch Content="{Binding Loc.RunInBackground}" IsChecked="{Binding Updates.RunInBackground}" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="section" Text="{Binding Loc.SettingsUpdates}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Text="{Binding Loc.CheckIntervalLabel}" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding Updates.IntervalOptions}" SelectedItem="{Binding Updates.SelectedIntervalHours}" MinWidth="110">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="sys:Int32">
+                                    <TextBlock Text="{Binding StringFormat='{}{0} h'}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Loc.IgnoredUpdates}" FontWeight="SemiBold" Margin="0,4,0,0" />
+                    <TextBlock Classes="caption" Text="{Binding Loc.IgnoredNone}" IsVisible="{Binding !Updates.HasIgnored}" />
+                    <ItemsControl ItemsSource="{Binding Updates.Ignored}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:IgnoredRuleViewModel">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                        <TextBlock Classes="caption" Text="{Binding Description}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="{Binding Loc.StopIgnoring}" Command="{Binding StopIgnoringCommand}" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconShield}" Width="18" Height="18" />
+                        <TextBlock Classes="section" Text="{Binding Loc.QuarantineTitle}" />
+                    </StackPanel>
+                    <ToggleSwitch Content="{Binding Loc.SimulationMode}" IsChecked="{Binding Quarantine.SimulationMode}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Text="{Binding Loc.QuarantineRetentionLabel}" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding Quarantine.RetentionChoices}" SelectedItem="{Binding Quarantine.SelectedRetention}" MinWidth="220">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:Choice">
+                                    <TextBlock Text="{Binding Label}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <TextBlock Classes="caption" Text="{Binding Loc.QuarantineEmpty}" IsVisible="{Binding !Quarantine.HasEntries}" />
+                    <ItemsControl ItemsSource="{Binding Quarantine.Entries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:QuarantineEntryViewModel">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding AppName}" FontWeight="SemiBold" />
+                                        <TextBlock Classes="caption" Text="{Binding Details}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <Button Command="{Binding RestoreCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <PathIcon Data="{StaticResource IconRestore}" />
+                                                <TextBlock Text="{Binding Loc.Restore}" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Classes="danger" Command="{Binding DeleteCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <PathIcon Data="{StaticResource IconDelete}" />
+                                                <TextBlock Text="{Binding Loc.DeleteNow}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Último uso e inicio de Windows (F5) -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconHistory}" Width="18" Height="18" />
+                        <TextBlock Classes="section" Text="{Binding Loc.StartupTitle}" />
+                    </StackPanel>
+                    <ToggleSwitch Content="{Binding Loc.PreciseLastUse}" IsChecked="{Binding Extras.PreciseLastUse}" />
+                    <TextBlock Classes="caption" Text="{Binding Loc.PreciseLastUseHelp}" TextWrapping="Wrap" />
+                    <TextBlock Classes="caption" Text="{Binding Loc.StartupHelp}" TextWrapping="Wrap" />
+                    <TextBlock Classes="caption" Text="{Binding Loc.StartupEmpty}" IsVisible="{Binding !Extras.HasStartupItems}" />
+                    <ItemsControl ItemsSource="{Binding Extras.StartupItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StartupItemViewModel">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                        <TextBlock Classes="caption" Text="{Binding Details}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsEnabled}" OnContent="" OffContent="" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Exportar e importar la lista de apps (formato de winget export) -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="section" Text="{Binding Loc.ListTitle}" />
+                    <TextBlock Classes="caption" Text="{Binding Loc.ListHelp}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="{Binding Loc.ExportList}" Command="{Binding Extras.ExportCommand}" />
+                        <Button Content="{Binding Loc.ImportList}" Command="{Binding Extras.ImportCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Historial y puntos seguros: deshacer desinstalaciones y actualizaciones -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconHistory}" Width="18" Height="18" />
+                        <TextBlock Classes="section" Text="{Binding Loc.HistoryTitle}" />
+                    </StackPanel>
+                    <ToggleSwitch Content="{Binding Loc.RestorePointToggle}" IsChecked="{Binding History.RestorePointBeforeBatches}" />
+                    <TextBlock Classes="caption" Text="{Binding History.SpaceText}" TextWrapping="Wrap" />
+                    <TextBlock Classes="caption" Text="{Binding Loc.HistoryEmpty}" IsVisible="{Binding !History.HasEntries}" />
+                    <ItemsControl ItemsSource="{Binding History.Entries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:HistoryEntryViewModel">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding AppName}" FontWeight="SemiBold" />
+                                        <TextBlock Classes="caption" Text="{Binding Details}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Command="{Binding UndoCommand}" IsVisible="{Binding CanUndo}" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <PathIcon Data="{StaticResource IconRestore}" />
+                                            <TextBlock Text="{Binding Loc.Undo}" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

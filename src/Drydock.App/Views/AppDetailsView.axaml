@@ -1,0 +1,142 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drydock.App.ViewModels"
+             x:Class="Drydock.App.Views.AppDetailsView"
+             x:DataType="vm:MainViewModel">
+
+    <!-- Página de una app (al hacer clic en su tarjeta o en su fila): cabecera grande, acciones y datos -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="18" Margin="28,20,28,28">
+
+            <!-- Cabecera: el color y el icono de la app, su nombre y el editor -->
+            <Border Height="280" CornerRadius="16" ClipToBounds="True" Background="{Binding SelectedApp.CoverBrush}">
+                <Panel>
+                    <Image Source="{Binding SelectedApp.Icon}" Width="440" Height="440" Opacity="0.16" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Margin="0,0,-70,0" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    <Border Background="{StaticResource HeroShade}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="22" VerticalAlignment="Bottom" Margin="32,0,32,30">
+                        <Border Width="116" Height="116" CornerRadius="26" Background="#2EFFFFFF">
+                            <Panel>
+                                <Image Source="{Binding SelectedApp.Icon}" IsVisible="{Binding SelectedApp.HasIcon}" Width="84" Height="84" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                <TextBlock Text="{Binding SelectedApp.Initial}" IsVisible="{Binding !SelectedApp.HasIcon}" FontSize="54" FontWeight="Bold" Foreground="White"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Panel>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center" Spacing="4" MaxWidth="640">
+                            <TextBlock Text="{Binding SelectedApp.Name}" FontSize="32" FontWeight="Bold" Foreground="White" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding SelectedApp.Publisher}" FontSize="15" Foreground="White" Opacity="0.85" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Loc.SystemComponentBadge}" FontSize="12" Foreground="White" Opacity="0.7" IsVisible="{Binding SelectedApp.IsSystemComponent}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button Classes="round onimage" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="14" Command="{Binding CloseDetailsCommand}" ToolTip.Tip="{Binding Loc.Close}">
+                        <PathIcon Data="{StaticResource IconClose}" />
+                    </Button>
+                </Panel>
+            </Border>
+
+            <!-- Acciones -->
+            <WrapPanel ItemSpacing="10" LineSpacing="10">
+                <Button Classes="primary large" Command="{Binding SelectedApp.LaunchCommand}" IsEnabled="{Binding SelectedApp.CanLaunch}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconPlay}" />
+                        <TextBlock Text="{Binding Loc.Open}" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="soft" Command="{Binding UpdateSelectedCommand}" IsVisible="{Binding SelectedApp.HasUpdate}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconUpdate}" Foreground="{DynamicResource DdAccentBrush}" />
+                        <TextBlock Text="{Binding SelectedApp.UpdateButtonText}" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="soft" Command="{Binding SelectedApp.OpenFolderCommand}" IsEnabled="{Binding SelectedApp.HasFolder}" ToolTip.Tip="{Binding Loc.OpenFolderTip}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconFolder}" />
+                        <TextBlock Text="{Binding Loc.OpenFolder}" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="soft" Command="{Binding SelectedApp.OpenWebsiteCommand}" ToolTip.Tip="{Binding Loc.WebsiteTip}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconWeb}" />
+                        <TextBlock Text="{Binding Loc.Website}" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="soft danger" Command="{Binding UninstallCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconDelete}" />
+                        <TextBlock Text="{Binding Loc.Uninstall}" />
+                    </StackPanel>
+                </Button>
+                <!-- Opciones de la actualización -->
+                <Button Classes="soft" IsVisible="{Binding SelectedApp.HasUpdate}" ToolTip.Tip="{Binding Loc.MoreOptions}" Padding="10,9">
+                    <PathIcon Data="{StaticResource IconMore}" />
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                            <MenuItem Header="{Binding Loc.SkipVersion}" Command="{Binding SkipVersionCommand}" />
+                            <MenuItem Header="{Binding Loc.NeverUpdate}" Command="{Binding NeverUpdateCommand}" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+            </WrapPanel>
+
+            <!-- Datos rápidos, como en los launchers: tamaño, versión, instalación y último uso -->
+            <Border Classes="card" Padding="4,14">
+                <UniformGrid Columns="4">
+                    <StackPanel Spacing="4" Margin="16,0">
+                        <TextBlock Classes="caption" Text="{Binding Loc.DetailsSize}" />
+                        <TextBlock Classes="stat" Text="{Binding SelectedApp.SizeText}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Spacing="4" Margin="16,0">
+                        <TextBlock Classes="caption" Text="{Binding Loc.DetailsVersion}" />
+                        <TextBlock Classes="stat" Text="{Binding SelectedApp.Version}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Spacing="4" Margin="16,0">
+                        <TextBlock Classes="caption" Text="{Binding Loc.DetailsInstallDate}" />
+                        <TextBlock Classes="stat" Text="{Binding SelectedApp.InstallDateText}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Spacing="4" Margin="16,0">
+                        <TextBlock Classes="caption" Text="{Binding Loc.DetailsLastUse}" />
+                        <TextBlock Classes="stat" Text="{Binding SelectedApp.LastUseText}" TextWrapping="Wrap" FontSize="13" />
+                    </StackPanel>
+                </UniformGrid>
+            </Border>
+
+            <!-- Versión nueva -->
+            <Border Classes="card" IsVisible="{Binding SelectedApp.HasUpdate}">
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="label" Text="{Binding Loc.DetailsNewVersion}" />
+                    <TextBlock Text="{Binding SelectedApp.UpdateText}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Información -->
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="section" Text="{Binding Loc.DetailsInfo}" />
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                        <Grid.Styles>
+                            <Style Selector="TextBlock.key">
+                                <Setter Property="Foreground" Value="{DynamicResource DdMutedBrush}" />
+                                <Setter Property="Margin" Value="0,6,28,6" />
+                            </Style>
+                            <Style Selector="TextBlock.value, SelectableTextBlock.value">
+                                <Setter Property="Margin" Value="0,6" />
+                                <Setter Property="TextWrapping" Value="Wrap" />
+                            </Style>
+                        </Grid.Styles>
+                        <TextBlock Grid.Row="0" Classes="key" Text="{Binding Loc.DetailsPublisher}" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Classes="value" Text="{Binding SelectedApp.Publisher}" />
+                        <TextBlock Grid.Row="1" Classes="key" Text="{Binding Loc.DetailsSource}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Classes="value" Text="{Binding SelectedApp.SourceText}" />
+                        <TextBlock Grid.Row="2" Classes="key" Text="{Binding Loc.DetailsScope}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Classes="value" Text="{Binding SelectedApp.ScopeText}" />
+                        <TextBlock Grid.Row="3" Classes="key" Text="{Binding Loc.DetailsLocation}" />
+                        <!-- Seleccionable para poder copiar la ruta -->
+                        <SelectableTextBlock Grid.Row="3" Grid.Column="1" Classes="value" Text="{Binding SelectedApp.Location}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -59,7 +59,7 @@ public sealed class WinGetPackageUpdater : IPackageUpdater
     {
         public void Report(InstallProgress value) => target?.Report(value.State switch
         {
-            PackageInstallProgressState.Downloading => new UpdateProgress(UpdateStage.Downloading, value.DownloadProgress),
+            PackageInstallProgressState.Downloading => new UpdateProgress(UpdateStage.Downloading, value.DownloadProgress, (long)value.BytesDownloaded),
             PackageInstallProgressState.Installing => new UpdateProgress(UpdateStage.Installing, value.InstallationProgress > 0 ? value.InstallationProgress : null),
             PackageInstallProgressState.PostInstall or PackageInstallProgressState.Finished => new UpdateProgress(UpdateStage.Finishing, null),
             _ => new UpdateProgress(UpdateStage.Waiting, null),

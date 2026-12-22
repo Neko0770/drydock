@@ -722,4 +722,118 @@ Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
   <data name="ImportDoneFormat" xml:space="preserve">
     <value>Instaladas {0} de {1}.</value>
   </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>El de Windows</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Oscuro</value>
+  </data>
+  <data name="OpenFolderFailedFormat" xml:space="preserve">
+    <value>No se pudo abrir la carpeta de {0}.</value>
+  </data>
+  <data name="OpenWebsiteFailedFormat" xml:space="preserve">
+    <value>No se pudo abrir la web de {0}.</value>
+  </data>
+  <data name="UpdateToFormat" xml:space="preserve">
+    <value>Actualizar a {0}</value>
+  </data>
+  <data name="DiskLocalName" xml:space="preserve">
+    <value>Disco local</value>
+  </data>
+  <data name="DiskFreeFormat" xml:space="preserve">
+    <value>{0} libres de {1}</value>
+  </data>
+  <data name="SpeedFormat" xml:space="preserve">
+    <value>{0}/s</value>
+  </data>
+  <data name="SpeedPeakFormat" xml:space="preserve">
+    <value>Máximo: {0}/s</value>
+  </data>
+  <data name="SpeedIdle" xml:space="preserve">
+    <value>Ahora no se descarga nada</value>
+  </data>
+  <data name="ViewCards" xml:space="preserve">
+    <value>Tarjetas</value>
+  </data>
+  <data name="ViewList" xml:space="preserve">
+    <value>Lista</value>
+  </data>
+  <data name="FilterAndSort" xml:space="preserve">
+    <value>Filtrar y ordenar</value>
+  </data>
+  <data name="TabAll" xml:space="preserve">
+    <value>Todas</value>
+  </data>
+  <data name="TabUpdates" xml:space="preserve">
+    <value>Actualizaciones</value>
+  </data>
+  <data name="PanelActions" xml:space="preserve">
+    <value>Acciones</value>
+  </data>
+  <data name="PanelDownloadSpeed" xml:space="preserve">
+    <value>Velocidad de descarga</value>
+  </data>
+  <data name="PanelStorage" xml:space="preserve">
+    <value>Almacenamiento</value>
+  </data>
+  <data name="CollapsePanel" xml:space="preserve">
+    <value>Plegar el panel</value>
+  </data>
+  <data name="ExpandPanel" xml:space="preserve">
+    <value>Desplegar el panel</value>
+  </data>
+  <data name="ClearChecked" xml:space="preserve">
+    <value>Desmarcar todas</value>
+  </data>
+  <data name="Recent" xml:space="preserve">
+    <value>Recientes</value>
+  </data>
+  <data name="SeeAll" xml:space="preserve">
+    <value>Ver todo</value>
+  </data>
+  <data name="Downloads" xml:space="preserve">
+    <value>Descargas</value>
+  </data>
+  <data name="DownloadsEmpty" xml:space="preserve">
+    <value>No hay descargas ni actualizaciones en curso.</value>
+  </data>
+  <data name="DownloadsHelp" xml:space="preserve">
+    <value>Las actualizaciones salen aquí mientras se instalan.</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>Carpeta</value>
+  </data>
+  <data name="OpenFolderTip" xml:space="preserve">
+    <value>Abrir la carpeta de la app en el Explorador de archivos</value>
+  </data>
+  <data name="Website" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="WebsiteTip" xml:space="preserve">
+    <value>Abrir la página de descarga</value>
+  </data>
+  <data name="SelectTip" xml:space="preserve">
+    <value>Marcar (para desinstalar varias a la vez)</value>
+  </data>
+  <data name="MoreOptions" xml:space="preserve">
+    <value>Más opciones</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="DetailsInfo" xml:space="preserve">
+    <value>Información</value>
+  </data>
+  <data name="NoApps" xml:space="preserve">
+    <value>Ninguna app coincide con la búsqueda o los filtros.</value>
+  </data>
+  <data name="LibraryTitle" xml:space="preserve">
+    <value>Biblioteca</value>
+  </data>
 </root>

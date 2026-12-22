@@ -249,6 +249,44 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(ImportInstall),
         nameof(ImportingFormat),
         nameof(ImportDoneFormat),
+        nameof(ThemeLabel),
+        nameof(ThemeSystem),
+        nameof(ThemeLight),
+        nameof(ThemeDark),
+        nameof(OpenFolderFailedFormat),
+        nameof(OpenWebsiteFailedFormat),
+        nameof(UpdateToFormat),
+        nameof(DiskLocalName),
+        nameof(DiskFreeFormat),
+        nameof(SpeedFormat),
+        nameof(SpeedPeakFormat),
+        nameof(SpeedIdle),
+        nameof(ViewCards),
+        nameof(ViewList),
+        nameof(FilterAndSort),
+        nameof(TabAll),
+        nameof(TabUpdates),
+        nameof(PanelActions),
+        nameof(PanelDownloadSpeed),
+        nameof(PanelStorage),
+        nameof(CollapsePanel),
+        nameof(ExpandPanel),
+        nameof(ClearChecked),
+        nameof(Recent),
+        nameof(SeeAll),
+        nameof(Downloads),
+        nameof(DownloadsEmpty),
+        nameof(DownloadsHelp),
+        nameof(OpenFolder),
+        nameof(OpenFolderTip),
+        nameof(Website),
+        nameof(WebsiteTip),
+        nameof(SelectTip),
+        nameof(MoreOptions),
+        nameof(Close),
+        nameof(DetailsInfo),
+        nameof(NoApps),
+        nameof(LibraryTitle),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -980,4 +1018,118 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>Instaladas {0} de {1}.</summary>
     public string ImportDoneFormat => Get(nameof(ImportDoneFormat));
+
+    /// <summary>Tema</summary>
+    public string ThemeLabel => Get(nameof(ThemeLabel));
+
+    /// <summary>El de Windows</summary>
+    public string ThemeSystem => Get(nameof(ThemeSystem));
+
+    /// <summary>Claro</summary>
+    public string ThemeLight => Get(nameof(ThemeLight));
+
+    /// <summary>Oscuro</summary>
+    public string ThemeDark => Get(nameof(ThemeDark));
+
+    /// <summary>No se pudo abrir la carpeta de {0}.</summary>
+    public string OpenFolderFailedFormat => Get(nameof(OpenFolderFailedFormat));
+
+    /// <summary>No se pudo abrir la web de {0}.</summary>
+    public string OpenWebsiteFailedFormat => Get(nameof(OpenWebsiteFailedFormat));
+
+    /// <summary>Actualizar a {0}</summary>
+    public string UpdateToFormat => Get(nameof(UpdateToFormat));
+
+    /// <summary>Disco local</summary>
+    public string DiskLocalName => Get(nameof(DiskLocalName));
+
+    /// <summary>{0} libres de {1}</summary>
+    public string DiskFreeFormat => Get(nameof(DiskFreeFormat));
+
+    /// <summary>{0}/s</summary>
+    public string SpeedFormat => Get(nameof(SpeedFormat));
+
+    /// <summary>Máximo: {0}/s</summary>
+    public string SpeedPeakFormat => Get(nameof(SpeedPeakFormat));
+
+    /// <summary>Ahora no se descarga nada</summary>
+    public string SpeedIdle => Get(nameof(SpeedIdle));
+
+    /// <summary>Tarjetas</summary>
+    public string ViewCards => Get(nameof(ViewCards));
+
+    /// <summary>Lista</summary>
+    public string ViewList => Get(nameof(ViewList));
+
+    /// <summary>Filtrar y ordenar</summary>
+    public string FilterAndSort => Get(nameof(FilterAndSort));
+
+    /// <summary>Todas</summary>
+    public string TabAll => Get(nameof(TabAll));
+
+    /// <summary>Actualizaciones</summary>
+    public string TabUpdates => Get(nameof(TabUpdates));
+
+    /// <summary>Acciones</summary>
+    public string PanelActions => Get(nameof(PanelActions));
+
+    /// <summary>Velocidad de descarga</summary>
+    public string PanelDownloadSpeed => Get(nameof(PanelDownloadSpeed));
+
+    /// <summary>Almacenamiento</summary>
+    public string PanelStorage => Get(nameof(PanelStorage));
+
+    /// <summary>Plegar el panel</summary>
+    public string CollapsePanel => Get(nameof(CollapsePanel));
+
+    /// <summary>Desplegar el panel</summary>
+    public string ExpandPanel => Get(nameof(ExpandPanel));
+
+    /// <summary>Desmarcar todas</summary>
+    public string ClearChecked => Get(nameof(ClearChecked));
+
+    /// <summary>Recientes</summary>
+    public string Recent => Get(nameof(Recent));
+
+    /// <summary>Ver todo</summary>
+    public string SeeAll => Get(nameof(SeeAll));
+
+    /// <summary>Descargas</summary>
+    public string Downloads => Get(nameof(Downloads));
+
+    /// <summary>No hay descargas ni actualizaciones en curso.</summary>
+    public string DownloadsEmpty => Get(nameof(DownloadsEmpty));
+
+    /// <summary>Las actualizaciones salen aquí mientras se instalan.</summary>
+    public string DownloadsHelp => Get(nameof(DownloadsHelp));
+
+    /// <summary>Carpeta</summary>
+    public string OpenFolder => Get(nameof(OpenFolder));
+
+    /// <summary>Abrir la carpeta de la app en el Explorador de archivos</summary>
+    public string OpenFolderTip => Get(nameof(OpenFolderTip));
+
+    /// <summary>Web</summary>
+    public string Website => Get(nameof(Website));
+
+    /// <summary>Abrir la página de descarga</summary>
+    public string WebsiteTip => Get(nameof(WebsiteTip));
+
+    /// <summary>Marcar (para desinstalar varias a la vez)</summary>
+    public string SelectTip => Get(nameof(SelectTip));
+
+    /// <summary>Más opciones</summary>
+    public string MoreOptions => Get(nameof(MoreOptions));
+
+    /// <summary>Cerrar</summary>
+    public string Close => Get(nameof(Close));
+
+    /// <summary>Información</summary>
+    public string DetailsInfo => Get(nameof(DetailsInfo));
+
+    /// <summary>Ninguna app coincide con la búsqueda o los filtros.</summary>
+    public string NoApps => Get(nameof(NoApps));
+
+    /// <summary>Biblioteca</summary>
+    public string LibraryTitle => Get(nameof(LibraryTitle));
 }

@@ -1,0 +1,144 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drydock.App.ViewModels"
+             x:Class="Drydock.App.Views.BottomBar"
+             x:DataType="vm:MainViewModel">
+
+    <!-- Barra de abajo: «Recientes» (el historial) a la izquierda, «Descargas» (la cola) en el centro y el estado a la derecha -->
+    <Grid RowDefinitions="Auto,Auto">
+        <!-- Línea de progreso: de la actualización en curso o de la carga de la lista -->
+        <Panel Height="3">
+            <ProgressBar Height="3" MinHeight="3" CornerRadius="0" Background="Transparent" Foreground="{DynamicResource DdAccentBrush}"
+                         Maximum="100" Value="{Binding Updates.ProgressValue}" IsIndeterminate="{Binding Updates.IsProgressIndeterminate}" IsVisible="{Binding Updates.IsUpdating}" />
+            <ProgressBar Height="3" MinHeight="3" CornerRadius="0" Background="Transparent" Foreground="{DynamicResource DdAccentBrush}"
+                         IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+        </Panel>
+
+        <Border Grid.Row="1" Background="{DynamicResource DdPanelBrush}" BorderBrush="{DynamicResource DdBorderBrush}" BorderThickness="0,1,0,0" Padding="10,4">
+            <Grid ColumnDefinitions="*,Auto,*">
+
+                <!-- Recientes -->
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="bar">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconHistory}" />
+                            <TextBlock Text="{Binding Loc.Recent}" VerticalAlignment="Center" />
+                            <PathIcon Data="{StaticResource IconUp}" Width="14" Height="14" Opacity="0.7" />
+                        </StackPanel>
+                        <Button.Flyout>
+                            <Flyout Placement="TopEdgeAlignedLeft" FlyoutPresenterClasses="panel">
+                                <StackPanel Spacing="10" Width="420">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Classes="icon" Content="{Binding Loc.SeeAll}" Command="{Binding OpenSettingsCommand}" />
+                                        <TextBlock Classes="section" Text="{Binding Loc.Recent}" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <TextBlock Classes="caption" Text="{Binding Loc.HistoryEmpty}" IsVisible="{Binding !History.HasEntries}" />
+                                    <ItemsControl ItemsSource="{Binding History.Recent}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:HistoryEntryViewModel">
+                                                <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                                                    <StackPanel Spacing="1">
+                                                        <TextBlock Text="{Binding AppName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Classes="caption" Text="{Binding Details}" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Classes="soft" Command="{Binding UndoCommand}" IsVisible="{Binding CanUndo}" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                            <PathIcon Data="{StaticResource IconRestore}" />
+                                                            <TextBlock Text="{Binding Loc.Undo}" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+
+                <!-- Descargas: la cola de actualizaciones -->
+                <Button Grid.Column="1" Classes="bar">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconUpdate}" />
+                        <TextBlock Text="{Binding Loc.Downloads}" VerticalAlignment="Center" />
+                        <Border Classes="count" IsVisible="{Binding Updates.HasQueueItems}">
+                            <TextBlock Text="{Binding Updates.QueueCount}" />
+                        </Border>
+                        <!-- Mientras se actualiza algo: qué app y por dónde va -->
+                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Updates.IsUpdating}" Margin="6,0,0,0">
+                            <TextBlock Classes="caption" Text="{Binding Updates.CurrentName}" MaxWidth="200" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <ProgressBar Width="110" Height="4" MinHeight="4" CornerRadius="2" Maximum="100" VerticalAlignment="Center"
+                                         Value="{Binding Updates.ProgressValue}" IsIndeterminate="{Binding Updates.IsProgressIndeterminate}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout Placement="Top" FlyoutPresenterClasses="panel">
+                            <StackPanel Spacing="10" Width="480">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" IsVisible="{Binding Updates.HasQueueItems}">
+                                        <Button Classes="soft" Command="{Binding Updates.TogglePauseCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <PathIcon Data="{StaticResource IconPause}" />
+                                                <TextBlock Text="{Binding Updates.PauseText}" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Classes="soft" Content="{Binding Loc.QueueCancelCurrent}" Command="{Binding Updates.CancelCurrentCommand}" />
+                                        <Button Classes="soft" Content="{Binding Loc.QueueClearFinished}" Command="{Binding Updates.ClearFinishedCommand}" />
+                                    </StackPanel>
+                                    <TextBlock Classes="section" Text="{Binding Loc.Downloads}" VerticalAlignment="Center" />
+                                </DockPanel>
+
+                                <StackPanel Spacing="2" IsVisible="{Binding !Updates.HasQueueItems}">
+                                    <TextBlock Text="{Binding Loc.DownloadsEmpty}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="caption" Text="{Binding Loc.DownloadsHelp}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <TextBlock Classes="caption" Text="{Binding Loc.QueuePaused}" IsVisible="{Binding Updates.IsPaused}" TextWrapping="Wrap" />
+                                <StackPanel Spacing="4" IsVisible="{Binding Updates.IsUpdating}">
+                                    <TextBlock Classes="caption" Text="{Binding Updates.ProgressText}" />
+                                    <ProgressBar Maximum="100" Value="{Binding Updates.ProgressValue}" IsIndeterminate="{Binding Updates.IsProgressIndeterminate}" />
+                                </StackPanel>
+
+                                <ScrollViewer MaxHeight="320" HorizontalScrollBarVisibility="Disabled">
+                                    <ItemsControl ItemsSource="{Binding Updates.QueueItems}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:QueueItemViewModel">
+                                                <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Classes="caption" Text="{Binding StateText}" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                                        <TextBlock Classes="caption" Text="{Binding Version}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                        <Button Classes="icon" Command="{Binding MoveUpCommand}" IsVisible="{Binding CanMove}" ToolTip.Tip="{Binding Loc.QueueMoveUp}">
+                                                            <PathIcon Data="{StaticResource IconUp}" />
+                                                        </Button>
+                                                        <Button Classes="icon" Command="{Binding MoveDownCommand}" IsVisible="{Binding CanMove}" ToolTip.Tip="{Binding Loc.QueueMoveDown}">
+                                                            <PathIcon Data="{StaticResource IconDown}" />
+                                                        </Button>
+                                                        <Button Classes="icon" Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}" ToolTip.Tip="{Binding Loc.QueueRetry}">
+                                                            <PathIcon Data="{StaticResource IconRestore}" />
+                                                        </Button>
+                                                        <Button Classes="icon" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" ToolTip.Tip="{Binding Loc.QueueRemove}">
+                                                            <PathIcon Data="{StaticResource IconClose}" />
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+
+                <!-- Estado: cuántas apps se ven, búsqueda de actualizaciones… -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="14" Margin="12,0,6,0">
+                    <TextBlock Classes="caption" Text="{Binding StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420" ToolTip.Tip="{Binding StatusText}" />
+                    <TextBlock Classes="caption" Text="{Binding Updates.StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

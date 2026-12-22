@@ -1,18 +1,25 @@
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Drydock.App.Localization;
 using Drydock.Core.Apps;
+using Drydock.Core.Icons;
 using Drydock.Core.LastUse;
 using Drydock.Core.Text;
 using Drydock.Core.Updates;
 
 namespace Drydock.App.ViewModels;
 
-/// <summary>Una app tal como se enseña en la lista y en el panel de detalles.</summary>
-public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc) : ObservableObject
+/// <summary>Una app tal como se enseña en las tarjetas, en la lista y en su página de detalles.</summary>
+public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc, IAppItemActions actions) : ObservableObject
 {
+    private bool? _canLaunch;
+
     public InstalledApp App { get; } = app;
+
+    /// <summary>Textos traducidos, para los botones de las plantillas.</summary>
+    public Localizer Loc => loc;
 
     public string Name => App.Name;
 
@@ -36,7 +43,58 @@ public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc) : 
     /// <summary>La primera letra del nombre, para cuando no hay icono.</summary>
     public string Initial => App.Name.Trim() is { Length: > 0 } name ? char.ToUpperInvariant(name[0]).ToString() : "?";
 
-    public IBrush AvatarBrush => new SolidColorBrush(AvatarColors[(int)((uint)StableHash(App.Name) % (uint)AvatarColors.Length)]);
+    public IBrush AvatarBrush => new SolidColorBrush(BaseColor);
+
+    private Color BaseColor => AvatarColors[(int)((uint)StableHash(App.Name) % (uint)AvatarColors.Length)];
+
+    /// <summary>Fondo de la tarjeta: un degradado con el color del icono (o el de la inicial, si no tiene).</summary>
+    [ObservableProperty]
+    public partial IBrush? CoverBrush { get; set; }
+
+    /// <summary>El color del icono, cuando ya se sabe: la tarjeta se pinta con él.</summary>
+    public void SetIconColor(RgbColor? color) =>
+        CoverBrush = CreateCover(color is { } rgb ? Color.FromRgb(rgb.R, rgb.G, rgb.B) : BaseColor);
+
+    // Del color un poco más claro arriba a la izquierda a uno más oscuro abajo a la derecha
+    private static LinearGradientBrush CreateCover(Color color) => new()
+    {
+        StartPoint = new Avalonia.RelativePoint(0, 0, Avalonia.RelativeUnit.Relative),
+        EndPoint = new Avalonia.RelativePoint(1, 1, Avalonia.RelativeUnit.Relative),
+        GradientStops =
+        {
+            new GradientStop(Mix(color, Colors.White, 0.18), 0),
+            new GradientStop(Mix(color, Color.FromRgb(16, 16, 22), 0.55), 1),
+        },
+    };
+
+    private static Color Mix(Color from, Color to, double amount) => Color.FromRgb(
+        (byte)Math.Round(from.R + ((to.R - from.R) * amount)),
+        (byte)Math.Round(from.G + ((to.G - from.G) * amount)),
+        (byte)Math.Round(from.B + ((to.B - from.B) * amount)));
+
+    /// <summary>Se puede abrir (hay un ejecutable o es una app de la Store).</summary>
+    public bool CanLaunch => _canLaunch ??= actions.CanLaunch(App);
+
+    /// <summary>Se conoce su carpeta (para «Carpeta»).</summary>
+    public bool HasFolder => !string.IsNullOrWhiteSpace(App.InstallLocation);
+
+    [RelayCommand]
+    private void OpenDetails() => actions.OpenDetails(this);
+
+    [RelayCommand]
+    private void Launch() => actions.Launch(this);
+
+    [RelayCommand]
+    private void OpenFolder() => actions.OpenFolder(this);
+
+    [RelayCommand]
+    private void OpenWebsite() => actions.OpenWebsite(this);
+
+    [RelayCommand]
+    private Task UninstallAsync() => actions.UninstallAsync(this);
+
+    [RelayCommand]
+    private Task UpdateAsync() => actions.UpdateAsync(this);
 
     /// <summary>Versión y editor en una línea, para la lista.</summary>
     public string Subtitle => App.Version is { Length: > 0 } version ? $"{Publisher} · {version}" : Publisher;
@@ -127,7 +185,11 @@ public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc) : 
     [NotifyPropertyChangedFor(nameof(HasUpdate))]
     [NotifyPropertyChangedFor(nameof(UpdateText))]
     [NotifyPropertyChangedFor(nameof(UpdateBadge))]
+    [NotifyPropertyChangedFor(nameof(UpdateButtonText))]
     public partial PackageUpdate? Update { get; set; }
+
+    /// <summary>«Actualizar a 4.2», para el botón de la página de detalles.</summary>
+    public string UpdateButtonText => Update is null ? loc.Update : loc.Format(loc.UpdateToFormat, Update.AvailableVersion);
 
     public bool HasUpdate => Update is not null;
 
@@ -153,5 +215,6 @@ public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc) : 
         OnPropertyChanged(nameof(SizeText));
         OnPropertyChanged(nameof(UpdateText));
         OnPropertyChanged(nameof(UpdateBadge));
+        OnPropertyChanged(nameof(UpdateButtonText));
     }
 }

@@ -68,6 +68,9 @@ public static partial class UninstallEntryParser
             QuietUninstallCommand = GetString(entry, "QuietUninstallString"),
             DisplayIcon = GetString(entry, "DisplayIcon"),
             WindowsInstallerProductCode = isWindowsInstaller && IsBracedGuid(entry.KeyName) ? entry.KeyName.ToUpperInvariant() : null,
+            UpdateInfoUrl = GetString(entry, "URLUpdateInfo"),
+            AboutUrl = GetString(entry, "URLInfoAbout"),
+            HelpUrl = GetString(entry, "HelpLink"),
         };
     }
 

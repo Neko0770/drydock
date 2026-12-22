@@ -722,4 +722,118 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
   <data name="ImportDoneFormat" xml:space="preserve">
     <value>Instal·lades {0} de {1}.</value>
   </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>El de Windows</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Clar</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Fosc</value>
+  </data>
+  <data name="OpenFolderFailedFormat" xml:space="preserve">
+    <value>No s'ha pogut obrir la carpeta de {0}.</value>
+  </data>
+  <data name="OpenWebsiteFailedFormat" xml:space="preserve">
+    <value>No s'ha pogut obrir el web de {0}.</value>
+  </data>
+  <data name="UpdateToFormat" xml:space="preserve">
+    <value>Actualitza a {0}</value>
+  </data>
+  <data name="DiskLocalName" xml:space="preserve">
+    <value>Disc local</value>
+  </data>
+  <data name="DiskFreeFormat" xml:space="preserve">
+    <value>{0} lliures de {1}</value>
+  </data>
+  <data name="SpeedFormat" xml:space="preserve">
+    <value>{0}/s</value>
+  </data>
+  <data name="SpeedPeakFormat" xml:space="preserve">
+    <value>Màxim: {0}/s</value>
+  </data>
+  <data name="SpeedIdle" xml:space="preserve">
+    <value>Ara no es descarrega res</value>
+  </data>
+  <data name="ViewCards" xml:space="preserve">
+    <value>Targetes</value>
+  </data>
+  <data name="ViewList" xml:space="preserve">
+    <value>Llista</value>
+  </data>
+  <data name="FilterAndSort" xml:space="preserve">
+    <value>Filtra i ordena</value>
+  </data>
+  <data name="TabAll" xml:space="preserve">
+    <value>Totes</value>
+  </data>
+  <data name="TabUpdates" xml:space="preserve">
+    <value>Actualitzacions</value>
+  </data>
+  <data name="PanelActions" xml:space="preserve">
+    <value>Accions</value>
+  </data>
+  <data name="PanelDownloadSpeed" xml:space="preserve">
+    <value>Velocitat de baixada</value>
+  </data>
+  <data name="PanelStorage" xml:space="preserve">
+    <value>Emmagatzematge</value>
+  </data>
+  <data name="CollapsePanel" xml:space="preserve">
+    <value>Plega el tauler</value>
+  </data>
+  <data name="ExpandPanel" xml:space="preserve">
+    <value>Desplega el tauler</value>
+  </data>
+  <data name="ClearChecked" xml:space="preserve">
+    <value>Desmarca-les totes</value>
+  </data>
+  <data name="Recent" xml:space="preserve">
+    <value>Recents</value>
+  </data>
+  <data name="SeeAll" xml:space="preserve">
+    <value>Mostra-ho tot</value>
+  </data>
+  <data name="Downloads" xml:space="preserve">
+    <value>Baixades</value>
+  </data>
+  <data name="DownloadsEmpty" xml:space="preserve">
+    <value>No hi ha baixades ni actualitzacions en curs.</value>
+  </data>
+  <data name="DownloadsHelp" xml:space="preserve">
+    <value>Les actualitzacions surten aquí mentre s'instal·len.</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>Carpeta</value>
+  </data>
+  <data name="OpenFolderTip" xml:space="preserve">
+    <value>Obre la carpeta de l'app a l'Explorador de fitxers</value>
+  </data>
+  <data name="Website" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="WebsiteTip" xml:space="preserve">
+    <value>Obre la pàgina de baixada</value>
+  </data>
+  <data name="SelectTip" xml:space="preserve">
+    <value>Marca (per desinstal·lar-ne diverses alhora)</value>
+  </data>
+  <data name="MoreOptions" xml:space="preserve">
+    <value>Més opcions</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Tanca</value>
+  </data>
+  <data name="DetailsInfo" xml:space="preserve">
+    <value>Informació</value>
+  </data>
+  <data name="NoApps" xml:space="preserve">
+    <value>Cap app no coincideix amb la cerca o els filtres.</value>
+  </data>
+  <data name="LibraryTitle" xml:space="preserve">
+    <value>Biblioteca</value>
+  </data>
 </root>

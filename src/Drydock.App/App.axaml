@@ -3,13 +3,65 @@
              x:Class="Drydock.App.App"
              xmlns:local="using:Drydock.App"
              RequestedThemeVariant="Default">
-    <!-- "Default" sigue el tema del sistema (claro u oscuro) -->
+    <!-- "Default" sigue el tema del sistema (claro u oscuro); en Ajustes se puede fijar uno (ThemeService) -->
 
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
 
     <Application.Resources>
+        <ResourceDictionary>
+            <!--
+                Colores de Drydock. Claro: los del pato (crema, naranja del pico y el marrón oscuro del contorno).
+                Oscuro: casi negro, como los launchers de juegos, con el mismo naranja un poco más claro.
+                Las vistas usan siempre estos nombres con DynamicResource, así cambian solas al cambiar de tema.
+            -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="DdWindowBrush" Color="#FFF8EA" />
+                    <SolidColorBrush x:Key="DdPanelBrush" Color="#FFF0D4" />
+                    <SolidColorBrush x:Key="DdSurfaceBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="DdSurfaceHoverBrush" Color="#FFF1D9" />
+                    <SolidColorBrush x:Key="DdBorderBrush" Color="#EEDCB2" />
+                    <SolidColorBrush x:Key="DdTextBrush" Color="#2A2118" />
+                    <SolidColorBrush x:Key="DdMutedBrush" Color="#7A6850" />
+                    <SolidColorBrush x:Key="DdAccentBrush" Color="#F59E0B" />
+                    <SolidColorBrush x:Key="DdAccentHoverBrush" Color="#E68A00" />
+                    <SolidColorBrush x:Key="DdOnAccentBrush" Color="#2A1A05" />
+                    <SolidColorBrush x:Key="DdAccentSoftBrush" Color="#33F59E0B" />
+                    <SolidColorBrush x:Key="DdTrackBrush" Color="#F2E1BD" />
+                    <SolidColorBrush x:Key="DdDangerBrush" Color="#DC2626" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="DdWindowBrush" Color="#121216" />
+                    <SolidColorBrush x:Key="DdPanelBrush" Color="#18181D" />
+                    <SolidColorBrush x:Key="DdSurfaceBrush" Color="#1F1F26" />
+                    <SolidColorBrush x:Key="DdSurfaceHoverBrush" Color="#2A2A33" />
+                    <SolidColorBrush x:Key="DdBorderBrush" Color="#2C2C36" />
+                    <SolidColorBrush x:Key="DdTextBrush" Color="#F4F4F6" />
+                    <SolidColorBrush x:Key="DdMutedBrush" Color="#9C9CA8" />
+                    <SolidColorBrush x:Key="DdAccentBrush" Color="#FFB547" />
+                    <SolidColorBrush x:Key="DdAccentHoverBrush" Color="#FFC56B" />
+                    <SolidColorBrush x:Key="DdOnAccentBrush" Color="#1A1206" />
+                    <SolidColorBrush x:Key="DdAccentSoftBrush" Color="#33FFB547" />
+                    <SolidColorBrush x:Key="DdTrackBrush" Color="#2E2E38" />
+                    <SolidColorBrush x:Key="DdDangerBrush" Color="#F87171" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- Sombra de abajo de las tarjetas al pasar el ratón (para que se lea el botón «Abrir») -->
+            <LinearGradientBrush x:Key="CoverShade" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#33000000" Offset="0" />
+                <GradientStop Color="#00000000" Offset="0.35" />
+                <GradientStop Color="#CC000000" Offset="1" />
+            </LinearGradientBrush>
+            <!-- Sombra de la izquierda de la cabecera de detalles (para que se lea el nombre en blanco) -->
+            <LinearGradientBrush x:Key="HeroShade" StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Color="#B3000000" Offset="0" />
+                <GradientStop Color="#40000000" Offset="0.6" />
+                <GradientStop Color="#00000000" Offset="1" />
+            </LinearGradientBrush>
+
         <!-- Iconos (dibujos vectoriales de 24×24, estilo Material Design) -->
         <StreamGeometry x:Key="IconSearch">M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z</StreamGeometry>
         <StreamGeometry x:Key="IconRefresh">M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z</StreamGeometry>
@@ -26,86 +78,30 @@
         <StreamGeometry x:Key="IconHistory">M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3Z</StreamGeometry>
         <StreamGeometry x:Key="IconShield">M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1Z</StreamGeometry>
         <StreamGeometry x:Key="IconDock">M3,13H21V15C21,17.76 17,20 12,20C7,20 3,17.76 3,15V13M5,11V7H11V11H5M13,11V4H19V11H13Z</StreamGeometry>
+        <StreamGeometry x:Key="IconPlay">M8,5.14V19.14L19,12.14L8,5.14Z</StreamGeometry>
+        <StreamGeometry x:Key="IconFolder">M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z</StreamGeometry>
+        <StreamGeometry x:Key="IconWeb">M16.36,14C16.44,13.34 16.5,12.68 16.5,12C16.5,11.32 16.44,10.66 16.36,10H19.74C19.9,10.64 20,11.31 20,12C20,12.69 19.9,13.36 19.74,14M14.59,19.56C15.19,18.45 15.65,17.25 15.97,16H18.92C17.96,17.65 16.43,18.93 14.59,19.56M14.34,14H9.66C9.56,13.34 9.5,12.68 9.5,12C9.5,11.32 9.56,10.65 9.66,10H14.34C14.43,10.65 14.5,11.32 14.5,12C14.5,12.68 14.43,13.34 14.34,14M12,19.96C11.17,18.76 10.5,17.43 10.09,16H13.91C13.5,17.43 12.83,18.76 12,19.96M8,8H5.08C6.03,6.34 7.57,5.06 9.4,4.44C8.8,5.55 8.35,6.75 8,8M5.08,16H8C8.35,17.25 8.8,18.45 9.4,19.56C7.57,18.93 6.03,17.65 5.08,16M4.26,14C4.1,13.36 4,12.69 4,12C4,11.31 4.1,10.64 4.26,10H7.64C7.56,10.66 7.5,11.32 7.5,12C7.5,12.68 7.56,13.34 7.64,14M12,4.03C12.83,5.23 13.5,6.57 13.91,8H10.09C10.5,6.57 11.17,5.23 12,4.03M18.92,8H15.97C15.65,6.75 15.19,5.55 14.59,4.44C16.43,5.07 17.96,6.34 18.92,8M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z</StreamGeometry>
+        <StreamGeometry x:Key="IconMore">M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z</StreamGeometry>
+        <StreamGeometry x:Key="IconGrid">M3,11H11V3H3M3,21H11V13H3M13,21H21V13H13M13,3V11H21V3</StreamGeometry>
+        <StreamGeometry x:Key="IconList">M9,5V9H21V5M9,19H21V15H9M9,14H21V10H9M4,9H8V5H4M4,19H8V15H4M4,14H8V10H4V14Z</StreamGeometry>
+        <StreamGeometry x:Key="IconFilter">M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z</StreamGeometry>
+        <StreamGeometry x:Key="IconChevronLeft">M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z</StreamGeometry>
+        <StreamGeometry x:Key="IconChevronRight">M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z</StreamGeometry>
+        <StreamGeometry x:Key="IconSpeed">M12,16A3,3 0 0,1 9,13C9,11.88 9.61,10.9 10.5,10.39L20.21,4.77L14.68,14.35C14.18,15.33 13.17,16 12,16M12,3C13.81,3 15.5,3.5 16.97,4.32L14.87,5.53C14,5.19 13,5 12,5A8,8 0 0,0 4,13C4,15.21 4.89,17.21 6.34,18.65H6.35C6.74,19.04 6.74,19.67 6.35,20.06C5.96,20.45 5.32,20.45 4.93,20.07V20.07C3.12,18.26 2,15.76 2,13A10,10 0 0,1 12,3M22,13C22,15.76 20.88,18.26 19.07,20.07V20.07C18.68,20.45 18.05,20.45 17.66,20.06C17.27,19.67 17.27,19.04 17.66,18.65V18.65C19.11,17.2 20,15.21 20,13C20,12 19.81,11 19.46,10.1L20.67,8C21.5,9.5 22,11.18 22,13Z</StreamGeometry>
+        <StreamGeometry x:Key="IconDisk">M6,2H18A2,2 0 0,1 20,4V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V4A2,2 0 0,1 6,2M12,4A6,6 0 0,0 6,10C6,13.31 8.69,16 12.1,16L11.22,13.77C10.95,13.29 11.11,12.68 11.59,12.4L12.45,11.9C12.93,11.63 13.54,11.79 13.82,12.27L15.74,14.69C17.12,13.59 18,11.9 18,10A6,6 0 0,0 12,4M12,9A1,1 0 0,1 13,10A1,1 0 0,1 12,11A1,1 0 0,1 11,10A1,1 0 0,1 12,9M7,18A1,1 0 0,0 6,19A1,1 0 0,0 7,20A1,1 0 0,0 8,19A1,1 0 0,0 7,18M12.09,13.27L14.58,19.58L17.17,18.08L12.95,12.77L12.09,13.27Z</StreamGeometry>
+
+        </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
-        <Fluent2Theme />
+        <Fluent2Theme>
+            <!-- El acento de los controles (casillas, interruptores, barras…) es el naranja del pato -->
+            <Fluent2Theme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#FFF59E0B" RegionColor="#FFFFF8EA" />
+                <ColorPaletteResources x:Key="Dark" Accent="#FFFFB547" RegionColor="#FF121216" />
+            </Fluent2Theme.Palettes>
+        </Fluent2Theme>
 
-        <!-- Tarjetas: fondo suave que sirve en tema claro y oscuro -->
-        <Style Selector="Border.card">
-            <Setter Property="Background" Value="#0B808080" />
-            <Setter Property="BorderBrush" Value="#1F808080" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Padding" Value="16" />
-        </Style>
-
-        <!-- Avisos (por ejemplo, falta WinGet) -->
-        <Style Selector="Border.notice">
-            <Setter Property="Background" Value="#26F59E0B" />
-            <Setter Property="BorderBrush" Value="#66F59E0B" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="12,8" />
-        </Style>
-
-        <!-- Etiqueta redonda (por ejemplo, la versión nueva en la lista) -->
-        <Style Selector="Border.pill">
-            <Setter Property="Background" Value="#262563EB" />
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Padding" Value="8,2" />
-        </Style>
-        <Style Selector="Border.pill TextBlock">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#3B82F6" />
-        </Style>
-
-        <!-- Inicial de la app cuando no tiene icono -->
-        <Style Selector="Border.avatar TextBlock">
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-
-        <!-- Textos -->
-        <Style Selector="TextBlock.title">
-            <Setter Property="FontSize" Value="22" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-        <Style Selector="TextBlock.section">
-            <Setter Property="FontSize" Value="16" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-        <Style Selector="TextBlock.caption">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Opacity" Value="0.65" />
-        </Style>
-
-        <!-- Botones solo con icono -->
-        <Style Selector="Button.icon">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="8" />
-            <Setter Property="CornerRadius" Value="6" />
-        </Style>
-        <Style Selector="Button PathIcon">
-            <Setter Property="Width" Value="16" />
-            <Setter Property="Height" Value="16" />
-        </Style>
-        <Style Selector="Button.danger">
-            <Setter Property="Foreground" Value="#EF4444" />
-        </Style>
-
-        <!-- Lista de apps: filas cómodas y redondeadas -->
-        <Style Selector="ListBox.apps">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="ListBox.apps ListBoxItem">
-            <Setter Property="Padding" Value="10,8" />
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Margin" Value="0,1" />
-        </Style>
+        <StyleInclude Source="avares://Drydock.App/Styles/Drydock.axaml" />
     </Application.Styles>
 </Application>

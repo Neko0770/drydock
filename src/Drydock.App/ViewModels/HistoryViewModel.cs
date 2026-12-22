@@ -117,9 +117,13 @@ public sealed partial class HistoryViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasEntries))]
+    [NotifyPropertyChangedFor(nameof(Recent))]
     public partial IReadOnlyList<HistoryEntryViewModel> Entries { get; set; } = [];
 
     public bool HasEntries => Entries.Count > 0;
+
+    /// <summary>Lo último que se ha hecho, para la pestaña «Recientes» de abajo.</summary>
+    public IReadOnlyList<HistoryEntryViewModel> Recent => [.. Entries.Take(8)];
 
     public string SpaceText => Loc.Format(Loc.SafePointsSpaceFormat, ByteSizeFormatter.Format(_totalBytes, Loc.Culture));
 

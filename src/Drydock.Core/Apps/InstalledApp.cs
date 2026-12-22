@@ -49,6 +49,15 @@ public sealed record InstalledApp
     /// <summary>Código de producto de Windows Installer (<c>{GUID}</c>) si la app se instaló con un MSI.</summary>
     public string? WindowsInstallerProductCode { get; init; }
 
+    /// <summary>Página de actualizaciones o descargas que declara la app (<c>URLUpdateInfo</c>).</summary>
+    public string? UpdateInfoUrl { get; init; }
+
+    /// <summary>Página web de la app (<c>URLInfoAbout</c>).</summary>
+    public string? AboutUrl { get; init; }
+
+    /// <summary>Página de ayuda o soporte (<c>HelpLink</c>).</summary>
+    public string? HelpUrl { get; init; }
+
     // --- Datos solo de las apps MSIX (Microsoft Store) ---
 
     /// <summary>Nombre completo del paquete: se usa para desinstalarlo.</summary>

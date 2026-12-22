@@ -86,10 +86,14 @@ public sealed partial class UpdatesViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(UpdateAllCommand))]
     [NotifyPropertyChangedFor(nameof(HasUpdates))]
+    [NotifyPropertyChangedFor(nameof(AvailableCount))]
     public partial IReadOnlyList<PackageUpdate> Available { get; set; } = [];
 
     /// <summary>Hay alguna actualización (el botón «Actualizar todo» solo sale entonces).</summary>
     public bool HasUpdates => Available.Count > 0;
+
+    /// <summary>Cuántas actualizaciones hay (para la pestaña de arriba).</summary>
+    public int AvailableCount => Available.Count;
 
     /// <summary>Opciones del ajuste «Buscar actualizaciones cada…», en horas.</summary>
     public IReadOnlyList<int> IntervalOptions { get; } = [1, 3, 6, 12, 24, 168];
@@ -129,9 +133,20 @@ public sealed partial class UpdatesViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasQueueItems))]
+    [NotifyPropertyChangedFor(nameof(QueueCount))]
     public partial IReadOnlyList<QueueItemViewModel> QueueItems { get; set; } = [];
 
     public bool HasQueueItems => QueueItems.Count > 0;
+
+    /// <summary>Cuántas hay en la cola (para la pestaña «Descargas» de abajo).</summary>
+    public int QueueCount => QueueItems.Count;
+
+    /// <summary>La app que se está actualizando ahora, para la línea de descarga de abajo.</summary>
+    [ObservableProperty]
+    public partial string CurrentName { get; set; } = string.Empty;
+
+    /// <summary>Cada aviso de progreso de WinGet (el panel de la izquierda calcula con él la velocidad).</summary>
+    public event EventHandler<UpdateProgress>? ProgressReported;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasIgnored))]
@@ -470,6 +485,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         QueueItems = items.Select(item => new QueueItemViewModel(item, Loc, this)).ToList();
         IsPaused = _queue.IsPaused;
         IsUpdating = items.Any(item => item.State == UpdateQueueState.Running);
+        CurrentName = items.FirstOrDefault(item => item.State == UpdateQueueState.Running)?.Name ?? string.Empty;
         HasPendingItems = items.Any(item => item.State is UpdateQueueState.Pending or UpdateQueueState.Running);
         if (!IsUpdating)
         {
@@ -490,6 +506,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         };
         IsProgressIndeterminate = progress.Fraction is null;
         ProgressValue = (progress.Fraction ?? 0) * 100;
+        ProgressReported?.Invoke(this, progress);
     }
 
     private string ReleaseNotesText(PackageUpdate update)

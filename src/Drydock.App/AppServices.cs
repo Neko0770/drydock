@@ -61,6 +61,7 @@ internal static class AppServices
             provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<IFolderSizeCalculator, FolderSizeCalculator>();
         services.AddSingleton<ILinkOpener, ShellLinkOpener>();
+        services.AddSingleton<IFolderOpener, ExplorerFolderOpener>();
         services.AddSingleton<IAppIconProvider, AppIconProvider>();
 
         // Base de datos local: se abre (y se pone al día) una vez al arrancar
@@ -122,6 +123,7 @@ internal static class AppServices
         services.AddSingleton<QuarantineViewModel>();
         services.AddSingleton<HistoryViewModel>();
         services.AddSingleton<ExtrasViewModel>();
+        services.AddSingleton<ActivityViewModel>();
         services.AddTransient<MainViewModel>();
 
         return services.BuildServiceProvider();

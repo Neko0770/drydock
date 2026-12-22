@@ -3,7 +3,7 @@
         x:Class="Drydock.App.Views.SplashWindow"
         Title="Drydock"
         Icon="/Assets/drydock.ico"
-        Width="380" Height="300"
+        Width="420" Height="320"
         CanResize="False"
         WindowDecorations="None"
         ShowInTaskbar="True"
@@ -11,18 +11,27 @@
         TransparencyLevelHint="Transparent"
         Background="Transparent">
 
-    <!-- Pantalla de inicio: el pato de Drydock camina mientras se prepara la app -->
-    <Border CornerRadius="18" Background="#1E1E24" BorderBrush="#33FFFFFF" BorderThickness="1" Padding="24">
+    <!-- Pantalla de inicio: el pato de Drydock camina mientras se prepara la app (colores del tema, en App.axaml) -->
+    <Border CornerRadius="20" Background="{DynamicResource DdWindowBrush}" BorderBrush="{DynamicResource DdBorderBrush}" BorderThickness="1" Padding="0,24,0,22">
         <Grid RowDefinitions="*,Auto,Auto,Auto">
-            <!-- El pato cruza de izquierda a derecha (lo mueve el código) -->
-            <Canvas x:Name="Stage" ClipToBounds="True">
-                <Image x:Name="Duck" Width="90" Height="153" RenderOptions.BitmapInterpolationMode="HighQuality" />
+            <!-- El pato camina dentro de una franja con margen a los lados; en los bordes aparece y desaparece poco a poco -->
+            <Canvas x:Name="Stage" ClipToBounds="True" Margin="36,0">
+                <Canvas.OpacityMask>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                        <GradientStop Color="#00000000" Offset="0" />
+                        <GradientStop Color="#FF000000" Offset="0.18" />
+                        <GradientStop Color="#FF000000" Offset="0.82" />
+                        <GradientStop Color="#00000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Canvas.OpacityMask>
+                <!-- Los fotogramas están a 4 veces este tamaño: se ven nítidos también con la pantalla al 150 % o 200 % -->
+                <Image x:Name="Duck" Width="84" Height="112" RenderOptions.BitmapInterpolationMode="HighQuality" />
             </Canvas>
-            <TextBlock Grid.Row="1" Text="Drydock" FontSize="24" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" Margin="0,8,0,8" />
-            <ProgressBar Grid.Row="2" x:Name="Progress" IsIndeterminate="True" Height="3" MinHeight="3" Width="160" />
+            <TextBlock Grid.Row="1" Text="Drydock" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource DdTextBrush}" HorizontalAlignment="Center" Margin="0,10,0,10" />
+            <ProgressBar Grid.Row="2" x:Name="Progress" IsIndeterminate="True" Height="4" MinHeight="4" Width="160" CornerRadius="2" Foreground="{DynamicResource DdAccentBrush}" />
             <!-- Solo si algo falla al arrancar -->
-            <StackPanel Grid.Row="3" x:Name="ErrorPanel" IsVisible="False" Spacing="8" Margin="0,8,0,0">
-                <TextBlock x:Name="ErrorText" Foreground="#FCA5A5" TextWrapping="Wrap" FontSize="12" />
+            <StackPanel Grid.Row="3" x:Name="ErrorPanel" IsVisible="False" Spacing="8" Margin="24,8,24,0">
+                <TextBlock x:Name="ErrorText" Foreground="#EF4444" TextWrapping="Wrap" FontSize="12" />
                 <Button x:Name="CloseButton" Content="OK" HorizontalAlignment="Center" />
             </StackPanel>
         </Grid>

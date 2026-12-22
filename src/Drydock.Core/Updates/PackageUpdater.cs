@@ -14,7 +14,8 @@ public enum UpdateStage
 }
 
 /// <summary>Progreso de una actualización; <paramref name="Fraction"/> va de 0 a 1 si se conoce.</summary>
-public sealed record UpdateProgress(UpdateStage Stage, double? Fraction);
+/// <param name="BytesDownloaded">Lo que lleva descargado el instalador, si WinGet lo dice (para la gráfica de velocidad).</param>
+public sealed record UpdateProgress(UpdateStage Stage, double? Fraction, long? BytesDownloaded = null);
 
 /// <summary>Cómo ha terminado una actualización.</summary>
 public enum UpdateOutcome

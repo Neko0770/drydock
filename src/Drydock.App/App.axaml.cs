@@ -6,9 +6,11 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Drydock.App.Localization;
+using Drydock.App.Services;
 using Drydock.App.ViewModels;
 using Drydock.App.Views;
 using Drydock.Core.Settings;
+using Drydock.Data.Settings;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Drydock.App;
@@ -24,6 +26,9 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            // El tema se pone antes de nada, para que la pantalla de inicio ya salga con sus colores
+            ApplySavedTheme();
+
             // Primero la pantalla de inicio; lo pesado (base de datos, servicios) se prepara mientras el pato camina
             var splash = new SplashWindow();
             desktop.MainWindow = splash;
@@ -33,7 +38,19 @@ public partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    private async Task StartAsync(IClassicDesktopStyleApplicationLifetime desktop, SplashWindow splash)
+    private static void ApplySavedTheme()
+    {
+        try
+        {
+            ThemeService.Apply(JsonSettingsStore.CreateDefault().Load().Theme);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Sin ajustes: el tema de Windows
+        }
+    }
+
+        private async Task StartAsync(IClassicDesktopStyleApplicationLifetime desktop, SplashWindow splash)
     {
         var started = Stopwatch.StartNew();
         ServiceProvider services;

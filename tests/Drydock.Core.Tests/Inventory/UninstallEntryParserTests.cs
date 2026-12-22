@@ -227,6 +227,21 @@ public class UninstallEntryParserTests
         Assert.Equal("Lower Case App", app.Name);
     }
 
+    [Fact]
+    public void Parse_ReadsTheWebPages()
+    {
+        var app = UninstallEntryParser.Parse(Entry(
+            ("DisplayName", "Example Editor"),
+            ("URLUpdateInfo", "https://example.com/download"),
+            ("URLInfoAbout", "https://example.com"),
+            ("HelpLink", "https://example.com/help")));
+
+        Assert.NotNull(app);
+        Assert.Equal("https://example.com/download", app.UpdateInfoUrl);
+        Assert.Equal("https://example.com", app.AboutUrl);
+        Assert.Equal("https://example.com/help", app.HelpUrl);
+    }
+
     private static RawUninstallEntry Entry(params (string Name, object? Value)[] values) =>
         Entry(RegistryLocation.MachineNative, "TestApp", values);
 

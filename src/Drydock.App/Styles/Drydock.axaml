@@ -1,0 +1,348 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Estilos de Drydock (interfaz hecha por Claude a petición de Angel, inspirada en los launchers de juegos).
+        Los colores salen de App.axaml (DdWindowBrush, DdAccentBrush…), así sirven para el tema claro y el oscuro.
+    -->
+
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource DdWindowBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
+    </Style>
+
+    <!-- Tarjetas y avisos -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource DdSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="Border.notice">
+        <Setter Property="Background" Value="#26F59E0B" />
+        <Setter Property="BorderBrush" Value="#66F59E0B" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="12,8" />
+    </Style>
+
+    <!-- Etiqueta redonda (la versión nueva) -->
+    <Style Selector="Border.pill">
+        <Setter Property="Background" Value="{DynamicResource DdAccentSoftBrush}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="8,2" />
+    </Style>
+    <Style Selector="Border.pill TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
+    </Style>
+    <!-- Circulito con un número (actualizaciones, filtros activos, cola) -->
+    <Style Selector="Border.count">
+        <Setter Property="Background" Value="{DynamicResource DdAccentBrush}" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="MinWidth" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Padding" Value="5,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.count TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource DdOnAccentBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Inicial de la app cuando no tiene icono -->
+    <Style Selector="Border.avatar TextBlock">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Textos -->
+    <Style Selector="TextBlock.title">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="TextBlock.section">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource DdMutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.caption">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource DdMutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.stat">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <!-- Iconos de los botones -->
+    <Style Selector="Button PathIcon">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+    </Style>
+
+    <!-- Botón principal (naranja del pato) -->
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{DynamicResource DdAccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource DdOnAccentBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="16,8" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DdAccentHoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource DdOnAccentBrush}" />
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DdAccentHoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource DdOnAccentBrush}" />
+    </Style>
+    <Style Selector="Button.large">
+        <Setter Property="Padding" Value="28,11" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+
+    <!-- Botón suave (gris del tema) -->
+    <Style Selector="Button.soft">
+        <Setter Property="Background" Value="{DynamicResource DdSurfaceHoverBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="14,9" />
+    </Style>
+
+    <!-- Botones solo con icono -->
+    <Style Selector="Button.icon">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <!-- Botón redondo (refrescar, «…» de las tarjetas, cerrar los detalles) -->
+    <Style Selector="Button.round">
+        <Setter Property="Background" Value="{DynamicResource DdSurfaceHoverBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <!-- Sobre una imagen (tarjetas y cabecera de detalles): oscuro translúcido con icono blanco -->
+    <Style Selector="Button.onimage">
+        <Setter Property="Background" Value="#73000000" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.onimage:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#A6000000" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.danger">
+        <Setter Property="Foreground" Value="{DynamicResource DdDangerBrush}" />
+    </Style>
+
+    <!-- Botón con forma de píldora (barra de la biblioteca) -->
+    <Style Selector="Button.chip">
+        <Setter Property="Background" Value="{DynamicResource DdSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <!-- Selector tarjetas / lista: el elegido va en naranja -->
+    <Style Selector="Button.segment">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.segment.active">
+        <Setter Property="Background" Value="{DynamicResource DdAccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource DdOnAccentBrush}" />
+    </Style>
+    <Style Selector="Button.segment.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DdAccentHoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource DdOnAccentBrush}" />
+    </Style>
+
+    <!-- Buscador redondo -->
+    <Style Selector="TextBox.search">
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource DdSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
+    </Style>
+
+    <!-- Pestañas de arriba (Todas, Actualizaciones, Olvidadas): texto con raya naranja debajo la elegida -->
+    <Style Selector="RadioButton.tab">
+        <Setter Property="Foreground" Value="{DynamicResource DdMutedBrush}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="6" Background="Transparent">
+                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Foreground="{TemplateBinding Foreground}" Margin="2,4,2,0" />
+                    <Border Name="underline" Height="3" CornerRadius="2" Background="{DynamicResource DdAccentBrush}" Opacity="0" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.tab:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
+    </Style>
+    <Style Selector="RadioButton.tab:checked">
+        <Setter Property="Foreground" Value="{DynamicResource DdTextBrush}" />
+    </Style>
+    <Style Selector="RadioButton.tab:checked /template/ Border#underline">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- Panel de la izquierda: se pliega con una pequeña animación -->
+    <Style Selector="Border.side">
+        <Setter Property="Width" Value="288" />
+        <Setter Property="Background" Value="{DynamicResource DdPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Width" Duration="0:0:0.18" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.side.collapsed">
+        <Setter Property="Width" Value="64" />
+    </Style>
+    <Style Selector="Button.nav">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="MinHeight" Value="38" />
+    </Style>
+    <Style Selector="Button.nav PathIcon">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+    </Style>
+
+    <!-- Barras de los discos -->
+    <Style Selector="ProgressBar.disk">
+        <Setter Property="Height" Value="6" />
+        <Setter Property="MinHeight" Value="6" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Background" Value="{DynamicResource DdTrackBrush}" />
+    </Style>
+
+    <!-- Tarjeta de una app (vista de tarjetas) -->
+    <Style Selector="Button.tile">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Background="Transparent" />
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.tile Border.cover">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="RenderTransform" Value="scale(1)" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.tile:pointerover Border.cover">
+        <Setter Property="RenderTransform" Value="scale(1.03)" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdTextBrush}" />
+    </Style>
+    <Style Selector="Button.tile.checked Border.cover">
+        <Setter Property="BorderBrush" Value="{DynamicResource DdAccentBrush}" />
+    </Style>
+    <Style Selector="Button.tile:focus-visible Border.cover">
+        <Setter Property="BorderBrush" Value="{DynamicResource DdAccentBrush}" />
+    </Style>
+    <!-- Lo que sale al pasar el ratón: sombra, «…» y «Abrir» -->
+    <Style Selector="Button.tile Panel.overlay">
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.tile:pointerover Panel.overlay">
+        <Setter Property="Opacity" Value="1" />
+        <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+    <!-- La casilla para marcar: al pasar el ratón, o siempre si ya está marcada -->
+    <Style Selector="Button.tile CheckBox.select">
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="Button.tile:pointerover CheckBox.select">
+        <Setter Property="Opacity" Value="1" />
+        <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+    <Style Selector="Button.tile CheckBox.select:checked">
+        <Setter Property="Opacity" Value="1" />
+        <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+
+    <!-- Fila de una app (vista de lista) -->
+    <Style Selector="Button.row">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.row.checked">
+        <Setter Property="Background" Value="{DynamicResource DdAccentSoftBrush}" />
+    </Style>
+
+    <!-- Desplegables de abajo y de «Filtrar y ordenar» -->
+    <Style Selector="FlyoutPresenter.panel">
+        <Setter Property="Background" Value="{DynamicResource DdSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DdBorderBrush}" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="MaxWidth" Value="520" />
+    </Style>
+
+    <!-- Barra de abajo -->
+    <Style Selector="Button.bar">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+</Styles>
