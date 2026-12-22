@@ -27,7 +27,7 @@ public class ForgottenAppsTests
     {
         var result = AppQuery.Apply([Small, Big, Recent, Unknown], new AppFilter { OnlyForgotten = true }, lastUseOf: LastUseOf, now: Now);
 
-        Assert.Equal(["Grande", "Pequeña"], result.Select(app => app.Name));
+        Assert.Equal(new[] { "Grande", "Pequeña" }, result.Select(app => app.Name));
     }
 
     [Fact]
@@ -35,6 +35,6 @@ public class ForgottenAppsTests
     {
         var result = AppQuery.Apply([Unknown, Small, Recent, Big], new AppFilter { SortBy = AppSortField.LastUse, Descending = true }, lastUseOf: LastUseOf, now: Now);
 
-        Assert.Equal(["Reciente", "Grande", "Pequeña", "Sin datos"], result.Select(app => app.Name));
+        Assert.Equal(new[] { "Reciente", "Grande", "Pequeña", "Sin datos" }, result.Select(app => app.Name));
     }
 }
