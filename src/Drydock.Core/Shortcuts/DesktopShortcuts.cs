@@ -27,7 +27,7 @@ public sealed class ShortcutKeepingUpdater(IPackageUpdater inner, IDesktopShortc
     {
         ArgumentNullException.ThrowIfNull(request);
         var app = links.AppFor(request.PackageId);
-        var before = app is null ? [] : await shortcuts.SnapshotAsync(app, cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ShortcutSnapshot> before = app is null ? [] : await shortcuts.SnapshotAsync(app, cancellationToken).ConfigureAwait(false);
         var result = await inner.UpdateAsync(request, progress, cancellationToken).ConfigureAwait(false);
         if (before.Count > 0 && result.Outcome is UpdateOutcome.Completed or UpdateOutcome.RebootRequired)
         {
