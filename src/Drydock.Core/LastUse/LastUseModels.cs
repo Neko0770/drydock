@@ -54,3 +54,11 @@ public interface IAppExecutables
 {
     IReadOnlyCollection<string> NamesOf(Drydock.Core.Apps.InstalledApp app);
 }
+
+/// <summary>Apunta cuándo abre Drydock cada app (otra fuente de último uso, la única 100 % segura).</summary>
+public interface ILaunchLog
+{
+    void Record(string appId, DateTimeOffset when);
+
+    IReadOnlyDictionary<string, DateTimeOffset> Read();
+}

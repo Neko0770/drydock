@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Drydock.Core.LastUse;
 using Drydock.Core.Quarantine;
 
 namespace Drydock.Windows.Elevation;
@@ -9,10 +10,11 @@ namespace Drydock.Windows.Elevation;
 /// Lo que la app pide al helper elevado: una lista de operaciones de cuarentena y, si hace falta,
 /// un punto de restauración de Windows. Nada más.
 /// </summary>
-public sealed record ElevationRequest(List<QuarantineOperation> Operations, string? RestorePointDescription = null);
+/// <param name="LastUseSid">Si no es null, leer también el último uso preciso (Prefetch y el BAM de este usuario).</param>
+public sealed record ElevationRequest(List<QuarantineOperation> Operations, string? RestorePointDescription = null, string? LastUseSid = null);
 
 /// <summary>Lo que contesta el helper: el resultado de cada operación.</summary>
-public sealed record ElevationResponse(List<QuarantineOperationResult> Results, bool? RestorePointCreated = null, string? RestorePointError = null);
+public sealed record ElevationResponse(List<QuarantineOperationResult> Results, bool? RestorePointCreated = null, string? RestorePointError = null, List<LastUseSignal>? LastUse = null);
 
 /// <summary>
 /// Mensajes por la tubería (named pipe): 4 bytes con la longitud y luego el JSON.

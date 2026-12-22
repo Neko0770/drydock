@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Pipes;
+using Drydock.Core.LastUse;
 using Drydock.Core.Quarantine;
 using Drydock.Core.SafePoints;
 
@@ -13,6 +14,13 @@ namespace Drydock.Windows.Elevation;
 /// </summary>
 public sealed class ElevatedQuarantineOperations : IQuarantineOperations, IRestorePointCreator
 {
+    /// <summary>Lee como administrador el último uso preciso (Prefetch y BAM). <c>null</c> si el usuario dijo que no al UAC o falló.</summary>
+    public async Task<IReadOnlyList<LastUseSignal>?> ReadLastUseAsync(string sid, CancellationToken cancellationToken = default)
+    {
+        var (response, _, _) = await SendAsync(new ElevationRequest([], LastUseSid: sid), cancellationToken);
+        return response?.LastUse;
+    }
+
     private const int ErrorCancelled = 1223; // El usuario dijo «No» al UAC
 
     public async Task<IReadOnlyList<QuarantineOperationResult>> ExecuteAsync(IReadOnlyList<QuarantineOperation> operations, CancellationToken cancellationToken = default)

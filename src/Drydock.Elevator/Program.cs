@@ -1,14 +1,16 @@
 using System.IO.Pipes;
+using Drydock.Core.LastUse;
 using Drydock.Core.Quarantine;
 using Drydock.Core.SafePoints;
 using Drydock.Windows.Elevation;
+using Drydock.Windows.LastUse;
 using Drydock.Windows.Leftovers;
 using Drydock.Windows.Quarantine;
 
 // Drydock.Elevator: el helper que hace, como administrador, lo que la app no puede hacer sin serlo.
 // Solo sabe hacer dos cosas: las operaciones de cuarentena de la lista cerrada (mover, restaurar, borrar),
 // cada una comprobada otra vez aquí con QuarantineRules.Validate antes de tocar nada, y pedir a Windows
-// un punto de restauración (con la descripción limpiada otra vez aquí).
+// un punto de restauración (con la descripción limpiada otra vez aquí), y leer el último uso preciso (solo lectura).
 // Lo arranca la app con UAC y le habla por una tubería con un nombre aleatorio; contesta una vez y se cierra.
 
 const int Ok = 0;
@@ -48,7 +50,14 @@ try
         (restorePointCreated, restorePointError) = await WindowsRestorePoint.CreateAsync(RestorePointRules.CleanDescription(description), timeout.Token);
     }
 
-    await PipeMessages.WriteResponseAsync(pipe, new ElevationResponse([.. results], restorePointCreated, restorePointError), timeout.Token);
+    // Último uso preciso: solo lectura (Prefetch y el BAM del usuario que lo pide, con su SID comprobado)
+    List<LastUseSignal>? lastUse = null;
+    if (request.LastUseSid is { } sid && BamReader.IsValidSid(sid))
+    {
+        lastUse = [.. PrefetchReader.Read(), .. BamReader.Read(sid)];
+    }
+
+    await PipeMessages.WriteResponseAsync(pipe, new ElevationResponse([.. results], restorePointCreated, restorePointError, lastUse), timeout.Token);
     return Ok;
 }
 catch (Exception exception) when (exception is IOException or OperationCanceledException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException or System.Text.Json.JsonException)
