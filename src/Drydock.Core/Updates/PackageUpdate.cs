@@ -15,7 +15,8 @@ public enum PackageMatchKind
 
 /// <summary>Qué paquete de WinGet es una app instalada, qué versión cree WinGet que tiene y cómo se instaló.</summary>
 /// <param name="Installer">El tipo de instalador y para quién: al volver a instalarla hay que usar el mismo, o sale otra app.</param>
-public sealed record PackageLink(string AppId, string PackageId, string? InstalledVersion, InstallerChoice? Installer = null);
+/// <param name="CatalogName">El catálogo de WinGet del que viene (<c>winget</c>, <c>msstore</c>…).</param>
+public sealed record PackageLink(string AppId, string PackageId, string? InstalledVersion, InstallerChoice? Installer = null, string? CatalogName = null);
 
 /// <summary>
 /// Qué instalador de un paquete hay que usar. Un paquete de WinGet puede tener varios (por ejemplo, 7-Zip tiene un .exe y un .msi):

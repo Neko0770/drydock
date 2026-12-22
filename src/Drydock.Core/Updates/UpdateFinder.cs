@@ -74,7 +74,8 @@ public static class UpdateFinder
                 pair.match.App!.Id,
                 pair.package.Id,
                 KnownVersion(pair.package.InstalledVersion),
-                pair.package.InstallerType is null && pair.package.InstalledScope is null ? null : new InstallerChoice(pair.package.InstallerType, pair.package.InstalledScope)))
+                pair.package.InstallerType is null && pair.package.InstalledScope is null ? null : new InstallerChoice(pair.package.InstallerType, pair.package.InstalledScope),
+                pair.package.CatalogName))
             .ToList();
     }
 
