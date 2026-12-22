@@ -155,7 +155,7 @@ Cambios sobre la propuesta (Claude, 2026-12-21):
 - El historial se guarda en `history.json` (con los puntos seguros dentro), como la cuarentena, y está en Ajustes.
 - El punto de restauración lo crea el helper elevado con `Checkpoint-Computer` (un UAC más antes del lote), solo para lotes de 2 apps o más: Windows tarda alrededor de un minuto y una sola app ya tiene su punto seguro (Angel, 2026-12-21: con una app tardaba 1 min y medio en desinstalar).
 
-### F5 — Último uso y extras (estado: hecha; falta el examen)
+### F5 — Último uso y extras (estado: hecha)
 Drydock sabe cuándo se usó cada app por última vez (aproximado, con su fuente), enseña las olvidadas, gestiona los programas que arrancan con Windows, exporta e importa la lista de apps y mantiene los accesos directos del escritorio al actualizar.
 
 | Paso | Título | Ejecutor | Estado | Criterio de aceptación |
@@ -170,7 +170,7 @@ Drydock sabe cuándo se usó cada app por última vez (aproximado, con su fuente
 | F5-08 | Acceso directo del escritorio: si al actualizar desaparece, volver a crearlo apuntando a la versión nueva | director | hecho | Prueba manual |
 | F5-09 | Interfaz: último uso en los detalles, filtro «Olvidadas», inicio de Windows, exportar e importar | director | hecho | Todo se puede usar con teclado y ratón |
 | F5-99 | Prueba manual de la fase | Angel | hecho | El último uso tiene sentido, se puede desactivar un programa de inicio y volver a activarlo, y la lista exportada se importa con `winget import` |
-| F5-EX | Examen de la fase 5 (repasa lo fallado en F4-EX) | Angel | pendiente | 80 % o más |
+| F5-EX | Examen de la fase 5 (repasa lo fallado en F4-EX) | Angel | hecho | Resultado en el baúl (8/12); lo fallado vuelve a salir en el examen de la F6 |
 
 Decisiones de Angel (2026-12-22):
 1. Último uso preciso: el usuario elige en Ajustes. Sin administrador (UserAssist, BAM si se puede, lo que apunta Drydock) o preciso con Prefetch, que pide un solo UAC por sesión.
@@ -181,7 +181,7 @@ Cambios sobre la propuesta (Claude):
 - El historial de acciones ya se hizo en la F4.
 - El acceso directo vuelve a crearse, pero Windows decide su posición en el escritorio (moverlo de forma fiable no es posible sin tocar cómo guarda el Explorador las posiciones).
 
-### UI-03 — Rediseño al estilo de los launchers (estado: hecho sin compilar)
+### UI-03 — Rediseño al estilo de los launchers (estado: hecho)
 Petición de Angel (2026-12-22), con capturas del launcher nuevo de Epic Games como referencia.
 
 | Paso | Título | Estado |
@@ -193,7 +193,7 @@ Petición de Angel (2026-12-22), con capturas del launcher nuevo de Epic Games c
 | UI-03e | Panel de acciones a la izquierda, plegable, con la velocidad de descarga (gráfica) y el espacio de los discos | hecho |
 | UI-03f | Barra de abajo: «Recientes» (historial) y «Descargas» (cola con su línea de progreso) | hecho |
 | UI-03g | Nuevas acciones: «Carpeta» (abrir en el Explorador) y «Web» (página de descarga: la de la Store, la que declara la app o una búsqueda) | hecho |
-| UI-99 | Compilar en Rider y probarlo en los dos temas | pendiente |
+| UI-99 | Compilar en Rider y probarlo en los dos temas | hecho |
 
 ### F6 — Distribución (estado: pendiente)
 - Instalador y versión portable con Velopack, publicados como release de GitHub al crear una etiqueta `vX.Y.Z`.
@@ -218,3 +218,4 @@ Cada fase termina con su prueba manual (`F<N>-99`) y su examen (`F<N>-EX`). Las 
 - 2026-12-21: Angel compila y prueba la F4 (F4-99): todo bien tras los arreglos F4-11 a F4-15 (desinstalar sin esperar al instalador, punto de restauración solo en lotes, reinstalar con el mismo instalador y sacar de la cuarentena al deshacer).
 - 2026-12-22: examen de la F4 (7/12). F5 implementada por Claude entera, sin compilar: último uso (UserAssist, BAM, Prefetch preciso con un UAC por sesión, lo que abre Drydock), olvidadas, gestor de inicio (solo activar y desactivar), exportar e importar la lista y acceso directo del escritorio tras actualizar.
 - 2026-12-22: Angel prueba la F5 (F5-99): todo bien. Rediseño UI-03 al estilo de los launchers (tarjetas, detalles, panel de acciones plegable, temas claro y oscuro, Recientes y Descargas abajo), sin compilar.
+- 2026-12-22: Angel compila y prueba el rediseño UI-03: todo bien. Examen de la F5 (8/12).
