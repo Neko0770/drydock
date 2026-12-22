@@ -29,6 +29,16 @@ Get the latest version from [Releases](https://github.com/Neko0770/drydock/relea
 
 The files are not code-signed yet, so Windows SmartScreen may warn you the first time ("More info" → "Run anyway").
 
+### Antivirus warnings
+
+Some antivirus programs (Norton, Avast…) may warn about or block Drydock. It is a new, unsigned app that does what
+uninstallers do: it removes programs, moves files to a quarantine, edits registry keys and asks for administrator rights.
+Those are false positives. If it happens to you:
+
+- Download Drydock only from this repository's [Releases](https://github.com/Neko0770/drydock/releases).
+- Report it to your antivirus as a false positive (Norton: [submit.norton.com](https://submit.norton.com)); this helps everyone.
+- If you trust it, add an exception in your antivirus for `%LocalAppData%\Neko0770.Drydock`. Only do this for files you downloaded from here.
+
 Drydock checks for new versions on start and every 12 hours. In Settings you choose whether it updates by itself;
 mandatory updates (for example, security fixes) always install, when you close Drydock. It never restarts on its own.
 
