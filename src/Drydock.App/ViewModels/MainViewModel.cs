@@ -68,8 +68,10 @@ public partial class MainViewModel : ViewModelBase, IAppItemActions
         TimeProvider time,
         IFolderOpener folderOpener,
         ILinkOpener linkOpener,
-        ActivityViewModel activity)
+        ActivityViewModel activity,
+        SelfUpdateViewModel selfUpdate)
     {
+        SelfUpdate = selfUpdate;
         _folderOpener = folderOpener;
         _linkOpener = linkOpener;
         Activity = activity;
@@ -148,6 +150,9 @@ public partial class MainViewModel : ViewModelBase, IAppItemActions
     public HistoryViewModel History { get; }
 
     public ExtrasViewModel Extras { get; }
+
+    /// <summary>Las actualizaciones del propio Drydock.</summary>
+    public SelfUpdateViewModel SelfUpdate { get; }
 
     /// <summary>Velocidad de descarga y discos (panel de la izquierda).</summary>
     public ActivityViewModel Activity { get; }
@@ -439,6 +444,7 @@ public partial class MainViewModel : ViewModelBase, IAppItemActions
 
         Updates.RefreshTexts();
         Activity.RefreshTexts();
+        SelfUpdate.RefreshTexts();
         foreach (var choice in ThemeChoices)
         {
             choice.RefreshText();
@@ -462,6 +468,7 @@ public partial class MainViewModel : ViewModelBase, IAppItemActions
             await Quarantine.StartAsync();
             await History.StartAsync();
             await Extras.StartAsync();
+            _ = SelfUpdate.StartAsync(); // En segundo plano: no hace esperar a nada
             await Updates.StartAsync(() => _allApps);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

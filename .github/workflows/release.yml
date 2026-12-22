@@ -1,0 +1,67 @@
+# Publica una versión de Drydock al subir una etiqueta vX.Y.Z (por ejemplo: git tag v0.1.0 && git push origin v0.1.0).
+# Crea con Velopack el instalador (Neko0770.Drydock-win-Setup.exe), la versión portable (Neko0770.Drydock-win-Portable.zip)
+# y los paquetes de actualización, y los sube a una release de GitHub. Solo x64 (decisión de Angel, F6).
+# El id del paquete NO es «Drydock»: Velopack instala en %LocalAppData%\<id> y al desinstalar borra esa carpeta,
+# y en %LocalAppData%\Drydock están los datos de Drydock (cuarentena, puntos seguros, ajustes). No se puede cambiar nunca.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write # Para crear la release y subir los archivos
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      VPK_VERSION: 1.2.161 # La misma versión que el paquete Velopack de Directory.Packages.props
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Versión (la de la etiqueta, sin la v)
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Compilar y pasar los tests
+        run: |
+          dotnet build -c Release -p:Version=${{ env.VERSION }}
+          dotnet test -c Release --no-build
+
+      # La app y el helper elevado, los dos autocontenidos (con .NET dentro) en la misma carpeta:
+      # así funcionan en un PC sin .NET instalado
+      - name: Publicar
+        run: |
+          dotnet publish src/Drydock.App/Drydock.App.csproj -c Release -r win-x64 --self-contained -p:Version=${{ env.VERSION }} -o publish
+          dotnet publish src/Drydock.Elevator/Drydock.Elevator.csproj -c Release -r win-x64 --self-contained -p:Version=${{ env.VERSION }} -o publish
+
+      # Notas de la versión: docs/releases/X.Y.Z.md si existe. Para que una versión sea obligatoria,
+      # sus notas llevan la marca <!-- drydock:obligatoria --> (SelfUpdateRules en Core)
+      - name: Notas de la versión
+        shell: pwsh
+        run: |
+          $notes = "docs/releases/${{ env.VERSION }}.md"
+          if (-not (Test-Path $notes)) {
+            "Drydock ${{ env.VERSION }}. Los cambios están en el plan del proyecto (docs/PLAN.md)." | Out-File -FilePath release-notes.md -Encoding utf8
+          } else {
+            Copy-Item $notes release-notes.md
+          }
+
+      - name: Instalar vpk
+        run: dotnet tool install -g vpk --version ${{ env.VPK_VERSION }}
+
+      # La versión anterior sirve para crear la actualización pequeña (delta). En la primera release no hay: no pasa nada
+      - name: Bajar la versión anterior
+        continue-on-error: true
+        run: vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Crear la release con Velopack
+        run: |
+          vpk pack --packId Neko0770.Drydock --packVersion ${{ env.VERSION }} --packDir publish --mainExe Drydock.App.exe --packTitle Drydock --packAuthors Neko0770 --icon src/Drydock.App/Assets/drydock.ico --releaseNotes release-notes.md
+          vpk upload github --repoUrl https://github.com/${{ github.repository }} --publish --releaseName "Drydock ${{ env.VERSION }}" --tag ${{ github.ref_name }} --token ${{ secrets.GITHUB_TOKEN }}

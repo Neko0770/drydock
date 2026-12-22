@@ -35,6 +35,12 @@ public sealed record AppSettings
 
     /// <summary>El panel de acciones de la izquierda está plegado.</summary>
     public bool SidePanelCollapsed { get; init; }
+
+    /// <summary>
+    /// Drydock se actualiza solo (se descarga en segundo plano y se instala al cerrar). Si no, avisa y el usuario elige.
+    /// Las actualizaciones obligatorias se instalan siempre (decisión de Angel, F6). No por defecto.
+    /// </summary>
+    public bool AutoUpdateDrydock { get; init; }
 }
 
 /// <summary>Tema de la ventana: el de Windows, claro (con los colores del pato) u oscuro.</summary>

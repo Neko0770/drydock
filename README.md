@@ -18,6 +18,16 @@ Drydock is a desktop app for Windows 10/11 that finds every app installed on you
 - English, Spanish and Catalan.
 - Everything stays on your PC: no telemetry.
 
+## Download
+
+Get the latest version from [Releases](https://github.com/Neko0770/drydock/releases) (Windows 10/11, x64):
+
+- `Neko0770.Drydock-win-Setup.exe` installs Drydock for your user (no admin needed) and keeps it up to date.
+- `Neko0770.Drydock-win-Portable.zip` runs without installing; it can also update itself.
+
+Drydock checks for new versions on start and every 12 hours. You choose in Settings whether it updates by itself;
+mandatory updates (for example, security fixes) always install, when you close Drydock.
+
 ## Building from source
 
 Requirements: Windows 10/11 and the [.NET 11 SDK](https://dotnet.microsoft.com/download).

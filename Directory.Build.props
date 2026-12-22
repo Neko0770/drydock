@@ -5,6 +5,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Authors>Neko0770</Authors>
     <Product>Drydock</Product>
+    <!-- Versión de desarrollo; al publicar, el workflow de release la cambia por la de la etiqueta (vX.Y.Z) -->
+    <Version>0.1.0</Version>
     <RepositoryUrl>https://github.com/Neko0770/drydock</RepositoryUrl>
   </PropertyGroup>
 </Project>

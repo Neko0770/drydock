@@ -94,7 +94,11 @@ public partial class App : Application
         splash.Close();
 
         // Al cerrar la app se liberan los servicios (y se para la búsqueda periódica)
-        desktop.Exit += (_, _) => services.Dispose();
+        desktop.Exit += (_, _) =>
+        {
+            viewModel.SelfUpdate.ApplyPendingOnExit(); // Si hay una versión nueva descargada, se instala ahora
+            services.Dispose();
+        };
     }
 
     /// <summary>

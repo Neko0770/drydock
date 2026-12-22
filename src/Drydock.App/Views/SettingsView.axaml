@@ -44,6 +44,22 @@
                 </StackPanel>
             </Border>
 
+            <!-- Actualizaciones del propio Drydock (F6) -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Classes="caption" Text="{Binding SelfUpdate.VersionText}" VerticalAlignment="Center" />
+                        <TextBlock Classes="section" Text="{Binding Loc.SelfUpdateTitle}" />
+                    </DockPanel>
+                    <ToggleSwitch Content="{Binding Loc.SelfUpdateAuto}" IsChecked="{Binding SelfUpdate.AutoUpdate}" IsEnabled="{Binding SelfUpdate.IsInstalled}" />
+                    <TextBlock Classes="caption" Text="{Binding Loc.SelfUpdateAutoHelp}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button Classes="soft" Content="{Binding Loc.SelfUpdateCheck}" Command="{Binding SelfUpdate.CheckNowCommand}" />
+                        <TextBlock Classes="caption" Text="{Binding SelfUpdate.StatusText}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="460" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <Border Classes="card">
                 <StackPanel Spacing="12">
                     <TextBlock Classes="section" Text="{Binding Loc.SettingsUpdates}" />

@@ -11,6 +11,7 @@ using Drydock.Core.Notifications;
 using Drydock.Core.Quarantine;
 using Drydock.Core.PackageList;
 using Drydock.Core.SafePoints;
+using Drydock.Core.SelfUpdate;
 using Drydock.Core.Startup;
 using Drydock.Core.Shortcuts;
 using Drydock.Core.Settings;
@@ -30,6 +31,7 @@ using Drydock.Windows.Leftovers;
 using Drydock.Windows.Notifications;
 using Drydock.Windows.Quarantine;
 using Drydock.Windows.SafePoints;
+using Drydock.Windows.SelfUpdate;
 using Drydock.Windows.Shortcuts;
 using Drydock.Windows.Startup;
 using Drydock.Windows.WinGet;
@@ -62,6 +64,7 @@ internal static class AppServices
         services.AddSingleton<IFolderSizeCalculator, FolderSizeCalculator>();
         services.AddSingleton<ILinkOpener, ShellLinkOpener>();
         services.AddSingleton<IFolderOpener, ExplorerFolderOpener>();
+        services.AddSingleton<ISelfUpdater, VelopackSelfUpdater>();
         services.AddSingleton<IAppIconProvider, AppIconProvider>();
 
         // Base de datos local: se abre (y se pone al día) una vez al arrancar
@@ -124,6 +127,7 @@ internal static class AppServices
         services.AddSingleton<HistoryViewModel>();
         services.AddSingleton<ExtrasViewModel>();
         services.AddSingleton<ActivityViewModel>();
+        services.AddSingleton<SelfUpdateViewModel>();
         services.AddTransient<MainViewModel>();
 
         return services.BuildServiceProvider();

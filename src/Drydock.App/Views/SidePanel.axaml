@@ -22,6 +22,24 @@
                 </Button>
             </Grid>
 
+            <!-- Versión nueva de Drydock: «Actualizar y reiniciar» (si se elige) o «Reiniciar ahora» (ya descargada) -->
+            <Border DockPanel.Dock="Top" Classes="notice" Margin="12,0,12,12" IsVisible="{Binding SelfUpdate.HasNotice}">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Image Source="/Assets/logo.png" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality" ToolTip.Tip="{Binding SelfUpdate.NoticeText}" />
+                        <TextBlock Text="{Binding SelfUpdate.NoticeText}" TextWrapping="Wrap" FontSize="12" MaxWidth="200" VerticalAlignment="Center" IsVisible="{Binding IsSidePanelOpen}" />
+                    </StackPanel>
+                    <!-- No se reinicia con la cola en marcha: se cortaría una actualización -->
+                    <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding SelfUpdate.InstallNowCommand}"
+                            IsEnabled="{Binding !Updates.HasPendingItems}" IsVisible="{Binding IsSidePanelOpen}" ToolTip.Tip="{Binding Loc.SelfUpdateWaitQueue}">
+                        <Panel>
+                            <TextBlock Text="{Binding Loc.SelfUpdateInstallNow}" IsVisible="{Binding SelfUpdate.IsWaitingForUser}" />
+                            <TextBlock Text="{Binding Loc.SelfUpdateRestartNow}" IsVisible="{Binding SelfUpdate.IsReadyOnExit}" />
+                        </Panel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
             <!-- Sin WinGet: aviso y enlace para instalarlo -->
             <Border DockPanel.Dock="Bottom" Classes="notice" Margin="12,0,12,14" IsVisible="{Binding Updates.IsWinGetMissing}">
                 <StackPanel Spacing="8">

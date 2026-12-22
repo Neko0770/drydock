@@ -836,4 +836,55 @@ The official uninstaller of each one will open, one after another.</value>
   <data name="LibraryTitle" xml:space="preserve">
     <value>Library</value>
   </data>
+  <data name="SelfUpdateTitle" xml:space="preserve">
+    <value>Drydock updates</value>
+  </data>
+  <data name="SelfUpdateVersionFormat" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="SelfUpdateDevVersion" xml:space="preserve">
+    <value>Development version</value>
+  </data>
+  <data name="SelfUpdateDevHelp" xml:space="preserve">
+    <value>Updates only work in the installed or portable version (not when running from the code).</value>
+  </data>
+  <data name="SelfUpdateAuto" xml:space="preserve">
+    <value>Update Drydock automatically</value>
+  </data>
+  <data name="SelfUpdateAutoHelp" xml:space="preserve">
+    <value>The new version downloads by itself and installs when you close Drydock. If it's off, Drydock tells you and you choose. (Mandatory updates, for example a security fix, always install.)</value>
+  </data>
+  <data name="SelfUpdateCheck" xml:space="preserve">
+    <value>Check for a new version</value>
+  </data>
+  <data name="SelfUpdateChecking" xml:space="preserve">
+    <value>Checking for a new version of Drydock…</value>
+  </data>
+  <data name="SelfUpdateUpToDate" xml:space="preserve">
+    <value>Drydock is up to date.</value>
+  </data>
+  <data name="SelfUpdateAvailableFormat" xml:space="preserve">
+    <value>Drydock {0} is available.</value>
+  </data>
+  <data name="SelfUpdateReadyFormat" xml:space="preserve">
+    <value>Drydock {0} will install when you close Drydock.</value>
+  </data>
+  <data name="SelfUpdateMandatoryFormat" xml:space="preserve">
+    <value>Drydock {0} is a mandatory update: it will install when you close Drydock.</value>
+  </data>
+  <data name="SelfUpdateDownloadingFormat" xml:space="preserve">
+    <value>Downloading Drydock {0}… {1} %</value>
+  </data>
+  <data name="SelfUpdateFailedFormat" xml:space="preserve">
+    <value>Couldn't check or download the new version: {0}</value>
+  </data>
+  <data name="SelfUpdateInstallNow" xml:space="preserve">
+    <value>Update and restart</value>
+  </data>
+  <data name="SelfUpdateRestartNow" xml:space="preserve">
+    <value>Restart now</value>
+  </data>
+  <data name="SelfUpdateWaitQueue" xml:space="preserve">
+    <value>Wait for the update queue to finish before restarting.</value>
+  </data>
 </root>

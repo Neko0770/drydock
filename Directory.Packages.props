@@ -22,6 +22,8 @@
     <!-- WinGet: API COM y C#/WinRT para generar sus clases en C# -->
     <PackageVersion Include="Microsoft.WindowsPackageManager.ComInterop" Version="1.29.280" />
     <PackageVersion Include="Microsoft.Windows.CsWinRT" Version="2.3.1" />
+    <!-- Instalador, versión portable y actualizaciones de Drydock (la misma versión que la herramienta vpk del workflow de release) -->
+    <PackageVersion Include="Velopack" Version="1.2.161" />
     <!-- Tests -->
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />

@@ -287,6 +287,23 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(DetailsInfo),
         nameof(NoApps),
         nameof(LibraryTitle),
+        nameof(SelfUpdateTitle),
+        nameof(SelfUpdateVersionFormat),
+        nameof(SelfUpdateDevVersion),
+        nameof(SelfUpdateDevHelp),
+        nameof(SelfUpdateAuto),
+        nameof(SelfUpdateAutoHelp),
+        nameof(SelfUpdateCheck),
+        nameof(SelfUpdateChecking),
+        nameof(SelfUpdateUpToDate),
+        nameof(SelfUpdateAvailableFormat),
+        nameof(SelfUpdateReadyFormat),
+        nameof(SelfUpdateMandatoryFormat),
+        nameof(SelfUpdateDownloadingFormat),
+        nameof(SelfUpdateFailedFormat),
+        nameof(SelfUpdateInstallNow),
+        nameof(SelfUpdateRestartNow),
+        nameof(SelfUpdateWaitQueue),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -1132,4 +1149,55 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>Biblioteca</summary>
     public string LibraryTitle => Get(nameof(LibraryTitle));
+
+    /// <summary>Actualizaciones de Drydock</summary>
+    public string SelfUpdateTitle => Get(nameof(SelfUpdateTitle));
+
+    /// <summary>Versión {0}</summary>
+    public string SelfUpdateVersionFormat => Get(nameof(SelfUpdateVersionFormat));
+
+    /// <summary>Versión de desarrollo</summary>
+    public string SelfUpdateDevVersion => Get(nameof(SelfUpdateDevVersion));
+
+    /// <summary>Las actualizaciones solo funcionan en la versión instalada o en la portable (no al ejecutarlo desde el código).</summary>
+    public string SelfUpdateDevHelp => Get(nameof(SelfUpdateDevHelp));
+
+    /// <summary>Actualizar Drydock automáticamente</summary>
+    public string SelfUpdateAuto => Get(nameof(SelfUpdateAuto));
+
+    /// <summary>La versión nueva se descarga sola y se instala al cerrar Drydock. Si está desactivado, Drydock avisa y tú eliges. (Las actualizaciones obligatorias, por ejemplo un arreglo de seguridad, se instalan siempre).</summary>
+    public string SelfUpdateAutoHelp => Get(nameof(SelfUpdateAutoHelp));
+
+    /// <summary>Buscar versión nueva</summary>
+    public string SelfUpdateCheck => Get(nameof(SelfUpdateCheck));
+
+    /// <summary>Buscando una versión nueva de Drydock…</summary>
+    public string SelfUpdateChecking => Get(nameof(SelfUpdateChecking));
+
+    /// <summary>Drydock está al día.</summary>
+    public string SelfUpdateUpToDate => Get(nameof(SelfUpdateUpToDate));
+
+    /// <summary>Drydock {0} está disponible.</summary>
+    public string SelfUpdateAvailableFormat => Get(nameof(SelfUpdateAvailableFormat));
+
+    /// <summary>Drydock {0} se instalará al cerrar Drydock.</summary>
+    public string SelfUpdateReadyFormat => Get(nameof(SelfUpdateReadyFormat));
+
+    /// <summary>Drydock {0} es una actualización obligatoria: se instalará al cerrar Drydock.</summary>
+    public string SelfUpdateMandatoryFormat => Get(nameof(SelfUpdateMandatoryFormat));
+
+    /// <summary>Descargando Drydock {0}… {1} %</summary>
+    public string SelfUpdateDownloadingFormat => Get(nameof(SelfUpdateDownloadingFormat));
+
+    /// <summary>No se pudo buscar o descargar la versión nueva: {0}</summary>
+    public string SelfUpdateFailedFormat => Get(nameof(SelfUpdateFailedFormat));
+
+    /// <summary>Actualizar y reiniciar</summary>
+    public string SelfUpdateInstallNow => Get(nameof(SelfUpdateInstallNow));
+
+    /// <summary>Reiniciar ahora</summary>
+    public string SelfUpdateRestartNow => Get(nameof(SelfUpdateRestartNow));
+
+    /// <summary>Espera a que termine la cola de actualizaciones para reiniciar.</summary>
+    public string SelfUpdateWaitQueue => Get(nameof(SelfUpdateWaitQueue));
 }

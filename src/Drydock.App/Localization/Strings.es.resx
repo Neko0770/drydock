@@ -836,4 +836,55 @@ Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
   <data name="LibraryTitle" xml:space="preserve">
     <value>Biblioteca</value>
   </data>
+  <data name="SelfUpdateTitle" xml:space="preserve">
+    <value>Actualizaciones de Drydock</value>
+  </data>
+  <data name="SelfUpdateVersionFormat" xml:space="preserve">
+    <value>Versión {0}</value>
+  </data>
+  <data name="SelfUpdateDevVersion" xml:space="preserve">
+    <value>Versión de desarrollo</value>
+  </data>
+  <data name="SelfUpdateDevHelp" xml:space="preserve">
+    <value>Las actualizaciones solo funcionan en la versión instalada o en la portable (no al ejecutarlo desde el código).</value>
+  </data>
+  <data name="SelfUpdateAuto" xml:space="preserve">
+    <value>Actualizar Drydock automáticamente</value>
+  </data>
+  <data name="SelfUpdateAutoHelp" xml:space="preserve">
+    <value>La versión nueva se descarga sola y se instala al cerrar Drydock. Si está desactivado, Drydock avisa y tú eliges. (Las actualizaciones obligatorias, por ejemplo un arreglo de seguridad, se instalan siempre).</value>
+  </data>
+  <data name="SelfUpdateCheck" xml:space="preserve">
+    <value>Buscar versión nueva</value>
+  </data>
+  <data name="SelfUpdateChecking" xml:space="preserve">
+    <value>Buscando una versión nueva de Drydock…</value>
+  </data>
+  <data name="SelfUpdateUpToDate" xml:space="preserve">
+    <value>Drydock está al día.</value>
+  </data>
+  <data name="SelfUpdateAvailableFormat" xml:space="preserve">
+    <value>Drydock {0} está disponible.</value>
+  </data>
+  <data name="SelfUpdateReadyFormat" xml:space="preserve">
+    <value>Drydock {0} se instalará al cerrar Drydock.</value>
+  </data>
+  <data name="SelfUpdateMandatoryFormat" xml:space="preserve">
+    <value>Drydock {0} es una actualización obligatoria: se instalará al cerrar Drydock.</value>
+  </data>
+  <data name="SelfUpdateDownloadingFormat" xml:space="preserve">
+    <value>Descargando Drydock {0}… {1} %</value>
+  </data>
+  <data name="SelfUpdateFailedFormat" xml:space="preserve">
+    <value>No se pudo buscar o descargar la versión nueva: {0}</value>
+  </data>
+  <data name="SelfUpdateInstallNow" xml:space="preserve">
+    <value>Actualizar y reiniciar</value>
+  </data>
+  <data name="SelfUpdateRestartNow" xml:space="preserve">
+    <value>Reiniciar ahora</value>
+  </data>
+  <data name="SelfUpdateWaitQueue" xml:space="preserve">
+    <value>Espera a que termine la cola de actualizaciones para reiniciar.</value>
+  </data>
 </root>

@@ -195,9 +195,28 @@ Petición de Angel (2026-12-22), con capturas del launcher nuevo de Epic Games c
 | UI-03g | Nuevas acciones: «Carpeta» (abrir en el Explorador) y «Web» (página de descarga: la de la Store, la que declara la app o una búsqueda) | hecho |
 | UI-99 | Compilar en Rider y probarlo en los dos temas | hecho |
 
-### F6 — Distribución (estado: pendiente)
-- Instalador y versión portable con Velopack, publicados como release de GitHub al crear una etiqueta `vX.Y.Z`.
-- Autoactualización desde las releases.
+### F6 — Distribución (estado: implementada; falta compilar y la primera release)
+Drydock se instala, se usa sin instalar y se actualiza solo desde las releases de GitHub. Cómo publicar: `docs/RELEASES.md`.
+
+| Paso | Título | Ejecutor | Estado | Criterio de aceptación |
+|------|--------|----------|--------|------------------------|
+| F6-01 | Reglas en Core: qué hacer con una versión nueva (automática, obligatoria o preguntar) y la marca de obligatoria en las notas | director | hecho | Tests |
+| F6-02 | Velopack (**dependencia nueva**) en `Drydock.Windows` (`VelopackSelfUpdater`, releases de GitHub) y `VelopackApp` al empezar `Main` | director | hecho (sin compilar) | Compila |
+| F6-03 | Interfaz: versión y «Actualizar Drydock automáticamente» en Ajustes; aviso en el panel con «Actualizar y reiniciar» o «Reiniciar ahora» (no con la cola en marcha); instalar al cerrar | director | hecho (sin compilar) | Prueba manual |
+| F6-04 | Workflow `release.yml`: al subir una etiqueta `vX.Y.Z`, tests, publicar app y helper autocontenidos (x64) y crear la release con instalador, portable y paquetes de actualización | director | hecho (sin probar) | La release aparece en GitHub con sus archivos |
+| F6-05 | Primera release: `git tag v0.1.0` y `git push origin v0.1.0` | Angel | pendiente | Release 0.1.0 en GitHub |
+| F6-99 | Prueba manual: instalar con el Setup, abrir la portable, publicar una 0.1.1 de prueba y ver que se actualiza (automático y preguntando) | Angel | pendiente | Las dos versiones se actualizan y la cuarentena sigue ahí |
+| F6-EX | Examen de la fase 6 (repasa lo fallado en F5-EX) | Angel | pendiente | 80 % o más |
+
+Decisiones de Angel (2026-12-22):
+1. Instalador y versión portable.
+2. «Actualizar automáticamente» lo marca el usuario: marcado, se actualiza solo; si no, avisa y elige. Las obligatorias se instalan siempre.
+3. Solo x64 de momento.
+
+Cambios sobre la propuesta (Claude):
+- Las versiones nuevas se instalan al cerrar Drydock, nunca reiniciándolo solo (podría cortar una desinstalación o la cola).
+- El id del paquete es `Neko0770.Drydock` y no `Drydock`: Velopack borra su carpeta al desinstalar y en `%LocalAppData%\Drydock` están la cuarentena y los puntos seguros.
+- Conocido: instalado por usuario, el helper elevado está en una carpeta que el usuario puede modificar (`%LocalAppData%`). Un programa malicioso que ya corriera como el usuario podría cambiarlo; el UAC enseña qué se ejecuta. Se puede mejorar más adelante (firma de código o comprobar el hash del helper antes de lanzarlo).
 - Más adelante: publicar en WinGet, firma de código y Native AOT.
 
 Cada fase termina con su prueba manual (`F<N>-99`) y su examen (`F<N>-EX`). Las fases grandes (F2, F3 y F4) tienen además un examen a mitad. Los pasos de cada fase se detallan al empezarla.
@@ -219,3 +238,4 @@ Cada fase termina con su prueba manual (`F<N>-99`) y su examen (`F<N>-EX`). Las 
 - 2026-12-22: examen de la F4 (7/12). F5 implementada por Claude entera, sin compilar: último uso (UserAssist, BAM, Prefetch preciso con un UAC por sesión, lo que abre Drydock), olvidadas, gestor de inicio (solo activar y desactivar), exportar e importar la lista y acceso directo del escritorio tras actualizar.
 - 2026-12-22: Angel prueba la F5 (F5-99): todo bien. Rediseño UI-03 al estilo de los launchers (tarjetas, detalles, panel de acciones plegable, temas claro y oscuro, Recientes y Descargas abajo), sin compilar.
 - 2026-12-22: Angel compila y prueba el rediseño UI-03: todo bien. Examen de la F5 (8/12).
+- 2026-12-22: F6 implementada por Claude, sin compilar: actualizaciones de Drydock con Velopack (automáticas si se marca, obligatorias siempre, instalación al cerrar) y workflow de release con instalador y portable para x64.

@@ -836,4 +836,55 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
   <data name="LibraryTitle" xml:space="preserve">
     <value>Biblioteca</value>
   </data>
+  <data name="SelfUpdateTitle" xml:space="preserve">
+    <value>Actualitzacions de Drydock</value>
+  </data>
+  <data name="SelfUpdateVersionFormat" xml:space="preserve">
+    <value>Versió {0}</value>
+  </data>
+  <data name="SelfUpdateDevVersion" xml:space="preserve">
+    <value>Versió de desenvolupament</value>
+  </data>
+  <data name="SelfUpdateDevHelp" xml:space="preserve">
+    <value>Les actualitzacions només funcionen a la versió instal·lada o a la portable (no en executar-lo des del codi).</value>
+  </data>
+  <data name="SelfUpdateAuto" xml:space="preserve">
+    <value>Actualitza Drydock automàticament</value>
+  </data>
+  <data name="SelfUpdateAutoHelp" xml:space="preserve">
+    <value>La versió nova es baixa sola i s'instal·la en tancar Drydock. Si està desactivat, Drydock avisa i tu tries. (Les actualitzacions obligatòries, per exemple un arranjament de seguretat, s'instal·len sempre).</value>
+  </data>
+  <data name="SelfUpdateCheck" xml:space="preserve">
+    <value>Cerca una versió nova</value>
+  </data>
+  <data name="SelfUpdateChecking" xml:space="preserve">
+    <value>Cercant una versió nova de Drydock…</value>
+  </data>
+  <data name="SelfUpdateUpToDate" xml:space="preserve">
+    <value>Drydock està al dia.</value>
+  </data>
+  <data name="SelfUpdateAvailableFormat" xml:space="preserve">
+    <value>Drydock {0} està disponible.</value>
+  </data>
+  <data name="SelfUpdateReadyFormat" xml:space="preserve">
+    <value>Drydock {0} s'instal·larà en tancar Drydock.</value>
+  </data>
+  <data name="SelfUpdateMandatoryFormat" xml:space="preserve">
+    <value>Drydock {0} és una actualització obligatòria: s'instal·larà en tancar Drydock.</value>
+  </data>
+  <data name="SelfUpdateDownloadingFormat" xml:space="preserve">
+    <value>Baixant Drydock {0}… {1} %</value>
+  </data>
+  <data name="SelfUpdateFailedFormat" xml:space="preserve">
+    <value>No s'ha pogut cercar o baixar la versió nova: {0}</value>
+  </data>
+  <data name="SelfUpdateInstallNow" xml:space="preserve">
+    <value>Actualitza i reinicia</value>
+  </data>
+  <data name="SelfUpdateRestartNow" xml:space="preserve">
+    <value>Reinicia ara</value>
+  </data>
+  <data name="SelfUpdateWaitQueue" xml:space="preserve">
+    <value>Espera que acabi la cua d'actualitzacions per reiniciar.</value>
+  </data>
 </root>
