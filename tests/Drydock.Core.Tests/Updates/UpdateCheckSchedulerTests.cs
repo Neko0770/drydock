@@ -28,6 +28,7 @@ public class UpdateCheckSchedulerTests
             return Task.CompletedTask;
         });
         await WaitUntilAsync(() => Volatile.Read(ref checks) == 1);
+        await WaitUntilAsync(() => clock.PendingTimers > 0); // Si no, el reloj avanza antes de que empiece la espera
 
         clock.Advance(TimeSpan.FromHours(5));
         await Task.Delay(50);
@@ -50,6 +51,7 @@ public class UpdateCheckSchedulerTests
             throw new InvalidOperationException("sin red");
         });
         await WaitUntilAsync(() => Volatile.Read(ref checks) == 1);
+        await WaitUntilAsync(() => clock.PendingTimers > 0);
 
         clock.Advance(TimeSpan.FromHours(1));
         await WaitUntilAsync(() => Volatile.Read(ref checks) == 2);

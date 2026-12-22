@@ -22,6 +22,18 @@ internal sealed class ManualTimeProvider : TimeProvider
         return timer;
     }
 
+    /// <summary>Cuántos temporizadores están esperando (para no adelantar el reloj antes de que el código lo haya puesto).</summary>
+    public int PendingTimers
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _timers.Count;
+            }
+        }
+    }
+
     public void Advance(TimeSpan time)
     {
         List<ManualTimer> due;
