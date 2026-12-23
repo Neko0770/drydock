@@ -30,6 +30,9 @@ public static class UpdateCaution
         "PostgreSQL.", "Oracle.MySQL", "MariaDB.", "MongoDB.Server", "Microsoft.SQLServer", "PHP.PHP", "Erlang.", "JuliaComputing.",
     ];
 
+    // Los que marcan su rama solo con el primer número: en PostgreSQL (desde la 10) 16.4 → 16.6 es un arreglo, no otra rama
+    private static readonly string[] MajorOnlyBranchPrefixes = ["PostgreSQL."];
+
     public static UpdateCautionKind Assess(PackageUpdate update)
     {
         ArgumentNullException.ThrowIfNull(update);
@@ -44,7 +47,8 @@ public static class UpdateCaution
         }
 
         var isRuntime = RuntimePrefixes.Any(prefix => update.PackageId.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
-        return isRuntime && installed.Length > 1 && available.Length > 1 && installed[1] != available[1]
+        var branchIsMajorOnly = MajorOnlyBranchPrefixes.Any(prefix => update.PackageId.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+        return isRuntime && !branchIsMajorOnly && installed.Length > 1 && available.Length > 1 && installed[1] != available[1]
             ? UpdateCautionKind.RuntimeBranch
             : UpdateCautionKind.None;
     }

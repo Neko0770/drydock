@@ -195,7 +195,7 @@ Petición de Angel (2026-12-22), con capturas del launcher nuevo de Epic Games c
 | UI-03g | Nuevas acciones: «Carpeta» (abrir en el Explorador) y «Web» (página de descarga: la de la Store, la que declara la app o una búsqueda) | hecho |
 | UI-99 | Compilar en Rider y probarlo en los dos temas | hecho |
 
-### F6 — Distribución (estado: hecha; falta el examen)
+### F6 — Distribución (estado: hecha)
 Drydock se instala, se usa sin instalar y se actualiza solo desde las releases de GitHub. Cómo publicar: `docs/RELEASES.md`.
 
 | Paso | Título | Ejecutor | Estado | Criterio de aceptación |
@@ -209,7 +209,7 @@ Drydock se instala, se usa sin instalar y se actualiza solo desde las releases d
 | F6-08 | Activar en GitHub el aviso privado de vulnerabilidades, el grafo de dependencias y las alertas de Dependabot; confirmar de dónde sale el pato (ChatGPT) | Claude y Angel | hecho | Hecho |
 | F6-05 | Primera release: `git tag v0.1.0` y `git push origin v0.1.0` | Angel | hecho | Release 0.1.0 en GitHub |
 | F6-99 | Prueba manual: instalar con el Setup, abrir la portable, publicar una 0.1.1 de prueba y ver que se actualiza (automático y preguntando) | Angel | hecho | Las dos versiones se actualizan y la cuarentena sigue ahí |
-| F6-EX | Examen de la fase 6 (repasa lo fallado en F5-EX) | Angel | pendiente | 80 % o más |
+| F6-EX | Examen de la fase 6 (repasa lo fallado en F5-EX) | Angel | hecho | Resultado en el baúl (10/12, aprobado) |
 
 Decisiones de Angel (2026-12-22):
 1. Instalador y versión portable.
@@ -245,3 +245,4 @@ Cada fase termina con su prueba manual (`F<N>-99`) y su examen (`F<N>-EX`). Las 
 - 2026-12-22: F6-06 y F6-07: versión visible, tutorial, Novedades, comentarios, instancia única, crash.log y documentos legales (PRIVACY, SECURITY, THIRD-PARTY-NOTICES). Sin compilar.
 - 2026-12-22: primera release, Drydock 0.1.0, publicada en GitHub con el workflow: todo bien.
 - 2026-12-23: 0.1.1 publicada y Drydock se actualiza solo desde la 0.1.0 (F6-99). La búsqueda de actualizaciones fallaba con 0x800703FA: era el servidor de WinGet en mal estado (se arregla reiniciando el PC), no Drydock. La 0.1.2 enseña el motivo completo y explica cómo arreglarlo. Aviso de antivirus en el README.
+- 2026-12-23: 0.1.3 (actualizar marcadas, precaución con saltos grandes, abrir desde el menú Inicio, retoques). El CI falló en un test de PostgreSQL (16.4 → 16.6 se tomaba por cambio de rama): arreglado. Examen de la F6: 10/12, aprobado. Fin del plan inicial.

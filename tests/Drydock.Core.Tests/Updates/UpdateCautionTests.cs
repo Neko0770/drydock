@@ -19,6 +19,8 @@ public class UpdateCautionTests
     [InlineData("Python.Python.3.13", "3.13.3", "3.13.5", UpdateCautionKind.None)]
     [InlineData("Python.Python.3", "3.12.8", "3.13.1", UpdateCautionKind.RuntimeBranch)]
     [InlineData("PostgreSQL.PostgreSQL.16", "16.4", "16.6", UpdateCautionKind.None)]
+    [InlineData("PostgreSQL.PostgreSQL", "16.6", "17.2", UpdateCautionKind.MajorVersion)]
+    [InlineData("Oracle.MySQL", "8.0.40", "8.4.3", UpdateCautionKind.RuntimeBranch)]
     [InlineData("EclipseAdoptium.Temurin.21.JDK", "21.0.4.7", "21.0.5.11", UpdateCautionKind.None)]
     [InlineData("Oracle.JavaRuntimeEnvironment", "8.0.4310.10", "8.0.4510.10", UpdateCautionKind.None)]
     [InlineData("OpenJS.NodeJS", "20.11.0", "22.1.0", UpdateCautionKind.MajorVersion)]
