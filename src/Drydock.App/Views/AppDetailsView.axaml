@@ -38,7 +38,7 @@
 
             <!-- Acciones -->
             <WrapPanel ItemSpacing="10" LineSpacing="10">
-                <Button Classes="primary large" Command="{Binding SelectedApp.LaunchCommand}" IsEnabled="{Binding SelectedApp.CanLaunch}">
+                <Button Classes="primary large" Command="{Binding SelectedApp.LaunchCommand}" IsVisible="{Binding SelectedApp.CanLaunch}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <PathIcon Data="{StaticResource IconPlay}" />
                         <TextBlock Text="{Binding Loc.Open}" />
@@ -50,7 +50,7 @@
                         <TextBlock Text="{Binding SelectedApp.UpdateButtonText}" />
                     </StackPanel>
                 </Button>
-                <Button Classes="soft" Command="{Binding SelectedApp.OpenFolderCommand}" IsEnabled="{Binding SelectedApp.HasFolder}" ToolTip.Tip="{Binding Loc.OpenFolderTip}">
+                <Button Classes="soft" Command="{Binding SelectedApp.OpenFolderCommand}" IsVisible="{Binding SelectedApp.HasFolder}" ToolTip.Tip="{Binding Loc.OpenFolderTip}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <PathIcon Data="{StaticResource IconFolder}" />
                         <TextBlock Text="{Binding Loc.OpenFolder}" />
@@ -102,11 +102,17 @@
                 </UniformGrid>
             </Border>
 
-            <!-- Versión nueva -->
+            <!-- Versión nueva (y si conviene mirarla antes: no entra en «Actualizar todo») -->
             <Border Classes="card" IsVisible="{Binding SelectedApp.HasUpdate}">
                 <StackPanel Spacing="6">
                     <TextBlock Classes="label" Text="{Binding Loc.DetailsNewVersion}" />
                     <TextBlock Text="{Binding SelectedApp.UpdateText}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <Border Classes="notice" IsVisible="{Binding SelectedApp.HasCaution}" Margin="0,4,0,0">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding Loc.CautionTitle}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding SelectedApp.CautionText}" TextWrapping="Wrap" FontSize="12" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </Border>
 

@@ -915,7 +915,7 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
     <value>Accions</value>
   </data>
   <data name="TutorialActionsText" xml:space="preserve">
-    <value>Actualitzar-ho tot, desinstal·lar les marcades, cercar actualitzacions, configuració i comentaris. La fletxa de dalt plega aquest tauler.</value>
+    <value>Actualitzar-ho tot (o només les marcades, si en marques alguna amb actualització), desinstal·lar les marcades, cercar actualitzacions i enviar comentaris. Els salts de versió grans queden fora d'«Actualitza-ho tot» per precaució. La fletxa de dalt plega aquest tauler.</value>
   </data>
   <data name="TutorialActivityTitle" xml:space="preserve">
     <value>Baixades i discos</value>
@@ -933,7 +933,7 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
     <value>Configuració</value>
   </data>
   <data name="TutorialSettingsText" xml:space="preserve">
-    <value>Idioma, tema, mode simulació (mostra el que trauria sense tocar res), quarantena, inici de Windows, actualitzacions de Drydock i aquest recorregut un altre cop.</value>
+    <value>L'engranatge de dalt a la dreta obre la configuració: idioma, tema, mode simulació (mostra el que trauria sense tocar res), quarantena, inici de Windows, actualitzacions de Drydock i aquest recorregut un altre cop.</value>
   </data>
   <data name="TutorialDoneTitle" xml:space="preserve">
     <value>Fet!</value>
@@ -991,5 +991,23 @@ S'obrirà el desinstal·lador oficial de cadascuna, una darrere l'altra.</value>
   </data>
   <data name="StatusWinGetFailedShort" xml:space="preserve">
     <value>No s'han pogut cercar actualitzacions (passa el ratolí per veure'n el motiu)</value>
+  </data>
+  <data name="UpdateCheckedFormat" xml:space="preserve">
+    <value>Actualitza les marcades ({0})</value>
+  </data>
+  <data name="UpdateAllSkippedFormat" xml:space="preserve">
+    <value>Se'n deixen fora {0} per precaució (canvien molt de versió o de branca d'un entorn de programació o una base de dades). Revisa-les i actualitza-les una a una o marcant-les.</value>
+  </data>
+  <data name="UpdateAllOnlyCautionFormat" xml:space="preserve">
+    <value>Les {0} actualitzacions que queden convé mirar-les abans: actualitza-les una a una o marcant-les.</value>
+  </data>
+  <data name="CautionTitle" xml:space="preserve">
+    <value>Revisa-la abans d'actualitzar</value>
+  </data>
+  <data name="CautionMajorVersion" xml:space="preserve">
+    <value>És un salt de versió gran: pot canviar molt o trencar complements o configuració. Per això no entra a «Actualitza-ho tot».</value>
+  </data>
+  <data name="CautionRuntimeBranch" xml:space="preserve">
+    <value>És un entorn de programació o una base de dades i canvia de branca (per exemple, Python 3.12 → 3.13): els projectes o dades que en depenen poden deixar de funcionar. Per això no entra a «Actualitza-ho tot».</value>
   </data>
 </root>

@@ -915,7 +915,7 @@ The official uninstaller of each one will open, one after another.</value>
     <value>Actions</value>
   </data>
   <data name="TutorialActionsText" xml:space="preserve">
-    <value>Update everything, uninstall the marked apps, check for updates, settings and feedback. The arrow at the top folds this panel.</value>
+    <value>Update everything (or only the marked apps, if you mark some with an update), uninstall the marked apps, check for updates and send feedback. Big version jumps are left out of «Update all» as a precaution. The arrow at the top folds this panel.</value>
   </data>
   <data name="TutorialActivityTitle" xml:space="preserve">
     <value>Downloads and disks</value>
@@ -933,7 +933,7 @@ The official uninstaller of each one will open, one after another.</value>
     <value>Settings</value>
   </data>
   <data name="TutorialSettingsText" xml:space="preserve">
-    <value>Language, theme, simulation mode (shows what it would remove without touching anything), quarantine, Windows startup, Drydock updates, and this tour again.</value>
+    <value>The gear at the top right opens the settings: language, theme, simulation mode (shows what it would remove without touching anything), quarantine, Windows startup, Drydock updates, and this tour again.</value>
   </data>
   <data name="TutorialDoneTitle" xml:space="preserve">
     <value>That's it!</value>
@@ -991,5 +991,23 @@ The official uninstaller of each one will open, one after another.</value>
   </data>
   <data name="StatusWinGetFailedShort" xml:space="preserve">
     <value>Couldn't check for updates (hover for the reason)</value>
+  </data>
+  <data name="UpdateCheckedFormat" xml:space="preserve">
+    <value>Update marked ({0})</value>
+  </data>
+  <data name="UpdateAllSkippedFormat" xml:space="preserve">
+    <value>{0} are left out as a precaution (big version jumps or a new branch of a programming runtime or database). Check them and update them one by one or by marking them.</value>
+  </data>
+  <data name="UpdateAllOnlyCautionFormat" xml:space="preserve">
+    <value>The {0} updates left need a look first: update them one by one or by marking them.</value>
+  </data>
+  <data name="CautionTitle" xml:space="preserve">
+    <value>Check it before updating</value>
+  </data>
+  <data name="CautionMajorVersion" xml:space="preserve">
+    <value>It's a big version jump: it may change a lot or break plugins or settings. That's why it isn't included in «Update all».</value>
+  </data>
+  <data name="CautionRuntimeBranch" xml:space="preserve">
+    <value>It's a programming runtime or a database and this changes its branch (for example Python 3.12 → 3.13): projects or data that depend on it may stop working. That's why it isn't included in «Update all».</value>
   </data>
 </root>

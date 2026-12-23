@@ -186,7 +186,21 @@ public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc, IA
     [NotifyPropertyChangedFor(nameof(UpdateText))]
     [NotifyPropertyChangedFor(nameof(UpdateBadge))]
     [NotifyPropertyChangedFor(nameof(UpdateButtonText))]
+    [NotifyPropertyChangedFor(nameof(HasCaution))]
+    [NotifyPropertyChangedFor(nameof(CautionText))]
     public partial PackageUpdate? Update { get; set; }
+
+    /// <summary>Conviene mirar esta actualización antes de instalarla (no entra en «Actualizar todo»).</summary>
+    public bool HasCaution => Update is { } update && UpdateCaution.Assess(update) != UpdateCautionKind.None;
+
+    public string CautionText => Update is not { } update
+        ? string.Empty
+        : UpdateCaution.Assess(update) switch
+        {
+            UpdateCautionKind.MajorVersion => loc.CautionMajorVersion,
+            UpdateCautionKind.RuntimeBranch => loc.CautionRuntimeBranch,
+            _ => string.Empty,
+        };
 
     /// <summary>«Actualizar a 4.2», para el botón de la página de detalles.</summary>
     public string UpdateButtonText => Update is null ? loc.Update : loc.Format(loc.UpdateToFormat, Update.AvailableVersion);
@@ -216,5 +230,6 @@ public sealed partial class AppItemViewModel(InstalledApp app, Localizer loc, IA
         OnPropertyChanged(nameof(UpdateText));
         OnPropertyChanged(nameof(UpdateBadge));
         OnPropertyChanged(nameof(UpdateButtonText));
+        OnPropertyChanged(nameof(CautionText));
     }
 }

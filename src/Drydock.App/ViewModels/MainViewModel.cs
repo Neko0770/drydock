@@ -231,6 +231,35 @@ public partial class MainViewModel : ViewModelBase, IAppItemActions
 
     public bool HasChecked => CheckedCount > 0;
 
+    /// <summary>Cuántas de las marcadas tienen actualización: entonces «Actualizar todo» pasa a «Actualizar marcadas».</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UpdateButtonText))]
+    [NotifyPropertyChangedFor(nameof(UpdateButtonCount))]
+    [NotifyPropertyChangedFor(nameof(CanUpdateSomething))]
+    public partial int CheckedUpdateCount { get; set; }
+
+    public string UpdateButtonText => CheckedUpdateCount > 0 ? Loc.Format(Loc.UpdateCheckedFormat, CheckedUpdateCount) : Loc.UpdateAll;
+
+    public int UpdateButtonCount => CheckedUpdateCount > 0 ? CheckedUpdateCount : Updates.AvailableCount;
+
+    public bool CanUpdateSomething => CheckedUpdateCount > 0 || Updates.HasUpdates;
+
+    /// <summary>«Actualizar todo» o, si hay marcadas con actualización, solo esas (las marcadas sin actualización se ignoran).</summary>
+    [RelayCommand]
+    private Task UpdateAllOrCheckedAsync()
+    {
+        var chosen = _items.Values.Where(item => item.IsChecked && item.Update is not null).Select(item => item.Update!).ToList();
+        return chosen.Count > 0 ? Updates.UpdateManyAsync(chosen) : Updates.UpdateAllCommand.ExecuteAsync(null);
+    }
+
+    private void RefreshCheckedCounts()
+    {
+        CheckedCount = _items.Values.Count(item => item.IsChecked);
+        CheckedUpdateCount = _items.Values.Count(item => item.IsChecked && item.Update is not null);
+        OnPropertyChanged(nameof(UpdateButtonCount));
+        OnPropertyChanged(nameof(CanUpdateSomething));
+    }
+
     public string UninstallCheckedText => Loc.Format(Loc.UninstallCheckedFormat, CheckedCount);
 
     public IReadOnlyList<SourceChoice> SourceChoices { get; }
@@ -475,6 +504,7 @@ public partial class MainViewModel : ViewModelBase, IAppItemActions
         Extras.RefreshTexts();
         OnPropertyChanged(nameof(SettingsButtonText));
         OnPropertyChanged(nameof(UninstallCheckedText));
+        OnPropertyChanged(nameof(UpdateButtonText));
 
         UpdateStatus();
     }
@@ -672,6 +702,7 @@ public partial class MainViewModel : ViewModelBase, IAppItemActions
     private void ApplyUpdates()
     {
         AssignUpdates();
+        RefreshCheckedCounts();
         ApplyFilter();
         UpdateSelectedCommand.NotifyCanExecuteChanged();
         SkipVersionCommand.NotifyCanExecuteChanged();
@@ -695,7 +726,7 @@ public partial class MainViewModel : ViewModelBase, IAppItemActions
                 app => app.Id,
                 app => previous.TryGetValue(app.Id, out var known) && known.App == app ? known : CreateItem(app));
             AssignUpdates();
-            CheckedCount = _items.Values.Count(item => item.IsChecked);
+            RefreshCheckedCounts();
         }
         finally
         {
@@ -781,7 +812,7 @@ public partial class MainViewModel : ViewModelBase, IAppItemActions
         {
             if (e.PropertyName == nameof(AppItemViewModel.IsChecked))
             {
-                CheckedCount = _items.Values.Count(existing => existing.IsChecked);
+                RefreshCheckedCounts();
             }
         };
         return item;

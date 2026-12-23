@@ -83,4 +83,26 @@ public class LaunchTargetResolverTests
     {
         Assert.Null(LaunchTargetResolver.Resolve(TestApps.Create("Nothing"), new FakeFileProbe()));
     }
+
+    [Fact]
+    public void Resolve_UsesTheStartMenuShortcutWhenTheAppDoesNotSayWhereItIs()
+    {
+        var app = TestApps.Create("Adobe Creative Cloud");
+
+        var target = LaunchTargetResolver.Resolve(app, new FakeFileProbe(
+            @"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Adobe Creative Cloud.lnk",
+            @"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Adobe\Uninstall Adobe Creative Cloud.lnk"));
+
+        Assert.Equal(new LaunchTarget(LaunchTargetKind.Shortcut, @"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Adobe Creative Cloud.lnk"), target);
+    }
+
+    [Fact]
+    public void Resolve_IgnoresShortcutsOfOtherApps()
+    {
+        var app = TestApps.Create("Adobe Creative Cloud");
+
+        var target = LaunchTargetResolver.Resolve(app, new FakeFileProbe(@"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Blender.lnk"));
+
+        Assert.Null(target);
+    }
 }

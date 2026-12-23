@@ -339,6 +339,12 @@ public sealed class Localizer : INotifyPropertyChanged
         nameof(AboutThirdParty),
         nameof(AboutPrivacy),
         nameof(StatusWinGetFailedShort),
+        nameof(UpdateCheckedFormat),
+        nameof(UpdateAllSkippedFormat),
+        nameof(UpdateAllOnlyCautionFormat),
+        nameof(CautionTitle),
+        nameof(CautionMajorVersion),
+        nameof(CautionRuntimeBranch),
     ];
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -1340,4 +1346,22 @@ public sealed class Localizer : INotifyPropertyChanged
 
     /// <summary>No se pudieron buscar actualizaciones (pasa el ratón para ver el motivo)</summary>
     public string StatusWinGetFailedShort => Get(nameof(StatusWinGetFailedShort));
+
+    /// <summary>Actualizar marcadas ({0})</summary>
+    public string UpdateCheckedFormat => Get(nameof(UpdateCheckedFormat));
+
+    /// <summary>Se dejan fuera {0} por precaución (cambian mucho de versión o de rama de un entorno de programación o una base de datos). Revísalas y actualízalas una a una o marcándolas.</summary>
+    public string UpdateAllSkippedFormat => Get(nameof(UpdateAllSkippedFormat));
+
+    /// <summary>Las {0} actualizaciones que quedan conviene mirarlas antes: actualízalas una a una o marcándolas.</summary>
+    public string UpdateAllOnlyCautionFormat => Get(nameof(UpdateAllOnlyCautionFormat));
+
+    /// <summary>Revísala antes de actualizar</summary>
+    public string CautionTitle => Get(nameof(CautionTitle));
+
+    /// <summary>Es un salto de versión grande: puede cambiar mucho o romper complementos o ajustes. Por eso no entra en «Actualizar todo».</summary>
+    public string CautionMajorVersion => Get(nameof(CautionMajorVersion));
+
+    /// <summary>Es un entorno de programación o una base de datos y cambia de rama (por ejemplo, Python 3.12 → 3.13): los proyectos o datos que dependen de ella pueden dejar de funcionar. Por eso no entra en «Actualizar todo».</summary>
+    public string CautionRuntimeBranch => Get(nameof(CautionRuntimeBranch));
 }

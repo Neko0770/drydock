@@ -57,16 +57,18 @@
                     <StackPanel x:Name="SideActions" Spacing="2">
                     <TextBlock Classes="label" Text="{Binding Loc.PanelActions}" Margin="12,0,0,6" IsVisible="{Binding IsSidePanelOpen}" />
 
-                    <Button Classes="nav" Command="{Binding Updates.UpdateAllCommand}" ToolTip.Tip="{Binding Loc.UpdateAll}">
+                    <!-- «Actualizar todo» o, si hay marcadas con actualización, «Actualizar marcadas» -->
+                    <Button Classes="nav" Command="{Binding UpdateAllOrCheckedCommand}" IsVisible="{Binding CanUpdateSomething}" ToolTip.Tip="{Binding UpdateButtonText}">
                         <Grid ColumnDefinitions="Auto,*,Auto">
                             <PathIcon Data="{StaticResource IconUpdate}" Foreground="{DynamicResource DdAccentBrush}" />
-                            <TextBlock Grid.Column="1" Text="{Binding Loc.UpdateAll}" Margin="12,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsSidePanelOpen}" />
-                            <Border Grid.Column="2" Classes="count" Margin="8,0,0,0" IsVisible="{Binding Updates.HasUpdates}">
-                                <TextBlock Text="{Binding Updates.AvailableCount}" />
+                            <TextBlock Grid.Column="1" Text="{Binding UpdateButtonText}" Margin="12,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsSidePanelOpen}" />
+                            <!-- Plegado no cabe: solo queda la flecha -->
+                            <Border Grid.Column="2" Classes="count" Margin="8,0,0,0" IsVisible="{Binding IsSidePanelOpen}">
+                                <TextBlock Text="{Binding UpdateButtonCount}" />
                             </Border>
                         </Grid>
                     </Button>
-                    <Button Classes="nav danger" Command="{Binding UninstallCheckedCommand}" IsEnabled="{Binding HasChecked}" ToolTip.Tip="{Binding UninstallCheckedText}">
+                    <Button Classes="nav danger" Command="{Binding UninstallCheckedCommand}" IsVisible="{Binding HasChecked}" ToolTip.Tip="{Binding UninstallCheckedText}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <PathIcon Data="{StaticResource IconDelete}" />
                             <TextBlock Text="{Binding UninstallCheckedText}" VerticalAlignment="Center" IsVisible="{Binding IsSidePanelOpen}" />
@@ -88,12 +90,6 @@
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <PathIcon Data="{StaticResource IconRefresh}" />
                             <TextBlock Text="{Binding Loc.Refresh}" VerticalAlignment="Center" IsVisible="{Binding IsSidePanelOpen}" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="SettingsButton" Classes="nav" Command="{Binding ToggleSettingsCommand}" ToolTip.Tip="{Binding SettingsButtonText}">
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <PathIcon Data="{StaticResource IconSettings}" />
-                            <TextBlock Text="{Binding SettingsButtonText}" VerticalAlignment="Center" IsVisible="{Binding IsSidePanelOpen}" />
                         </StackPanel>
                     </Button>
                     <Button Classes="nav" ToolTip.Tip="{Binding Loc.FeedbackTitle}">

@@ -27,6 +27,8 @@ public sealed class AppLauncher(IFileProbe files) : IAppLauncher
             {
                 UseShellExecute = true,
             },
+            // Windows abre el acceso directo como si se le diera doble clic
+            LaunchTargetKind.Shortcut => new ProcessStartInfo(target.Value) { UseShellExecute = true },
             _ => throw new InvalidOperationException($"Unknown launch target kind: {target.Kind}."),
         };
 

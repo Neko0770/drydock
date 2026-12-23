@@ -168,12 +168,17 @@ public sealed partial class UpdatesViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PauseText))]
     [NotifyCanExecuteChangedFor(nameof(TogglePauseCommand))]
+    [NotifyPropertyChangedFor(nameof(ShowPauseButton))]
     public partial bool IsPaused { get; set; }
 
     /// <summary>Queda algo en la cola por actualizar (si no, «Pausar» no tiene nada que pausar).</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(TogglePauseCommand))]
+    [NotifyPropertyChangedFor(nameof(ShowPauseButton))]
     public partial bool HasPendingItems { get; set; }
+
+    /// <summary>«Pausar» solo sale si hay algo que pausar (o está en pausa).</summary>
+    public bool ShowPauseButton => IsPaused || HasPendingItems;
 
     public string PauseText => IsPaused ? Loc.QueueResume : Loc.QueuePause;
 
@@ -267,20 +272,42 @@ public sealed partial class UpdatesViewModel : ViewModelBase
 
     private bool CanUpdateAll() => Available.Count > 0;
 
+    /// <summary>
+    /// «Actualizar todo»: todas menos las que conviene mirar antes (cambio de versión principal o de rama de un
+    /// entorno de programación, ver <see cref="UpdateCaution"/>). Esas se instalan una a una o marcándolas.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanUpdateAll))]
-    private async Task UpdateAllAsync()
+    private Task UpdateAllAsync()
     {
-        var updates = Available;
+        var safe = UpdateCaution.Safe(Available);
+        return UpdateManyAsync(safe, Available.Count - safe.Count);
+    }
+
+    /// <summary>Actualiza varias a la vez (todas o las marcadas), con una sola confirmación y un punto de restauración.</summary>
+    public async Task UpdateManyAsync(IReadOnlyList<PackageUpdate> updates, int skippedForCaution = 0)
+    {
+        if (updates.Count == 0)
+        {
+            StatusText = Loc.Format(Loc.UpdateAllOnlyCautionFormat, skippedForCaution);
+            return;
+        }
+
         var names = string.Join("\n", updates.Take(MaxNamesInMessages).Select(update => $"• {update.Name} → {update.AvailableVersion}"));
         if (updates.Count > MaxNamesInMessages)
         {
             names += "\n…";
         }
 
+        var message = Loc.Format(Loc.ConfirmUpdateAllMessageFormat, updates.Count, names);
+        if (skippedForCaution > 0)
+        {
+            message += "\n\n" + Loc.Format(Loc.UpdateAllSkippedFormat, skippedForCaution);
+        }
+
         var confirmed = await _dialogs.ConfirmAsync(
             Loc.ConfirmUpdateTitle,
-            Loc.Format(Loc.ConfirmUpdateAllMessageFormat, updates.Count, names),
-            Loc.UpdateAll,
+            message,
+            Loc.Update,
             Loc.Cancel);
         if (confirmed)
         {

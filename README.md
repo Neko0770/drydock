@@ -4,14 +4,19 @@
 
 Drydock is a free desktop app for Windows 10/11 that finds every app installed on your PC and lets you open, update and uninstall them, including the leftovers that other uninstallers leave behind. Its look is inspired by game launchers: your apps as cards, a page for each one and the downloads at the bottom.
 
-**Status:** first public version (0.1.0). It works, but it is young: read [Use it with care](#use-it-with-care).
+**Status:** early public versions (0.1.x). It works, but it is young: read [Use it with care](#use-it-with-care).
+
+![Drydock in the light theme: your apps as cards](docs/images/library-light.png)
+
+![The page of an app in the dark theme, with an update downloading](docs/images/details-dark.png)
 
 ## Features
 
 - **Every app, found on its own:** registry and Microsoft Store/MSIX apps, with icon, real size on disk, version, publisher, install date and last time you used it.
 - **Cards or list**, search, filters and sorting; tabs for apps with updates and for **forgotten apps** (unused for 90 days, biggest first).
-- **A page for each app** with Open, Update, Folder, Website (download page) and Uninstall.
-- **Updates with WinGet:** an update queue you can pause, reorder and retry; skip a version or never update an app.
+- **A page for each app** with Open, Update, Folder, Website (download page) and Uninstall. Apps that don't say where their program is (like Adobe's) open through their Start menu shortcut.
+- **Updates with WinGet:** update everything or only the apps you mark; an update queue you can pause, reorder and retry; skip a version or never update an app.
+- **Careful with big jumps:** "Update all" leaves out major version jumps and new branches of programming runtimes and databases (for example Python 3.12 → 3.13, PostgreSQL, Java, Node). Patch updates inside the same branch (Python 3.13.3 → 3.13.5) are included, because they usually fix security problems.
 - **Clean uninstall:** finds leftover files and registry keys and moves them to a **quarantine** (kept 7 days by default) before deleting anything.
 - **Safe points:** undo an uninstall or an update that went wrong. Windows restore points before batches.
 - **Simulation mode:** shows what Drydock would remove without touching anything.

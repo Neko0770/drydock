@@ -31,10 +31,10 @@ public static partial class LaunchTargetResolver
             return new LaunchTarget(LaunchTargetKind.Executable, fromIcon);
         }
 
-        // 2. Si no, los .exe de su carpeta
+        // 2. Si no, los .exe de su carpeta; 3. y si tampoco, su acceso directo del menú Inicio
         if (app.InstallLocation is null)
         {
-            return null;
+            return FromStartMenu(app, files);
         }
 
         var candidates = files.GetExecutables(app.InstallLocation).Where(IsCandidate).ToList();
@@ -52,7 +52,35 @@ public static partial class LaunchTargetResolver
             .Select(candidate => candidate.Path)
             .FirstOrDefault();
 
-        return match is null ? null : new LaunchTarget(LaunchTargetKind.Executable, match);
+        return match is null ? FromStartMenu(app, files) : new LaunchTarget(LaunchTargetKind.Executable, match);
+    }
+
+    /// <summary>
+    /// El acceso directo del menú Inicio que se llama como la app (sin mayúsculas, tildes ni símbolos):
+    /// primero el que se llama igual; si no, el nombre más largo contenido en el de la app (al menos 4 letras).
+    /// </summary>
+    private static LaunchTarget? FromStartMenu(InstalledApp app, IFileProbe files)
+    {
+        var appName = Compact(app.Name);
+        if (appName.Length < 3)
+        {
+            return null;
+        }
+
+        var shortcuts = files.GetStartMenuShortcuts()
+            .Where(IsCandidate)
+            .Select(path => (Path: path, Stem: Compact(FileStem(path))))
+            .Where(shortcut => shortcut.Stem.Length > 0)
+            .ToList();
+
+        var exact = shortcuts.FirstOrDefault(shortcut => shortcut.Stem == appName).Path;
+        var match = exact ?? shortcuts
+            .Where(shortcut => shortcut.Stem.Length >= 4 && appName.Contains(shortcut.Stem, StringComparison.Ordinal))
+            .OrderByDescending(shortcut => shortcut.Stem.Length)
+            .Select(shortcut => shortcut.Path)
+            .FirstOrDefault();
+
+        return match is null ? null : new LaunchTarget(LaunchTargetKind.Shortcut, match);
     }
 
     // "C:\App\app.exe,0" o "\"C:\App\app.exe\"" → "C:\App\app.exe"; si no es un .exe, nada

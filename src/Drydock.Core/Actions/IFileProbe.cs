@@ -7,4 +7,7 @@ public interface IFileProbe
 
     /// <summary>Los <c>.exe</c> que hay directamente en la carpeta (sin entrar en subcarpetas).</summary>
     IReadOnlyList<string> GetExecutables(string folder);
+
+    /// <summary>Los accesos directos (<c>.lnk</c>) del menú Inicio, del usuario y de todos los usuarios.</summary>
+    IReadOnlyList<string> GetStartMenuShortcuts() => [];
 }

@@ -7,15 +7,19 @@
              x:DataType="vm:MainViewModel">
 
     <!-- Ajustes -->
+    <!-- «Volver» y el título se quedan fijos arriba aunque se baje con la rueda -->
+    <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="28,20,28,8">
+        <Button Classes="icon" Command="{Binding ToggleSettingsCommand}" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{StaticResource IconBack}" />
+                <TextBlock Text="{Binding Loc.Back}" />
+            </StackPanel>
+        </Button>
+        <TextBlock Classes="title" Text="{Binding Loc.Settings}" />
+    </StackPanel>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="16" MaxWidth="780" HorizontalAlignment="Left" Margin="28,20,28,28">
-            <Button Classes="icon" Command="{Binding ToggleSettingsCommand}" HorizontalAlignment="Left">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <PathIcon Data="{StaticResource IconBack}" />
-                    <TextBlock Text="{Binding Loc.Back}" />
-                </StackPanel>
-            </Button>
-            <TextBlock Classes="title" Text="{Binding Loc.Settings}" />
+        <StackPanel Spacing="16" MaxWidth="780" HorizontalAlignment="Left" Margin="28,8,28,28">
 
             <Border Classes="card">
                 <StackPanel Spacing="12">
@@ -250,4 +254,5 @@
             </Border>
         </StackPanel>
     </ScrollViewer>
+    </DockPanel>
 </UserControl>

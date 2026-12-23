@@ -8,4 +8,7 @@ public enum LaunchTargetKind
 
     /// <summary>Pidiéndole a Windows que la abra por su identificador (apps MSIX).</summary>
     AppUserModelId,
+
+    /// <summary>Abriendo su acceso directo del menú Inicio (apps que no dicen dónde está su .exe, como las de Adobe).</summary>
+    Shortcut,
 }

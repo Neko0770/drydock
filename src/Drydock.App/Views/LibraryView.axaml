@@ -5,8 +5,12 @@
              x:DataType="vm:MainViewModel">
 
     <DockPanel Margin="28,20,28,0">
-        <!-- Pestañas: todas, con actualización y olvidadas -->
-        <StackPanel x:Name="LibraryTabs" DockPanel.Dock="Top" Orientation="Horizontal" Spacing="26" Margin="0,0,0,16">
+        <!-- Pestañas: todas, con actualización y olvidadas; a la derecha, los ajustes -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+        <Button x:Name="SettingsButton" Grid.Column="1" Classes="round" Command="{Binding ToggleSettingsCommand}" ToolTip.Tip="{Binding Loc.Settings}" VerticalAlignment="Top">
+            <PathIcon Data="{StaticResource IconSettings}" />
+        </Button>
+        <StackPanel x:Name="LibraryTabs" Orientation="Horizontal" Spacing="26" HorizontalAlignment="Left">
             <RadioButton Classes="tab" GroupName="LibraryTabs" Content="{Binding Loc.TabAll}" IsChecked="{Binding IsAllTab}" />
             <RadioButton Classes="tab" GroupName="LibraryTabs" IsChecked="{Binding OnlyWithUpdates}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -18,6 +22,7 @@
             </RadioButton>
             <RadioButton Classes="tab" GroupName="LibraryTabs" Content="{Binding Loc.OnlyForgotten}" IsChecked="{Binding OnlyForgotten}" ToolTip.Tip="{Binding Loc.OnlyForgottenTip}" />
         </StackPanel>
+        </Grid>
 
         <!-- Barra: buscador, recargar, tarjetas o lista y filtros -->
         <Grid x:Name="LibraryToolbar" DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,18">
@@ -121,7 +126,7 @@
                                                     <PathIcon Data="{StaticResource IconMore}" />
                                                     <Button.Flyout>
                                                         <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                                            <MenuItem Header="{Binding Loc.OpenFolder}" Command="{Binding OpenFolderCommand}" IsEnabled="{Binding HasFolder}" ToolTip.Tip="{Binding Loc.OpenFolderTip}">
+                                                            <MenuItem Header="{Binding Loc.OpenFolder}" Command="{Binding OpenFolderCommand}" IsVisible="{Binding HasFolder}" ToolTip.Tip="{Binding Loc.OpenFolderTip}">
                                                                 <MenuItem.Icon>
                                                                     <PathIcon Data="{StaticResource IconFolder}" />
                                                                 </MenuItem.Icon>
@@ -146,7 +151,7 @@
                                                     </Button.Flyout>
                                                 </Button>
                                                 <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalAlignment="Bottom" Margin="10,0,10,10"
-                                                        Command="{Binding LaunchCommand}" IsEnabled="{Binding CanLaunch}">
+                                                        Command="{Binding LaunchCommand}" IsVisible="{Binding CanLaunch}">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                                         <PathIcon Data="{StaticResource IconPlay}" Width="14" Height="14" />
                                                         <TextBlock Text="{Binding Loc.Open}" />
@@ -209,14 +214,14 @@
                                         </Border>
                                     </StackPanel>
                                     <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                        <Button Classes="round" Width="32" Height="32" Command="{Binding LaunchCommand}" IsEnabled="{Binding CanLaunch}" ToolTip.Tip="{Binding Loc.Open}">
+                                        <Button Classes="round" Width="32" Height="32" Command="{Binding LaunchCommand}" IsVisible="{Binding CanLaunch}" ToolTip.Tip="{Binding Loc.Open}">
                                             <PathIcon Data="{StaticResource IconPlay}" Width="14" Height="14" />
                                         </Button>
                                         <Button Classes="round" Width="32" Height="32" ToolTip.Tip="{Binding Loc.MoreOptions}">
                                             <PathIcon Data="{StaticResource IconMore}" />
                                             <Button.Flyout>
                                             <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                                <MenuItem Header="{Binding Loc.OpenFolder}" Command="{Binding OpenFolderCommand}" IsEnabled="{Binding HasFolder}" ToolTip.Tip="{Binding Loc.OpenFolderTip}">
+                                                <MenuItem Header="{Binding Loc.OpenFolder}" Command="{Binding OpenFolderCommand}" IsVisible="{Binding HasFolder}" ToolTip.Tip="{Binding Loc.OpenFolderTip}">
                                                     <MenuItem.Icon>
                                                         <PathIcon Data="{StaticResource IconFolder}" />
                                                     </MenuItem.Icon>

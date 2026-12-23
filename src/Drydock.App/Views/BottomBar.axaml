@@ -75,19 +75,18 @@
                     <Button.Flyout>
                         <Flyout Placement="Top" FlyoutPresenterClasses="panel">
                             <StackPanel Spacing="10" Width="480">
-                                <DockPanel>
-                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" IsVisible="{Binding Updates.HasQueueItems}">
-                                        <Button Classes="soft" Command="{Binding Updates.TogglePauseCommand}">
-                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <PathIcon Data="{StaticResource IconPause}" />
-                                                <TextBlock Text="{Binding Updates.PauseText}" />
-                                            </StackPanel>
-                                        </Button>
-                                        <Button Classes="soft" Content="{Binding Loc.QueueCancelCurrent}" Command="{Binding Updates.CancelCurrentCommand}" />
-                                        <Button Classes="soft" Content="{Binding Loc.QueueClearFinished}" Command="{Binding Updates.ClearFinishedCommand}" />
-                                    </StackPanel>
-                                    <TextBlock Classes="section" Text="{Binding Loc.Downloads}" VerticalAlignment="Center" />
-                                </DockPanel>
+                                <!-- El título arriba y los botones debajo: en una sola fila no cabían y se montaban -->
+                                <TextBlock Classes="section" Text="{Binding Loc.Downloads}" />
+                                <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding Updates.HasQueueItems}">
+                                    <Button Classes="soft" Command="{Binding Updates.TogglePauseCommand}" IsVisible="{Binding Updates.ShowPauseButton}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <PathIcon Data="{StaticResource IconPause}" />
+                                            <TextBlock Text="{Binding Updates.PauseText}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="soft" Content="{Binding Loc.QueueCancelCurrent}" Command="{Binding Updates.CancelCurrentCommand}" IsVisible="{Binding Updates.IsUpdating}" />
+                                    <Button Classes="soft" Content="{Binding Loc.QueueClearFinished}" Command="{Binding Updates.ClearFinishedCommand}" />
+                                </WrapPanel>
 
                                 <StackPanel Spacing="2" IsVisible="{Binding !Updates.HasQueueItems}">
                                     <TextBlock Text="{Binding Loc.DownloadsEmpty}" TextWrapping="Wrap" />

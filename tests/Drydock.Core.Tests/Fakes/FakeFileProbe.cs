@@ -11,4 +11,8 @@ internal sealed class FakeFileProbe(params string[] existingFiles) : IFileProbe
         .Where(file => file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
         .Where(file => string.Equals(file[..file.LastIndexOf('\\')], folder, StringComparison.OrdinalIgnoreCase))
         .ToList();
+
+    public IReadOnlyList<string> GetStartMenuShortcuts() => existingFiles
+        .Where(file => file.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
+        .ToList();
 }

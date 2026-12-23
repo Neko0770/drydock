@@ -915,7 +915,7 @@ Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
     <value>Acciones</value>
   </data>
   <data name="TutorialActionsText" xml:space="preserve">
-    <value>Actualizar todo, desinstalar las marcadas, buscar actualizaciones, ajustes y comentarios. La flecha de arriba pliega este panel.</value>
+    <value>Actualizar todo (o solo las marcadas, si marcas alguna con actualización), desinstalar las marcadas, buscar actualizaciones y enviar comentarios. Los saltos de versión grandes se quedan fuera de «Actualizar todo» por precaución. La flecha de arriba pliega este panel.</value>
   </data>
   <data name="TutorialActivityTitle" xml:space="preserve">
     <value>Descargas y discos</value>
@@ -933,7 +933,7 @@ Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
     <value>Ajustes</value>
   </data>
   <data name="TutorialSettingsText" xml:space="preserve">
-    <value>Idioma, tema, modo simulación (enseña lo que quitaría sin tocar nada), cuarentena, inicio de Windows, actualizaciones de Drydock y este recorrido otra vez.</value>
+    <value>El engranaje de arriba a la derecha abre los ajustes: idioma, tema, modo simulación (enseña lo que quitaría sin tocar nada), cuarentena, inicio de Windows, actualizaciones de Drydock y este recorrido otra vez.</value>
   </data>
   <data name="TutorialDoneTitle" xml:space="preserve">
     <value>¡Listo!</value>
@@ -991,5 +991,23 @@ Se abrirá el desinstalador oficial de cada una, una detrás de otra.</value>
   </data>
   <data name="StatusWinGetFailedShort" xml:space="preserve">
     <value>No se pudieron buscar actualizaciones (pasa el ratón para ver el motivo)</value>
+  </data>
+  <data name="UpdateCheckedFormat" xml:space="preserve">
+    <value>Actualizar marcadas ({0})</value>
+  </data>
+  <data name="UpdateAllSkippedFormat" xml:space="preserve">
+    <value>Se dejan fuera {0} por precaución (cambian mucho de versión o de rama de un entorno de programación o una base de datos). Revísalas y actualízalas una a una o marcándolas.</value>
+  </data>
+  <data name="UpdateAllOnlyCautionFormat" xml:space="preserve">
+    <value>Las {0} actualizaciones que quedan conviene mirarlas antes: actualízalas una a una o marcándolas.</value>
+  </data>
+  <data name="CautionTitle" xml:space="preserve">
+    <value>Revísala antes de actualizar</value>
+  </data>
+  <data name="CautionMajorVersion" xml:space="preserve">
+    <value>Es un salto de versión grande: puede cambiar mucho o romper complementos o ajustes. Por eso no entra en «Actualizar todo».</value>
+  </data>
+  <data name="CautionRuntimeBranch" xml:space="preserve">
+    <value>Es un entorno de programación o una base de datos y cambia de rama (por ejemplo, Python 3.12 → 3.13): los proyectos o datos que dependen de ella pueden dejar de funcionar. Por eso no entra en «Actualizar todo».</value>
   </data>
 </root>
